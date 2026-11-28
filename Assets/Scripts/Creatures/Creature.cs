@@ -312,6 +312,9 @@ public abstract class Creature : MonoBehaviour, IDamageable
 
     public virtual float KeepAwayRange => 0f;
 
+    // Attacks from a distance (spit, shotgun). Ranged flyers shoot from the sky instead of swooping.
+    public bool IsRanged => this is RangedAnimal || HasCapability(CreatureCapabilities.IsRangedAttacker);
+
     protected bool CanTargetAirborne =>
         this is Farmer ||
         this is RangedAnimal ||

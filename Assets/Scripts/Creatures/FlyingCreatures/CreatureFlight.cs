@@ -48,7 +48,7 @@ public class CreatureFlight : MonoBehaviour
     [SerializeField] private LayerMask groundMask = ~0;
 
     [Header("Ground Attack Swoop")]
-    [SerializeField] private GroundCombatStyle groundCombatStyle = GroundCombatStyle.StayLowInCombat;
+    [SerializeField] private GroundCombatStyle groundCombatStyle = GroundCombatStyle.SwoopAndClimbBetweenAttacks;
     [Tooltip("Height above ground when swooping down to attack a ground target.")]
     [SerializeField] private float swoopAttackHeight = 0.15f;
     [Tooltip("Horizontal distance from a ground target at which the flier begins its dive.")]
@@ -65,6 +65,13 @@ public class CreatureFlight : MonoBehaviour
     private bool wantLandAtDestination;
     private float currentHeightAboveGround;
     private float hoverPhase;
+    // While fighting another flyer, the height to hold (its own height). Below zero: cruise altitude.
+    private float airFightAltitude = -1f;
+    private const float MinAirFightAltitude = 1f;
+    private float HoldAltitude => airFightAltitude >= 0f ? airFightAltitude : cruiseAltitude;
+    // After a melee strike on a ground target: climbing back to flight height before the next swoop.
+    private bool climbingBack;
+    private float lastCooldownSeen;
 
     public FlightState State => state;
     public bool CanFly => creature != null && !creature.Down && creature.HasCapability(CreatureCapabilities.CanFly);
@@ -104,6 +111,7 @@ public class CreatureFlight : MonoBehaviour
         resolvedLandingPoint = flightDestination;
         hasFlightDestination = true;
         wantLandAtDestination = true;
+        airFightAltitude = -1f;
 
         if (state == FlightState.Grounded || state == FlightState.Landing)
             BeginTakeoff();
@@ -118,6 +126,7 @@ public class CreatureFlight : MonoBehaviour
         flightDestination = worldDestination;
         hasFlightDestination = true;
         wantLandAtDestination = false;
+        airFightAltitude = -1f;
 
         if (state == FlightState.Grounded || state == FlightState.Landing)
             BeginTakeoff();
@@ -147,13 +156,17 @@ public class CreatureFlight : MonoBehaviour
             ? FlatDistance(transform.position, targetPos)
             : (target.Body != null ? Reach.Gap(transform.position, target.Body) : FlatDistance(transform.position, targetPos));
 
-        // 1. Air-to-Air Combat
+        // Any flyer with something to fight takes off at once and stays up until the fight is over.
+        wantLandAtDestination = false;
+        if (state == FlightState.Grounded || state == FlightState.Landing)
+            BeginTakeoff();
+
+        // 1. Air-to-Air Combat: meet the target at its own height (Update climbs or drops to it).
         if (targetIsAirborne)
         {
-            float desiredAlt = Mathf.Max(cruiseAltitude, SampleHeightAboveGround(targetPos));
-            wantLandAtDestination = false;
+            airFightAltitude = Mathf.Max(MinAirFightAltitude, SampleHeightAboveGround(targetPos));
 
-            if (state == FlightState.Grounded || state == FlightState.Landing || state == FlightState.Swooping)
+            if (state == FlightState.Swooping)
                 BeginTakeoff();
 
             if (flatGap > attackRange * 0.9f)
@@ -165,22 +178,15 @@ public class CreatureFlight : MonoBehaviour
             {
                 hasFlightDestination = false;
             }
-
-            float groundY = SampleGroundY(transform.position);
-            currentHeightAboveGround = Mathf.MoveTowards(
-                currentHeightAboveGround,
-                desiredAlt,
-                climbSpeed * Time.deltaTime
-            );
-            ApplyVerticalPosition(groundY);
             return true;
         }
 
-        // 2. Ranged Air-to-Ground Combat (stays at cruise altitude)
-        if (creature.HasCapability(CreatureCapabilities.IsRangedAttacker))
+        airFightAltitude = -1f;
+
+        // 2. Ranged Air-to-Ground Combat: shoots from cruise altitude, never swoops.
+        if (creature.IsRanged)
         {
-            wantLandAtDestination = false;
-            if (state == FlightState.Grounded || state == FlightState.Landing)
+            if (state == FlightState.Swooping)
                 BeginTakeoff();
 
             if (flatGap > attackRange * 0.9f)
@@ -195,14 +201,30 @@ public class CreatureFlight : MonoBehaviour
             return true;
         }
 
-        // 3. Melee Air-to-Ground Combat
+        // 3. Melee Air-to-Ground Combat: swoop down, strike, climb back to flight height, swoop again.
+        // A strike shows up as the attack cooldown jumping back up since the last call.
+        bool justStruck = attackCooldownRemaining > lastCooldownSeen + 0.01f;
+        lastCooldownSeen = attackCooldownRemaining;
+        if (groundCombatStyle == GroundCombatStyle.SwoopAndClimbBetweenAttacks)
+        {
+            if (justStruck) climbingBack = true;
+            else if (state == FlightState.Cruising) climbingBack = false;
+        }
+
+        if (climbingBack)
+        {
+            hasFlightDestination = false;
+            if (state != FlightState.TakingOff && state != FlightState.Cruising)
+                BeginTakeoff();
+            return true;
+        }
+
         bool shouldClimbBetweenSwings =
             groundCombatStyle == GroundCombatStyle.SwoopAndClimbBetweenAttacks &&
             attackCooldownRemaining > 0.35f;
 
         if (shouldClimbBetweenSwings)
         {
-            wantLandAtDestination = false;
             hasFlightDestination = false;
             if (state != FlightState.TakingOff && state != FlightState.Cruising)
                 BeginTakeoff();
@@ -211,16 +233,11 @@ public class CreatureFlight : MonoBehaviour
 
         if (flatGap > swoopTriggerDistance)
         {
-            wantLandAtDestination = false;
             flightDestination = targetPos;
             hasFlightDestination = true;
-
-            if (state == FlightState.Grounded || state == FlightState.Landing)
-                BeginTakeoff();
             return true;
         }
 
-        wantLandAtDestination = false;
         if (flatGap > attackRange * 0.85f)
         {
             flightDestination = targetPos;
@@ -231,9 +248,7 @@ public class CreatureFlight : MonoBehaviour
             hasFlightDestination = false;
         }
 
-        if (state != FlightState.Grounded)
-            state = FlightState.Swooping;
-
+        state = FlightState.Swooping;
         return true;
     }
 
@@ -241,6 +256,8 @@ public class CreatureFlight : MonoBehaviour
     {
         if (state == FlightState.Grounded) return;
 
+        airFightAltitude = -1f;
+        climbingBack = false;
         resolvedLandingPoint = ResolveNavMeshPoint(transform.position);
         flightDestination = resolvedLandingPoint;
         hasFlightDestination = FlatDistance(transform.position, resolvedLandingPoint) > 0.15f;
@@ -337,10 +354,10 @@ public class CreatureFlight : MonoBehaviour
             case FlightState.TakingOff:
                 currentHeightAboveGround = Mathf.MoveTowards(
                     currentHeightAboveGround,
-                    cruiseAltitude,
+                    HoldAltitude,
                     climbSpeed * Time.deltaTime
                 );
-                if (Mathf.Approximately(currentHeightAboveGround, cruiseAltitude))
+                if (Mathf.Approximately(currentHeightAboveGround, HoldAltitude))
                 {
                     state = FlightState.Cruising;
                 }
@@ -349,10 +366,11 @@ public class CreatureFlight : MonoBehaviour
             case FlightState.Cruising:
                 hoverPhase += Time.deltaTime * hoverBobFrequency * Mathf.PI * 2f;
                 float bobOffset = Mathf.Sin(hoverPhase) * hoverBobAmplitude;
+                // Tracks a flying target's height at full climb speed; otherwise drifts gently back to cruise.
                 currentHeightAboveGround = Mathf.MoveTowards(
                     currentHeightAboveGround,
-                    cruiseAltitude + bobOffset,
-                    climbSpeed * 0.5f * Time.deltaTime
+                    HoldAltitude + bobOffset,
+                    (airFightAltitude >= 0f ? climbSpeed : climbSpeed * 0.5f) * Time.deltaTime
                 );
                 break;
 
@@ -400,6 +418,8 @@ public class CreatureFlight : MonoBehaviour
 
     private void CompleteLanding()
     {
+        airFightAltitude = -1f;
+        climbingBack = false;
         currentHeightAboveGround = 0f;
         state = FlightState.Grounded;
         hasFlightDestination = false;
