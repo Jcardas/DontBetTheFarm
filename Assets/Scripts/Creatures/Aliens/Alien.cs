@@ -16,8 +16,8 @@ public class Alien : Creature
         _ => TargetTier.OtherBuilding,
     };
 
-    // Lowest tier near the guard post first, nearest within a tier. With nothing in range it marches on the farmhouse,
-    // then on the farmer once the farmhouse is knocked down and he has nowhere left to hide, then on whatever is left.
+    // Lowest tier near the guard post first, nearest within a tier. With nothing in range it marches on the nearest building,
+    // then on the farmhouse, then on the farmer once the farmhouse is knocked down, then on whatever is left.
     public override IDamageable FindTarget(Vector3 guardPost)
     {
         IDamageable best = null, nearestBuilding = null, farmer = null, farmhouse = null;
@@ -32,7 +32,7 @@ public class Alien : Creature
             if (target is Farmer) farmer = target;
             if (target is Barn) farmhouse = target;
             float gap = Reach.Gap(transform.position, target.Body);
-            if (target is Buildable && gap < buildingGap)
+            if (target is Buildable && target is not Barn && gap < buildingGap)
             {
                 nearestBuilding = target;
                 buildingGap = gap;
@@ -52,7 +52,7 @@ public class Alien : Creature
             foreach (Buildable building in BuildingManager.Instance.Buildings)
                 if (building != null) Consider(building);
 
-        IDamageable march = farmhouse ?? (barnDown && farmer != null ? farmer : nearestBuilding);
+        IDamageable march = nearestBuilding ?? farmhouse ?? (barnDown && farmer != null ? farmer : null);
         if (best != null || march == null) return best;
 
         // The post moves with the march, so whatever the alien passes on the way counts as in range.
@@ -81,8 +81,5 @@ public class Alien : Creature
     {
         
     }
-
-    
-
 
 }
