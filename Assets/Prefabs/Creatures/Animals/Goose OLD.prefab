@@ -98,9 +98,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 2547991513553249598}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 37b22f82c83354c73bc8a1133db13247, type: 3}
+  m_Script: {fileID: 11500000, guid: 3af5c6d5c3b3646a8bdd4e7bebe399b5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FlyingAnimal
+  m_EditorClassIdentifier: Assembly-CSharp::Animal
   team: 0
   maxHealth: 50
   moveSpeed: 5
@@ -112,7 +112,6 @@ MonoBehaviour:
   sourcePrefab: {fileID: 0}
   breedingCost: 5
   healCost: 1
-  flightHeight: 1.5
 --- !u!65 &4709323681059249495
 BoxCollider:
   m_ObjectHideFlags: 0

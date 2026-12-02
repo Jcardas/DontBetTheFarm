@@ -42,17 +42,27 @@ public class CreatureFlight : MonoBehaviour
     [SerializeField] private float minTakeoffDistance = 2.2f;
     [Tooltip("Horizontal distance from destination at which the creature begins descending to land.")]
     [SerializeField] private float landingApproachDistance = 2.0f;
-    [Tooltip("Forces NavMeshAgent.baseOffset to 0 so Unity doesn't hover grounded fliers above the NavMesh.")]
-    [SerializeField] private bool forceZeroBaseOffset = true;
+    [Tooltip("Forces NavMeshAgent.baseOffset to 0. Off: the flier keeps its agent's offset (how far its pivot sits above its feet), so a creature whose pivot is mid-body, like an alien, doesn't sink into the ground.")]
+    [SerializeField] private bool forceZeroBaseOffset = false;
     [Tooltip("Layers considered solid ground for altitude raycasts.")]
     [SerializeField] private LayerMask groundMask = ~0;
 
     [Header("Ground Attack Swoop")]
-    [SerializeField] private GroundCombatStyle groundCombatStyle = GroundCombatStyle.StayLowInCombat;
+    [SerializeField] private GroundCombatStyle groundCombatStyle = GroundCombatStyle.SwoopAndClimbBetweenAttacks;
     [Tooltip("Height above ground when swooping down to attack a ground target.")]
     [SerializeField] private float swoopAttackHeight = 0.15f;
     [Tooltip("Horizontal distance from a ground target at which the flier begins its dive.")]
     [SerializeField] private float swoopTriggerDistance = 3.5f;
+    [Tooltip("After a strike, how far the flier keeps flying forward while it climbs back up, before it turns around for the next swoop.")]
+    [SerializeField] private float swoopPassDistance = 5f;
+    [Tooltip("Turn rate in degrees/sec on a swoop run, so the flier turns around in an arc instead of spinning in place.")]
+    [SerializeField] private float swoopTurnSpeed = 220f;
+
+    [Header("Terrain Following")]
+    [Tooltip("Seconds to ease up or down when the ground below changes height (a cliff, a slope, a rock), instead of snapping to it.")]
+    [SerializeField] private float terrainSmoothTime = 0.4f;
+    [Tooltip("Shortest distance ahead to look for rising ground, so the flier starts climbing before it gets there. A fast flier looks further.")]
+    [SerializeField] private float terrainLookAhead = 2f;
 
     private Creature creature;
     private NavMeshAgent agent;
@@ -65,6 +75,28 @@ public class CreatureFlight : MonoBehaviour
     private bool wantLandAtDestination;
     private float currentHeightAboveGround;
     private float hoverPhase;
+    // While fighting another flyer, the height to hold (its own height). Below zero: cruise altitude.
+    private float airFightAltitude = -1f;
+    private const float MinAirFightAltitude = 1f;
+    private float HoldAltitude => airFightAltitude >= 0f ? airFightAltitude : cruiseAltitude;
+    // A melee flier's swoop run at a ground target: it flies the way it faces, dives at the target, strikes at the
+    // bottom, flies on past while it climbs (passing), then turns around in an arc and dives again.
+    private bool swoopRun;
+    private bool passing;
+    private Vector3 passStart;
+    private Vector3 diveTarget;
+    private Collider diveBody;
+    private bool diveAtBuilding;
+    private float diveBottomGap;
+    private float lastCooldownSeen;
+    // The ground height the flier holds its altitude over, eased so a cliff or a rock doesn't make it jump,
+    // and the real ground right underneath, which its feet never go below.
+    private float groundRef;
+    private float groundRefVelocity;
+    private float groundBelow;
+    private Vector3 moveDir;
+    // How far the pivot sits above the feet (the agent's base offset, which scales with the creature): an alien's pivot is mid-body.
+    private float PivotHeight => agent != null ? savedBaseOffset * transform.lossyScale.y : 0f;
 
     public FlightState State => state;
     public bool CanFly => creature != null && !creature.Down && creature.HasCapability(CreatureCapabilities.CanFly);
@@ -104,6 +136,8 @@ public class CreatureFlight : MonoBehaviour
         resolvedLandingPoint = flightDestination;
         hasFlightDestination = true;
         wantLandAtDestination = true;
+        airFightAltitude = -1f;
+        swoopRun = passing = false;
 
         if (state == FlightState.Grounded || state == FlightState.Landing)
             BeginTakeoff();
@@ -118,6 +152,8 @@ public class CreatureFlight : MonoBehaviour
         flightDestination = worldDestination;
         hasFlightDestination = true;
         wantLandAtDestination = false;
+        airFightAltitude = -1f;
+        swoopRun = passing = false;
 
         if (state == FlightState.Grounded || state == FlightState.Landing)
             BeginTakeoff();
@@ -147,40 +183,20 @@ public class CreatureFlight : MonoBehaviour
             ? FlatDistance(transform.position, targetPos)
             : (target.Body != null ? Reach.Gap(transform.position, target.Body) : FlatDistance(transform.position, targetPos));
 
-        // 1. Air-to-Air Combat
+        // Any flyer with something to fight takes off at once and stays up until the fight is over.
+        wantLandAtDestination = false;
+        if (state == FlightState.Grounded || state == FlightState.Landing)
+            BeginTakeoff();
+
+        // 1. Air-to-Air Combat: meet the target at its own height (Update climbs or drops to it).
         if (targetIsAirborne)
         {
-            float desiredAlt = Mathf.Max(cruiseAltitude, SampleHeightAboveGround(targetPos));
-            wantLandAtDestination = false;
+            swoopRun = passing = false;
+            // A flying creature's own altitude is its feet's height; a pivot can sit mid-body.
+            float targetAltitude = target is Creature { Flight: { } targetFlight } ? targetFlight.CurrentAltitude : SampleHeightAboveGround(targetPos);
+            airFightAltitude = Mathf.Max(MinAirFightAltitude, targetAltitude);
 
-            if (state == FlightState.Grounded || state == FlightState.Landing || state == FlightState.Swooping)
-                BeginTakeoff();
-
-            if (flatGap > attackRange * 0.9f)
-            {
-                flightDestination = targetPos;
-                hasFlightDestination = true;
-            }
-            else
-            {
-                hasFlightDestination = false;
-            }
-
-            float groundY = SampleGroundY(transform.position);
-            currentHeightAboveGround = Mathf.MoveTowards(
-                currentHeightAboveGround,
-                desiredAlt,
-                climbSpeed * Time.deltaTime
-            );
-            ApplyVerticalPosition(groundY);
-            return true;
-        }
-
-        // 2. Ranged Air-to-Ground Combat (stays at cruise altitude)
-        if (creature.HasCapability(CreatureCapabilities.IsRangedAttacker))
-        {
-            wantLandAtDestination = false;
-            if (state == FlightState.Grounded || state == FlightState.Landing)
+            if (state == FlightState.Swooping)
                 BeginTakeoff();
 
             if (flatGap > attackRange * 0.9f)
@@ -195,32 +211,56 @@ public class CreatureFlight : MonoBehaviour
             return true;
         }
 
-        // 3. Melee Air-to-Ground Combat
-        bool shouldClimbBetweenSwings =
-            groundCombatStyle == GroundCombatStyle.SwoopAndClimbBetweenAttacks &&
-            attackCooldownRemaining > 0.35f;
+        airFightAltitude = -1f;
 
-        if (shouldClimbBetweenSwings)
+        // 2. Ranged Air-to-Ground Combat: shoots from cruise altitude, never swoops.
+        if (creature.IsRanged)
         {
-            wantLandAtDestination = false;
-            hasFlightDestination = false;
-            if (state != FlightState.TakingOff && state != FlightState.Cruising)
+            swoopRun = passing = false;
+            if (state == FlightState.Swooping)
                 BeginTakeoff();
+
+            if (flatGap > attackRange * 0.9f)
+            {
+                flightDestination = targetPos;
+                hasFlightDestination = true;
+            }
+            else
+            {
+                hasFlightDestination = false;
+            }
+            return true;
+        }
+
+        // 3. Melee Air-to-Ground Combat: a swoop run. Dive at the target, strike at the bottom, keep flying forward
+        // while climbing back to flight height, then turn around and dive again (Update flies the run).
+        // A strike shows up as the attack cooldown jumping back up since the last call.
+        bool justStruck = attackCooldownRemaining > lastCooldownSeen + 0.01f;
+        lastCooldownSeen = attackCooldownRemaining;
+        if (groundCombatStyle == GroundCombatStyle.SwoopAndClimbBetweenAttacks)
+        {
+            swoopRun = true;
+            diveTarget = targetPos;
+            diveBody = target.Body;
+            diveAtBuilding = target is Buildable;
+            diveBottomGap = attackRange * 0.85f;
+            if (justStruck && !passing)
+                BeginPass();
+            if (passing)
+                return true;
+
+            flightDestination = targetPos;
+            hasFlightDestination = flatGap > diveBottomGap;
             return true;
         }
 
         if (flatGap > swoopTriggerDistance)
         {
-            wantLandAtDestination = false;
             flightDestination = targetPos;
             hasFlightDestination = true;
-
-            if (state == FlightState.Grounded || state == FlightState.Landing)
-                BeginTakeoff();
             return true;
         }
 
-        wantLandAtDestination = false;
         if (flatGap > attackRange * 0.85f)
         {
             flightDestination = targetPos;
@@ -231,9 +271,7 @@ public class CreatureFlight : MonoBehaviour
             hasFlightDestination = false;
         }
 
-        if (state != FlightState.Grounded)
-            state = FlightState.Swooping;
-
+        state = FlightState.Swooping;
         return true;
     }
 
@@ -241,15 +279,50 @@ public class CreatureFlight : MonoBehaviour
     {
         if (state == FlightState.Grounded) return;
 
+        airFightAltitude = -1f;
+        swoopRun = passing = false;
+        wantLandAtDestination = true;
+        LandAtNearestSpot();
+    }
+
+    // Lands on the nearest walkable spot, flying over to it first when it isn't right below.
+    private void LandAtNearestSpot()
+    {
         resolvedLandingPoint = ResolveNavMeshPoint(transform.position);
         flightDestination = resolvedLandingPoint;
         hasFlightDestination = FlatDistance(transform.position, resolvedLandingPoint) > 0.15f;
-        wantLandAtDestination = true;
         state = FlightState.Landing;
+    }
+
+    // After a strike: keep flying forward while climbing back up; Update ends the pass and turns back for the next dive.
+    // Off a building it pulls up away from the wall instead of flying through it.
+    private void BeginPass()
+    {
+        Vector3 dir = Flat(transform.forward);
+        Vector3 outward = Flat(transform.position - diveTarget);
+        if (outward == Vector3.zero && diveBody != null)
+            outward = Flat(transform.position - diveBody.bounds.center);
+        if (diveAtBuilding && outward != Vector3.zero)
+        {
+            float into = Vector3.Dot(dir, outward);
+            if (into < 0f) dir = Flat(dir - 2f * into * outward);
+        }
+        if (dir.sqrMagnitude < 0.0001f) dir = Vector3.forward;
+
+        passing = true;
+        passStart = transform.position;
+        flightDestination = transform.position + dir * 100f;
+        hasFlightDestination = true;
+        BeginTakeoff();
     }
 
     private void BeginTakeoff()
     {
+        if (state == FlightState.Grounded)
+        {
+            groundRef = transform.position.y - PivotHeight;
+            groundRefVelocity = 0f;
+        }
         state = FlightState.TakingOff;
         if (agent != null && agent.enabled)
         {
@@ -280,8 +353,8 @@ public class CreatureFlight : MonoBehaviour
             return;
         }
 
-        float groundY = state == FlightState.Landing ? resolvedLandingPoint.y : SampleGroundY(transform.position);
         float flySpeed = creature.CalculatedMoveSpeed * airSpeedMultiplier;
+        moveDir = Vector3.zero;
 
         // Horizontal movement
         if (hasFlightDestination)
@@ -294,10 +367,20 @@ public class CreatureFlight : MonoBehaviour
             {
                 Vector3 dir = toDest / dist;
                 Quaternion targetRot = Quaternion.LookRotation(dir);
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRot, airTurnSpeed * Time.deltaTime);
+                if (swoopRun)
+                {
+                    // On a swoop run it turns in an arc and always flies the way it faces.
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRot, swoopTurnSpeed * Time.deltaTime);
+                    dir = Flat(transform.forward);
+                }
+                else
+                {
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRot, airTurnSpeed * Time.deltaTime);
+                }
 
                 float step = Mathf.Min(dist, flySpeed * Time.deltaTime);
                 transform.position += dir * step;
+                moveDir = dir;
                 CurrentHorizontalSpeed = step / Mathf.Max(Time.deltaTime, 0.0001f);
             }
             else
@@ -307,14 +390,12 @@ public class CreatureFlight : MonoBehaviour
                 hasFlightDestination = false;
 
                 if (wantLandAtDestination && state != FlightState.Landing)
-                {
-                    resolvedLandingPoint = ResolveNavMeshPoint(transform.position);
-                    state = FlightState.Landing;
-                }
+                    LandAtNearestSpot();
             }
 
-            // Smoothly start descending as we approach the landing point
-            if (wantLandAtDestination && dist <= landingApproachDistance && (state == FlightState.Cruising || state == FlightState.TakingOff))
+            // Start descending as we approach the landing point, further out from higher up so the glide stays gentle
+            float approachDistance = Mathf.Max(landingApproachDistance, currentHeightAboveGround * 1.25f);
+            if (wantLandAtDestination && dist <= approachDistance && (state == FlightState.Cruising || state == FlightState.TakingOff))
             {
                 resolvedLandingPoint = ResolveNavMeshPoint(flightDestination);
                 flightDestination = resolvedLandingPoint;
@@ -325,11 +406,13 @@ public class CreatureFlight : MonoBehaviour
         {
             CurrentHorizontalSpeed = 0f;
             if (wantLandAtDestination && state != FlightState.Landing)
-            {
-                resolvedLandingPoint = ResolveNavMeshPoint(transform.position);
-                state = FlightState.Landing;
-            }
+                LandAtNearestSpot();
         }
+
+        if (swoopRun)
+            FlySwoopRun(flySpeed);
+
+        float groundY = FollowGround();
 
         // Vertical altitude handling
         switch (state)
@@ -337,10 +420,10 @@ public class CreatureFlight : MonoBehaviour
             case FlightState.TakingOff:
                 currentHeightAboveGround = Mathf.MoveTowards(
                     currentHeightAboveGround,
-                    cruiseAltitude,
+                    HoldAltitude,
                     climbSpeed * Time.deltaTime
                 );
-                if (Mathf.Approximately(currentHeightAboveGround, cruiseAltitude))
+                if (Mathf.Approximately(currentHeightAboveGround, HoldAltitude))
                 {
                     state = FlightState.Cruising;
                 }
@@ -349,38 +432,44 @@ public class CreatureFlight : MonoBehaviour
             case FlightState.Cruising:
                 hoverPhase += Time.deltaTime * hoverBobFrequency * Mathf.PI * 2f;
                 float bobOffset = Mathf.Sin(hoverPhase) * hoverBobAmplitude;
+                // Tracks a flying target's height at full climb speed; otherwise drifts gently back to cruise.
                 currentHeightAboveGround = Mathf.MoveTowards(
                     currentHeightAboveGround,
-                    cruiseAltitude + bobOffset,
-                    climbSpeed * 0.5f * Time.deltaTime
+                    HoldAltitude + bobOffset,
+                    (airFightAltitude >= 0f ? climbSpeed : climbSpeed * 0.5f) * Time.deltaTime
                 );
                 break;
 
             case FlightState.Swooping:
+                // On a swoop run the dive follows a curve that reaches strike height just as the target comes into reach.
+                float diveHeight = swoopRun
+                    ? Mathf.Lerp(swoopAttackHeight, HoldAltitude,
+                        Mathf.InverseLerp(diveBottomGap, DiveStartDistance(flySpeed), FlatDistance(transform.position, diveTarget)))
+                    : swoopAttackHeight;
                 currentHeightAboveGround = Mathf.MoveTowards(
                     currentHeightAboveGround,
-                    swoopAttackHeight,
+                    diveHeight,
                     descendSpeed * 1.25f * Time.deltaTime
                 );
                 break;
 
             case FlightState.Landing:
-                // Synchronize vertical descent with remaining horizontal travel so touchdown happens smoothly at the target
+                // Glides down in a straight line to the touchdown point and eases off near the ground, instead of
+                // dropping fast and skimming in.
                 float remainingHoriz = hasFlightDestination ? FlatDistance(transform.position, resolvedLandingPoint) : 0f;
-                float effectiveDescendSpeed = descendSpeed;
+                float landingSpeed = descendSpeed;
                 if (remainingHoriz > 0.1f && flySpeed > 0.1f)
-                {
-                    float timeToReach = remainingHoriz / flySpeed;
-                    effectiveDescendSpeed = Mathf.Max(descendSpeed, currentHeightAboveGround / Mathf.Max(timeToReach, 0.1f));
-                }
+                    landingSpeed = currentHeightAboveGround / Mathf.Max(remainingHoriz / flySpeed, 0.05f);
+                landingSpeed = Mathf.Min(landingSpeed, Mathf.Clamp(currentHeightAboveGround * 3f, 0.75f, descendSpeed));
 
                 currentHeightAboveGround = Mathf.MoveTowards(
                     currentHeightAboveGround,
                     0f,
-                    effectiveDescendSpeed * Time.deltaTime
+                    landingSpeed * Time.deltaTime
                 );
 
-                if (currentHeightAboveGround <= 0.01f && !hasFlightDestination)
+                // Touches down once its feet are down and it has settled onto the landing spot's height.
+                if (currentHeightAboveGround <= 0.01f && !hasFlightDestination && Mathf.Abs(groundRef - resolvedLandingPoint.y) < 0.05f)
                 {
                     CompleteLanding();
                     return;
@@ -391,15 +480,62 @@ public class CreatureFlight : MonoBehaviour
         ApplyVerticalPosition(groundY);
     }
 
+    // Swoop run, each frame: the pass ends once the flier has flown on far enough and climbed most of the way back,
+    // then it heads back at the target. It dives only when lined up with the target and close enough; otherwise it
+    // climbs while it turns.
+    private void FlySwoopRun(float flySpeed)
+    {
+        if (passing)
+        {
+            if (FlatDistance(transform.position, passStart) < swoopPassDistance || currentHeightAboveGround < HoldAltitude * 0.7f)
+                return;
+            passing = false;
+            flightDestination = diveTarget;
+            hasFlightDestination = true;
+        }
+
+        float gap = FlatDistance(transform.position, diveTarget);
+        bool linedUp = gap < diveBottomGap + 0.5f || Vector3.Angle(Flat(transform.forward), Flat(diveTarget - transform.position)) < 45f;
+        if (linedUp && gap <= DiveStartDistance(flySpeed))
+            state = FlightState.Swooping;
+        else if (state == FlightState.Swooping)
+            state = FlightState.TakingOff;
+    }
+
+    // Far enough out that the dive reaches strike height by the time the target is in reach, at this flier's speed.
+    private float DiveStartDistance(float flySpeed) =>
+        Mathf.Max(swoopTriggerDistance, diveBottomGap + (HoldAltitude - swoopAttackHeight) * flySpeed / (descendSpeed * 1.25f));
+
+    // The ground height the flier holds its altitude over. It eases over a cliff, slope or rock instead of snapping to
+    // it, looks ahead so it climbs before rising ground, and settles onto the landing spot's height to touch down.
+    private float FollowGround()
+    {
+        Vector3 pos = transform.position;
+        groundBelow = SampleGroundY(pos);
+        float target = groundBelow;
+        if (moveDir != Vector3.zero)
+        {
+            float lookAhead = Mathf.Max(terrainLookAhead, CurrentHorizontalSpeed * terrainSmoothTime * 1.5f);
+            target = Mathf.Max(target, Mathf.Max(SampleGroundY(pos + moveDir * (lookAhead * 0.5f)), SampleGroundY(pos + moveDir * lookAhead)));
+        }
+        if (state == FlightState.Landing)
+            target = Mathf.Lerp(resolvedLandingPoint.y, target, FlatDistance(pos, resolvedLandingPoint) - 0.25f);
+        groundRef = Mathf.SmoothDamp(groundRef, target, ref groundRefVelocity, terrainSmoothTime);
+        return groundRef;
+    }
+
     private void ApplyVerticalPosition(float groundY)
     {
         Vector3 pos = transform.position;
-        pos.y = groundY + currentHeightAboveGround;
+        // The feet never go below the ground right underneath, and the pivot sits its offset above the feet.
+        pos.y = Mathf.Max(groundY + currentHeightAboveGround, groundBelow) + PivotHeight;
         transform.position = pos;
     }
 
     private void CompleteLanding()
     {
+        airFightAltitude = -1f;
+        swoopRun = passing = false;
         currentHeightAboveGround = 0f;
         state = FlightState.Grounded;
         hasFlightDestination = false;
@@ -409,7 +545,7 @@ public class CreatureFlight : MonoBehaviour
         if (NavMesh.SamplePosition(resolvedLandingPoint, out NavMeshHit hit, 5f, NavMesh.AllAreas))
             resolvedLandingPoint = hit.position;
 
-        transform.position = resolvedLandingPoint;
+        transform.position = resolvedLandingPoint + Vector3.up * PivotHeight;
 
         if (agent != null && !creature.Down)
         {
@@ -431,8 +567,12 @@ public class CreatureFlight : MonoBehaviour
         if (NavMesh.SamplePosition(desiredPos, out NavMeshHit hit, 5f, NavMesh.AllAreas))
             return hit.position;
 
+        // High in the air the search may not reach down to the NavMesh: search again from the ground under the point.
         float y = SampleGroundY(desiredPos);
-        return new Vector3(desiredPos.x, y, desiredPos.z);
+        Vector3 ground = new Vector3(desiredPos.x, y, desiredPos.z);
+        if (NavMesh.SamplePosition(ground, out hit, 5f, NavMesh.AllAreas))
+            return hit.position;
+        return ground;
     }
 
     private float SampleGroundY(Vector3 worldPos)
@@ -478,4 +618,6 @@ public class CreatureFlight : MonoBehaviour
     {
         return Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
     }
+
+    private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z).normalized;
 }

@@ -323,7 +323,7 @@ public class CreatureBrain : MonoBehaviour
             creature.Flight.EngageTarget(currentTarget, creature.CalculatedAttackRange, cooldownRemaining);
 
             bool targetIsAirborne = CreatureFlight.IsTargetAirborne(currentTarget);
-            if (!targetIsAirborne && !creature.HasCapability(CreatureCapabilities.IsRangedAttacker) && creature.Flight.CurrentAltitude > 0.6f)
+            if (!targetIsAirborne && !creature.IsRanged && creature.Flight.CurrentAltitude > 0.6f)
                 return;
         }
 
