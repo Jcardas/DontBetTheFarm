@@ -75,6 +75,7 @@ MonoBehaviour:
   type: 0
   amount: 20
   regrowSeconds: 30
+  woodHarvestSound: {fileID: 11400000, guid: 32e3f2650efbc1a4296a782ab5e0a895, type: 2}
 --- !u!208 &5658158543892485778
 NavMeshObstacle:
   m_ObjectHideFlags: 0

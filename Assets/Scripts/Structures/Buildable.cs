@@ -23,6 +23,11 @@ public abstract class Buildable : MonoBehaviour, IDamageable
     [Header("Models")]
     [SerializeField] private GameObject repairedVisual;
     [SerializeField] private GameObject brokenVisual;
+    
+    [Header("Sound Effects")]
+    [SerializeField] private SoundObject buildSound;
+    [SerializeField] private SoundObject destroySound;
+    [SerializeField] private SoundObject repairSound;
 
     private NavMeshObstacle obstacle;
 
@@ -78,9 +83,7 @@ public abstract class Buildable : MonoBehaviour, IDamageable
 
     public virtual void Build()
     {
-        Debug.Log(BuildableName + " has been built.");
-        SoundManager.Instance.PlaySFX(SoundManager.SoundName.ChopWood);
-
+        SoundManager.Instance.PlaySFX(buildSound);
     }
 
     public virtual void Remove()
@@ -101,6 +104,8 @@ public abstract class Buildable : MonoBehaviour, IDamageable
         }
 
         Debug.Log($"{BuildableName} has been removed (refunded {refund} {refundType}).");
+        
+        SoundManager.Instance.PlaySFX(destroySound);
         Destroy(gameObject);
     }
 
@@ -133,7 +138,7 @@ public abstract class Buildable : MonoBehaviour, IDamageable
     protected virtual void OnBroken()
     {
         CurrentHealth = 0;
-        SoundManager.Instance.PlaySFX(SoundManager.SoundName.BuildingDestroyed);
+        SoundManager.Instance.PlaySFX(destroySound);
         HandleDestroyed();
     }
 
@@ -142,6 +147,7 @@ public abstract class Buildable : MonoBehaviour, IDamageable
         CurrentHealth = Mathf.Clamp(
             CurrentHealth + amount, 0, maxHealth
         );
+        SoundManager.Instance.PlaySFX(repairSound);
     }
 
     private void UpdateVisuals()

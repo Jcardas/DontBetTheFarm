@@ -1679,6 +1679,9 @@ MonoBehaviour:
   startsBroken: 0
   repairedVisual: {fileID: 6737113038101431076}
   brokenVisual: {fileID: 6311533599245464431}
+  buildSound: {fileID: 11400000, guid: d9b03f8ac3fe89e4092fca95576e30bb, type: 2}
+  destroySound: {fileID: 11400000, guid: 78261b8940417104d94b06cb0c0c4da4, type: 2}
+  repairSound: {fileID: 11400000, guid: d9b03f8ac3fe89e4092fca95576e30bb, type: 2}
   wheatVisual: {fileID: 1094455621171541390}
   growTime: 15
   startingYScale: 0.1
@@ -1686,6 +1689,7 @@ MonoBehaviour:
   wheatPerHarvest: 5
   growingMaterial: {fileID: 2100000, guid: 8d023ebd08bc64d67a3878a78d8071b6, type: 2}
   matureMaterial: {fileID: 2100000, guid: cf1cd39e0390f493b8564f1b92b30ebb, type: 2}
+  harvestSound: {fileID: 11400000, guid: 2f9d7e059174203458e6ccdf8ef99d7f, type: 2}
   mature: 0
 --- !u!208 &2275919335033056446
 NavMeshObstacle:

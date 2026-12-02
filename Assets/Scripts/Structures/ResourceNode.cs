@@ -17,6 +17,9 @@ public class ResourceNode : MonoBehaviour
     int left;
     float emptiedAt;
     Vector3 fullScale;
+    
+    [Header("Sound Effects")]
+    [SerializeField] private SoundObject woodHarvestSound;
 
     public bool Empty => left <= 0;
     public Collider Body { get; private set; }
@@ -34,7 +37,7 @@ public class ResourceNode : MonoBehaviour
     // Removes up to `wanted` and returns how much was actually taken.
     public int Take(int wanted)
     {
-        SoundManager.Instance.PlaySFX(SoundManager.SoundName.ChopWood);
+        SoundManager.Instance.PlaySFX(woodHarvestSound);
 
         int taken = Mathf.Min(wanted, left);
         left -= taken;

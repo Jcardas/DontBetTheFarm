@@ -1,70 +1,21 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.Rendering;
+using UnityEngine.Serialization;
 
 public class SoundManager : MonoBehaviour
 {
     public static SoundManager Instance { get; private set; }
+    
+    [SerializeField] private AudioMixer mainAudioMixer;
 
-    [SerializeField] private AudioSource sfxSource;
-    [SerializeField] private AudioSource musicSource;
+    [FormerlySerializedAs("sfxSource")] [SerializeField] private AudioSource mainSfxSource;
+    [FormerlySerializedAs("musicSource")] [SerializeField] private AudioSource mainMusicSource;
 
     [SerializeField] private float musicVolume = 0.50f;
     [SerializeField] private float sfxVolume = 0.50f;
-
-    public enum SoundName
-    {
-        RoosterSFX,
-        UiClick,
-        UiClose,
-        UiOpen,
-        UiMutate,
-        MutateConfirm,
-        UiBreed,
-        GameOver,
-        NightStart,
-        DayStart,
-        DayMusic,
-        NightMusic,
-        BuildingDestroyed,
-        EnterBuilding,
-        ExitBuilding,
-        OrderUnitSuccess,
-        OrderUnitFail,
-        ActionFail,
-        EnemyUfoAbduction,
-        FriendlyUfoAbduction,
-        CreatureAttack,
-        ChopWood,
-        HarvestWheat,
-        CowAmbient,
-        CowSelected,
-        LlamaAmbient,
-        LlamaSpit,
-        LlamaSelected,
-        GooseAmbient,
-        GooseSelected,
-        AlienBeamDown,
-        AlienBeamUp,
-        UfoHover,
-        MothershipHover
-    }
-
-
-    [System.Serializable]
-    public struct Sound // TODO: Consider making this a class instead of a struct so we can control the volume of each sound effect individually
-    {
-        public SoundName name;
-        public AudioClip clip;
-        
-        // Adjust the volume of the sound effect (0.0 to 1.0)
-        [Range(0f, 2f)] public float clipVolume;  //TODO: This isnt linked to anything
-    }
-
-    [SerializeField] private List<Sound> soundLibrary;
-    private Dictionary<SoundName, AudioClip> soundDictionary;
-
-
+    
     private void Awake()
     {
         if(Instance == null)
@@ -76,78 +27,66 @@ public class SoundManager : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-        InitalizeSoundLibrary();
+
     }
 
-    private void InitalizeSoundLibrary()
+    public void PlayMusic(SoundObject musicObject, bool loop = true)
     {
-        soundDictionary = new Dictionary<SoundName, AudioClip>();
+        if (musicObject == null) return;
 
-        foreach (Sound sound in soundLibrary)
+        AudioClip clip = musicObject.GetClip();
+        if (clip == null)
         {
-            if (!soundDictionary.ContainsKey((sound.name)))
-            {
-                soundDictionary.Add(sound.name, sound.clip);
-            }
-            else
-            {
-                Debug.LogWarning($"Duplicate enum name detected: {sound.name}. Only the first occurrence will be used.");
-            }
-        }
-    }
-
-    public void PlayMusic(SoundName songName, bool loop = true)
-    {
-        if (soundDictionary.TryGetValue(songName, out AudioClip clip))
-        {
-            musicSource.loop = loop;
-            musicSource.clip = clip;
-            musicSource.volume = musicVolume;
-            musicSource.Play();
-        }
-        else
-        {
-            Debug.LogWarning($"Song '{songName}' not found in SoundManager!");
-        }
-        
-        musicSource.Play();
-    }
-
-    public void PlaySFX(SoundName soundName)
-    { 
-        if (soundDictionary.TryGetValue(soundName, out AudioClip clip))
-        {
-            sfxSource.PlayOneShot(clip, sfxVolume);
-        }
-        else
-        {
-            Debug.LogWarning($"Sound '{soundName}' not found in SoundManager!");
-        }
-    }
-
-    public void setMusicVolume(float newVolume)
-    {
-        if (newVolume > 1 || newVolume < 0)
-        {
-            Debug.LogWarning($"New SFXVolume must be between 0 and 1");
-        }
-
-        if (musicSource == null)
-        {
+            Debug.LogWarning($"SoundData '{musicObject.name}' has no AudioClips assigned!");
             return;
         }
 
-        musicVolume = newVolume;
-        musicSource.volume = newVolume;
+        mainMusicSource.loop = loop;
+        mainMusicSource.clip = clip;
+        mainMusicSource.volume = musicObject.volume;
+        mainMusicSource.pitch = musicObject.pitch;
+        mainMusicSource.Play();
     }
 
-    public void setSFXVolume(float newVolume)
-    {
-        if(newVolume > 1 || newVolume < 0)
+    /// <summary>
+    /// Plays a sound effect from the provided SoundData. If no AudioSource is provided, it will use the main SFX source.
+    /// </summary>
+    /// <param name="sfxObject">The SoundData to play.</param>
+    /// <param name="audioSource">The AudioSource to play the sound on. If null, the main SFX source will be used. (General Stereo)</param>
+    public void PlaySFX(SoundObject sfxObject, AudioSource audioSource = null)
+    { 
+        if (sfxObject == null) return;
+        
+        AudioClip clip = sfxObject.GetClip();
+        if (clip == null)
         {
-            Debug.LogWarning($"New SFXVolume must be between 0 and 1");
+            Debug.LogWarning($"SoundData '{sfxObject.name}' has no AudioClips assigned!");
+            return;
         }
-        sfxVolume = newVolume;
-        sfxSource.volume = newVolume;
+        
+        // If no audio source is provided, use the main SFX source
+        if (audioSource == null)
+        {
+            audioSource = mainSfxSource;
+        }
+
+        audioSource.pitch = sfxObject.GetPitch();
+        audioSource.PlayOneShot(clip, sfxObject.volume);
+    }
+
+    public void SetMasterVolume(float sliderValue) => SetMixerVolume("MasterVolume", sliderValue);
+    public void SetMusicVolume(float sliderValue) => SetMixerVolume("MusicVolume", sliderValue);
+    public void SetSFXVolume(float sliderValue) => SetMixerVolume("SFXVolume", sliderValue);
+    
+    private void SetMixerVolume(string parameterName, float sliderValue)
+    {
+        // Convert the slider value (0 to 1) to a decibel value for the AudioMixer
+        float dB;
+        if (sliderValue <= 0.0001f)
+            dB = -80f; // Minimum volume in dB
+        else
+            dB = Mathf.Log10(sliderValue) * 20f; // Convert linear volume to dB
+
+        mainAudioMixer.SetFloat(parameterName, dB);
     }
 }

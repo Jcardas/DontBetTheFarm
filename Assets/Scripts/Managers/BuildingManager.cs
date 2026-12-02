@@ -484,7 +484,11 @@ public class BuildingManager : MonoBehaviour
 
         Debug.Log($"[Instance: {GetInstanceID()}] {newBuilding.name} built!");
 
-        RegisterBuilding(newBuilding.GetComponent<Buildable>());
+        Buildable buildable = newBuilding.GetComponent<Buildable>();
+
+        buildable.Build();
+        
+        RegisterBuilding(buildable);
 
         StartCoroutine(RefreshNavMesh());
     }

@@ -12,6 +12,9 @@ public class WheatField : Buildable
     [Header("Wheat Materials")]
     [SerializeField] private Material growingMaterial;
     [SerializeField] private Material matureMaterial;
+    
+    [Header("Sound Effects")]
+    [SerializeField] private SoundObject harvestSound;
 
     public bool mature = false;
 
@@ -128,12 +131,8 @@ public class WheatField : Buildable
         if (store != null)
             store.Deposit(ResourceType.Hay, wheatPerHarvest);
 
-        SoundManager.Instance.PlaySFX(SoundManager.SoundName.HarvestWheat);
+        SoundManager.Instance.PlaySFX(harvestSound);
 
         StartNewCrop();
-    }
-
-    public override void Build()
-    {
     }
 }

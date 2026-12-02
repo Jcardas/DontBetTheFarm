@@ -125,7 +125,7 @@ public class Spawner : MonoBehaviour
 
             Vector3 spawnPosition = platform.GetRandomSpawnPosition();
 
-            SoundManager.Instance.PlaySFX(SoundManager.SoundName.AlienBeamDown);
+            //TODO SoundManager.Instance.PlaySFX(SoundManager.SoundName.AlienBeamDown);
 
             if (beamEffectPrefab != null)
             {

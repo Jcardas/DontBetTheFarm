@@ -59,6 +59,9 @@ MonoBehaviour:
   startsBroken: 0
   repairedVisual: {fileID: 1812767030430000979}
   brokenVisual: {fileID: 5285555361507221328}
+  buildSound: {fileID: 11400000, guid: d9b03f8ac3fe89e4092fca95576e30bb, type: 2}
+  destroySound: {fileID: 11400000, guid: 78261b8940417104d94b06cb0c0c4da4, type: 2}
+  repairSound: {fileID: 11400000, guid: d9b03f8ac3fe89e4092fca95576e30bb, type: 2}
   isStartingPen: 0
   startingAnimals: []
   MaxAnimals: 8

@@ -95,8 +95,8 @@ public class TimeManager : MonoBehaviour
         currentDay++;
         Debug.Log("Day " + currentDay + " has started.");
 
-        SoundManager.Instance.PlaySFX(SoundManager.SoundName.DayStart);
-        SoundManager.Instance.PlayMusic(SoundManager.SoundName.DayMusic);
+        //TODO SoundManager.Instance.PlaySFX(SoundManager.SoundName.DayStart);
+        //TODO  SoundManager.Instance.PlayMusic(SoundManager.SoundName.DayMusic);
 
         isDayTimeFlag = true;
         NightLightOff();
@@ -112,8 +112,8 @@ public class TimeManager : MonoBehaviour
     {
         Debug.Log("Night has started.");
 
-        SoundManager.Instance.PlaySFX(SoundManager.SoundName.NightStart);
-        SoundManager.Instance.PlayMusic(SoundManager.SoundName.NightMusic);
+        //TODO SoundManager.Instance.PlaySFX(SoundManager.SoundName.NightStart);
+        //TODO SoundManager.Instance.PlayMusic(SoundManager.SoundName.NightMusic);
 
         isDayTimeFlag = false;
         DayLightOff();

@@ -14,6 +14,9 @@ public class ToyBob : MonoBehaviour
     public float lyingHeight = 0.3f;
 
     const float BumpSeconds = 0.2f;
+    
+    [Header("Sound Effects")]
+    [SerializeField] private SoundObject hopSound;
 
     Vector3 restPosition;
     Vector3 lastPosition;
@@ -50,7 +53,11 @@ public class ToyBob : MonoBehaviour
     }
 
     // One hop in place, for an attack or a chop.
-    public void Bump() => bumpStart = Time.time;
+    public void Bump()
+    {
+        bumpStart = Time.time;
+        SoundManager.Instance.PlaySFX(hopSound);
+    }
 
     void OnEnable()
     {
