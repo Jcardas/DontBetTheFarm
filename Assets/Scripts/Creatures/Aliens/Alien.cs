@@ -29,6 +29,8 @@ public class Alien : Creature
         {
             if (target is Barn && target.Down) barnDown = true;
             if (target.Body == null || target.Down) return;
+            // A melee alien can't reach a flyer in the air, so it carries on with its march instead of stopping under it.
+            if (target is Creature { IsAirborne: true } && !CanTargetAirborne) return;
             if (target is Farmer) farmer = target;
             if (target is Barn) farmhouse = target;
             float gap = Reach.Gap(transform.position, target.Body);
