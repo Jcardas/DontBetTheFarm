@@ -6,7 +6,7 @@ using UnityEngine.AI;
 // reach fliers and hovering UFOs. He fires it on his own at enemies inside his attack range (Farmer.PerformAttack),
 // and Space (PlayerControls) fires it toward the cursor out to the full range. Two shells, then a reload, shared by both.
 // It works whether or not he is selected, but a knocked-out farmer can't fire.
-[RequireComponent(typeof(Creature), typeof(AudioSource))]
+[RequireComponent(typeof(Creature))]
 public class Shotgun : MonoBehaviour
 {
     const int MaxShells = 2;
@@ -36,15 +36,16 @@ public class Shotgun : MonoBehaviour
     public float tracerSeconds = 0.06f;
     [Tooltip("Material for the pellet streaks.")]
     public Material tracer;
+    [Tooltip("AudioSource on the farmer that plays the shot sound.")]
+    public AudioSource audioSource;
     [Tooltip("Played on every shot that fires.")]
-    public AudioClip shot;
+    public SoundObject shot;
     [Tooltip("Where the reload ring floats while he reloads: metres to the right of him on screen, and up.")]
     public Vector2 reloadRingOffset = new Vector2(0.9f, 1.3f);
     public Color reloadTint = new Color(1f, 0.75f, 0.2f);
 
     Creature self;
     ToyBob toy;
-    AudioSource audioSource;
     State state;
     int shells = MaxShells;
     float nextShot, reloadedAt;
@@ -58,7 +59,6 @@ public class Shotgun : MonoBehaviour
     {
         self = GetComponent<Creature>();
         toy = GetComponentInChildren<ToyBob>();
-        audioSource = GetComponent<AudioSource>();
     }
 
     // The reload shows on a copy of his work ring beside him, so the cursor stays free for orders.
@@ -115,7 +115,7 @@ public class Shotgun : MonoBehaviour
         Spray(from, forward, raisedPellets, Mathf.Clamp(targetPitch + raisedDegrees, raisedDegrees, 75f));
 
         if (toy) toy.Bump();
-        if (shot) audioSource.PlayOneShot(shot);
+        if (shot) SoundManager.Instance?.PlaySFX(shot, audioSource);
         nextShot = Time.time + shotCooldown;
         if (--shells > 0) return;
         state = State.Reloading;

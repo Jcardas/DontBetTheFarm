@@ -1,6 +1,6 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Selectable), typeof(Gatherer), typeof(AudioSource))]
+[RequireComponent(typeof(Selectable), typeof(Gatherer), typeof(Shotgun))]
 public class Farmer : Creature
 {
     [Header("Combat")]
