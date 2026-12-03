@@ -14,18 +14,26 @@ public class ToyBob : MonoBehaviour
     public float lyingHeight = 0.3f;
 
     const float BumpSeconds = 0.2f;
+    const float MinFootstepInterval = 0.08f;
     
     [Header("Sound Effects")]
     [SerializeField] private SoundObject hopSound;
+    [SerializeField] private SoundObject footstepSound;
 
     Vector3 restPosition;
     Vector3 lastPosition;
     Quaternion restRotation;
     bool hasInitialized;
     Creature creature;
+    AudioSource audioSource;
     Transform trackingParent;
     float phase;
     float bumpStart = float.NegativeInfinity;
+
+    // Track hop grounding for footstep audio
+    int lastHopIndex;
+    bool wasBumping;
+    float lastFootstepTime = float.NegativeInfinity;
 
     // Stores the randomly chosen tip angle once the creature goes down
     float fallRollAngle = 0f;
@@ -50,18 +58,27 @@ public class ToyBob : MonoBehaviour
         {
             Debug.LogWarning($"[ToyBob] On root GameObject '{gameObject.name}'. Re-parent this to a child holding visual mesh to ensure movement doesn't overwrite local adjustments!", this);
         }
+        
+        audioSource = creature.CreatureSfxSource;
     }
 
     // One hop in place, for an attack or a chop.
     public void Bump()
     {
         bumpStart = Time.time;
-        SoundManager.Instance.PlaySFX(hopSound);
+        wasBumping = true;
+        if (SoundManager.Instance != null && hopSound != null)
+        {
+            SoundManager.Instance.PlaySFX(hopSound, audioSource);
+        }
     }
 
     void OnEnable()
     {
         wasDown = false;
+        wasBumping = false;
+        phase = 0f;
+        lastHopIndex = 0;
     }
     
     private static readonly System.Random rng = new System.Random();
@@ -75,6 +92,10 @@ public class ToyBob : MonoBehaviour
                 wasDown = true;
                 fallRollAngle = (rng.Next(0, 2) == 0) ? 90f : -90f;
             }
+
+            phase = 0f;
+            lastHopIndex = 0;
+            wasBumping = false;
 
             // Elevate position so model doesn't clip below ground
             transform.localPosition = restPosition + Vector3.up * lyingHeight;
@@ -98,11 +119,14 @@ public class ToyBob : MonoBehaviour
         {
             lastPosition = trackingParent.position;
             phase = 0f;
+            lastHopIndex = 0;
 
             float airborneBump = 0f;
             float sinceAirBump = Time.time - bumpStart;
             if (sinceAirBump < BumpSeconds)
                 airborneBump = Mathf.Sin((sinceAirBump / BumpSeconds) * Mathf.PI) * hopHeight;
+
+            wasBumping = false;
 
             transform.localPosition = Vector3.Lerp(transform.localPosition, restPosition + Vector3.up * airborneBump, 12f * Time.deltaTime);
             transform.localRotation = Quaternion.Slerp(transform.localRotation, restRotation, 12f * Time.deltaTime);
@@ -113,33 +137,73 @@ public class ToyBob : MonoBehaviour
         moved.y = 0f;
         lastPosition = trackingParent.position;
 
+        bool isMoving = moved.sqrMagnitude > 1e-5f;
+
         // Calculate phase change based on speed
-        if (moved.sqrMagnitude > 1e-8f)
+        if (isMoving)
         {
             phase += moved.magnitude * hopsPerMetre * Mathf.PI;
         }
-        else
+        else if (phase > 0.001f)
         {
             // If stopped, smoothly bring visual to ground instead of stopping mid-hop
-            phase = Mathf.MoveTowards(phase, Mathf.Ceil(phase / Mathf.PI) * Mathf.PI, 4f * Mathf.PI * Time.deltaTime);
+            float targetPhase = Mathf.Ceil(phase / Mathf.PI) * Mathf.PI;
+            phase = Mathf.MoveTowards(phase, targetPhase, 4f * Mathf.PI * Time.deltaTime);
         }
 
+        // Detect when a hop cycle completes (phase crosses PI or 2*PI)
+        int rawHopIndex = Mathf.FloorToInt(phase / Mathf.PI);
+        bool touchedDownFromWalk = rawHopIndex > lastHopIndex;
+
         phase = Mathf.Repeat(phase, 2f * Mathf.PI);
+        lastHopIndex = Mathf.FloorToInt(phase / Mathf.PI);
 
         // Calculate lift/bounce values
         float wave = Mathf.Sin(phase);
         float lift = Mathf.Abs(wave) * hopHeight;
         float sinceBump = Time.time - bumpStart;
+        bool isBumping = sinceBump < BumpSeconds;
 
-        if (sinceBump < BumpSeconds)
+        if (isBumping)
         {
             lift = Mathf.Max(lift, Mathf.Sin((sinceBump / BumpSeconds) * Mathf.PI) * hopHeight);
         }
+
+        // Trigger footstep when landing from a walk hop or when a bump finishes
+        bool touchedDownFromBump = wasBumping && !isBumping;
+        if ((touchedDownFromWalk && !isBumping) || touchedDownFromBump)
+        {
+            PlayFootstep();
+        }
+        wasBumping = isBumping;
 
         transform.localPosition = restPosition + Vector3.up * lift;
 
         // Apply local side-to-side rocking by modifying only the local Z-axis (roll/tilt)
         transform.localRotation = restRotation * Quaternion.Euler(0f, 0f, wave * rockDegrees);
+    }
+
+    void PlayFootstep()
+    {
+        if (Time.time - lastFootstepTime < MinFootstepInterval)
+            return;
+
+        if (SoundManager.Instance == null)
+            return;
+
+        SoundObject soundToPlay = footstepSound != null
+            ? footstepSound
+            : (creature != null ? creature.FootstepSound : SoundManager.Instance.DefaultFootstepSound);
+
+        if (soundToPlay != null)
+        {
+            AudioSource source = audioSource != null
+                ? audioSource
+                : (creature != null ? creature.CreatureSfxSource : null);
+
+            lastFootstepTime = Time.time;
+            SoundManager.Instance.PlaySFX(soundToPlay, source);
+        }
     }
 
     public void ResetPose()

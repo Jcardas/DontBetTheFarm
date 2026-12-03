@@ -16,6 +16,14 @@ public class SoundManager : MonoBehaviour
     [SerializeField] private float musicVolume = 0.50f;
     [SerializeField] private float sfxVolume = 0.50f;
     
+    
+    [Header("Default Sound Effects")]
+    [SerializeField] private SoundObject defaultFootstepSound;
+    [SerializeField] private SoundObject defaultAttackSound;
+    
+    public SoundObject DefaultFootstepSound => defaultFootstepSound;
+    public SoundObject DefaultAttackSound => defaultAttackSound;
+    
     private void Awake()
     {
         if(Instance == null)

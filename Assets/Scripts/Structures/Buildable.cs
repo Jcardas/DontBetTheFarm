@@ -24,6 +24,9 @@ public abstract class Buildable : MonoBehaviour, IDamageable
     [SerializeField] private GameObject repairedVisual;
     [SerializeField] private GameObject brokenVisual;
     
+    [Header("AudioSource")]
+    [SerializeField] private AudioSource audioSource;
+
     [Header("Sound Effects")]
     [SerializeField] private SoundObject buildSound;
     [SerializeField] private SoundObject destroySound;
@@ -46,6 +49,8 @@ public abstract class Buildable : MonoBehaviour, IDamageable
     public float RemoveRefundRatio => removeRefundRatio;
     public GameObject BrokenVisual => brokenVisual;
     public GameObject RepairedVisual => repairedVisual;
+    
+    public AudioSource AudioSource => audioSource;
 
     protected virtual void Awake()
     {
@@ -83,7 +88,7 @@ public abstract class Buildable : MonoBehaviour, IDamageable
 
     public virtual void Build()
     {
-        SoundManager.Instance.PlaySFX(buildSound);
+        SoundManager.Instance.PlaySFX(buildSound, audioSource);
     }
 
     public virtual void Remove()
@@ -147,7 +152,7 @@ public abstract class Buildable : MonoBehaviour, IDamageable
         CurrentHealth = Mathf.Clamp(
             CurrentHealth + amount, 0, maxHealth
         );
-        SoundManager.Instance.PlaySFX(repairSound);
+        SoundManager.Instance.PlaySFX(repairSound, audioSource);
     }
 
     private void UpdateVisuals()

@@ -55,6 +55,16 @@ public abstract class Creature : MonoBehaviour, IDamageable
     [SerializeField] protected float attackSpeed = 1f; // Seconds between attacks
     [SerializeField] protected float attackRange = 1f;
     [SerializeField] protected float viewRadius = 8f;
+    
+    [Header("Sound Effects")]
+    [Tooltip("AudioSource used to play creature sound effects. If not assigned, will play from the main scene AudioSource.")]
+    [SerializeField] private AudioSource creatureSfxSource;
+    
+    [SerializeField] private SoundObject deathSound;
+    [SerializeField] private SoundObject attackSound;
+    [SerializeField] private SoundObject footstepSound;
+    [SerializeField] private SoundObject interactSound;
+    [SerializeField] private SoundObject beamUpSfx;
 
     private int currentHealth;
     private NavMeshAgent navMeshAgent;
@@ -97,6 +107,17 @@ public abstract class Creature : MonoBehaviour, IDamageable
     public CreatureMutator CreatureMutator => creatureMutator;
     public Highlight Highlight => highlight;
     public Vector3 Position => transform.position;
+    
+    public SoundObject FootstepSound => 
+        footstepSound != null ? footstepSound : SoundManager.Instance?.DefaultFootstepSound;
+    public SoundObject AttackSound =>
+        attackSound != null ? attackSound : SoundManager.Instance?.DefaultAttackSound;
+    public SoundObject InteractSound => interactSound;
+    public SoundObject DeathSound => deathSound;
+    public SoundObject BeamUpSound => beamUpSfx;
+    
+    
+    public AudioSource CreatureSfxSource => creatureSfxSource;
 
     [Header("Retreat & Despawn")]
     [SerializeField] protected GameObject beamEffectPrefab;
@@ -332,6 +353,8 @@ public abstract class Creature : MonoBehaviour, IDamageable
 
         TriggerAttackVisual();
         target.TakeDamage(CalculatedAttackDamage);
+        
+        SoundManager.Instance.PlaySFX(attackSound, creatureSfxSource);
 
         if (creatureMutator != null && target is Creature targetCreature)
         {
@@ -432,8 +455,8 @@ public abstract class Creature : MonoBehaviour, IDamageable
             Vector3 beamDespawnPosition = transform.position;
             beamDespawnPosition.y -= 2.5f;
 
-            Instantiate(beamEffectPrefab, beamDespawnPosition, Quaternion.identity);
-            //TODO SoundManager.Instance.PlaySFX(SoundManager.SoundName.AlienBeamUp);
+            Instantiate(beamEffectPrefab, beamDespawnPosition, Quaternion.identity); 
+            SoundManager.Instance.PlaySFX(beamUpSfx, creatureSfxSource);    
         }
         Destroy(gameObject);
     }

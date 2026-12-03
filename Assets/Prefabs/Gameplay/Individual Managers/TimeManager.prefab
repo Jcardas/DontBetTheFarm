@@ -54,3 +54,7 @@ MonoBehaviour:
   sunLight: {fileID: 0}
   moonLight: {fileID: 0}
   starSystem: {fileID: 0}
+  dayStartSound: {fileID: 11400000, guid: 3874d554359cc0b4a8a9fc8c3a2b3299, type: 2}
+  nightStartSound: {fileID: 11400000, guid: 25e303711d33d9e46b631724c4ef3356, type: 2}
+  dayMusic: {fileID: 11400000, guid: abfa62aa1746dc94abbed98318635710, type: 2}
+  nightMusic: {fileID: 11400000, guid: fff29a0c2ceced841932e11bc6173f0a, type: 2}

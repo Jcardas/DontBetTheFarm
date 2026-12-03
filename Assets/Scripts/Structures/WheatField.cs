@@ -131,7 +131,7 @@ public class WheatField : Buildable
         if (store != null)
             store.Deposit(ResourceType.Hay, wheatPerHarvest);
 
-        SoundManager.Instance.PlaySFX(harvestSound);
+        SoundManager.Instance.PlaySFX(harvestSound, audioSource: AudioSource);
 
         StartNewCrop();
     }

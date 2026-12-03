@@ -26,6 +26,12 @@ public class TimeManager : MonoBehaviour
     public Light sunLight;
     public Light moonLight;
     public ParticleSystem starSystem;
+    
+    [Header("Sound Effects")]
+    [SerializeField] private SoundObject dayStartSound;
+    [SerializeField] private SoundObject nightStartSound;
+    [SerializeField] private SoundObject dayMusic;
+    [SerializeField] private SoundObject nightMusic;
 
     private void Awake()
     {
@@ -95,8 +101,8 @@ public class TimeManager : MonoBehaviour
         currentDay++;
         Debug.Log("Day " + currentDay + " has started.");
 
-        //TODO SoundManager.Instance.PlaySFX(SoundManager.SoundName.DayStart);
-        //TODO  SoundManager.Instance.PlayMusic(SoundManager.SoundName.DayMusic);
+       SoundManager.Instance.PlaySFX(dayStartSound);
+        SoundManager.Instance.PlayMusic(dayMusic);
 
         isDayTimeFlag = true;
         NightLightOff();
@@ -112,8 +118,8 @@ public class TimeManager : MonoBehaviour
     {
         Debug.Log("Night has started.");
 
-        //TODO SoundManager.Instance.PlaySFX(SoundManager.SoundName.NightStart);
-        //TODO SoundManager.Instance.PlayMusic(SoundManager.SoundName.NightMusic);
+        SoundManager.Instance.PlaySFX(nightStartSound);
+        SoundManager.Instance.PlayMusic(nightMusic);
 
         isDayTimeFlag = false;
         DayLightOff();

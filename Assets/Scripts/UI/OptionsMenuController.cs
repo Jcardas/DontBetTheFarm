@@ -71,6 +71,12 @@ public class OptionsMenuController : MonoBehaviour
         LoadSavedSettings();
     }
 
+    private void Start()
+    {
+        // Ensure SoundManager.Instance has finished Awake() before pushing mixer values
+        ApplyAudioSettings();
+    }
+
     private void OnEnable()
     {
         if (doc == null || doc.rootVisualElement == null) return;
@@ -309,6 +315,15 @@ public class OptionsMenuController : MonoBehaviour
 
     private static void ApplyAudioSettings()
     {
-        AudioListener.volume = MasterVolume;
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.SetMasterVolume(MasterVolume);
+            SoundManager.Instance.SetMusicVolume(MusicVolume);
+            SoundManager.Instance.SetSFXVolume(SFXVolume);
+        }
+        else
+        {
+            AudioListener.volume = MasterVolume;
+        }
     }
 }

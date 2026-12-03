@@ -32,6 +32,9 @@ public class CreatureBrain : MonoBehaviour
         creature = GetComponent<Creature>();
         agent = GetComponent<NavMeshAgent>();
         gatherer = GetComponentInChildren<Gatherer>();
+        
+        AudioSource sfxSource = creature.CreatureSfxSource ?? null;
+        SoundObject footstepSound = creature.FootstepSound;
     }
 
     private void Start() => guardPost = transform.position;
