@@ -29,9 +29,16 @@ public class Barn : Buildable, IContextInteractable
             return NavMesh.SamplePosition(threshold, out NavMeshHit hit, 5f, NavMesh.AllAreas) ? hit.position : threshold;
         }
     }
+    
+    [Header("Barn Sounds")]
+    [SerializeField] private SoundObject doorOpenSound;
+    [SerializeField] private SoundObject doorCloseSound;
 
     // He goes in once he reaches the doors, unless he is ordered somewhere else first.
-    public void TakeIn(Farmer farmer) => heading = farmer;
+    public void TakeIn(Farmer farmer)
+    {
+        heading = farmer;
+    }
 
     private void Update()
     {
@@ -55,10 +62,16 @@ public class Barn : Buildable, IContextInteractable
             return;
         }
         if (Flat(heading.transform.position - door) > 1f) return;
+
         inside = heading;
         healAccumulator = 0f;
         heading = null;
         inside.gameObject.SetActive(false);
+
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySFX(doorOpenSound, AudioSource);
+        }
     }
 
     private void LetOut()
@@ -68,6 +81,11 @@ public class Barn : Buildable, IContextInteractable
         inside.gameObject.SetActive(true);
         inside = null;
         healAccumulator = 0f;
+        
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySFX(doorCloseSound, AudioSource);
+        }
     }
 
     protected override void HandleDestroyed()
