@@ -20,6 +20,9 @@ public class ResourceNode : MonoBehaviour
     
     [Header("Sound Effects")]
     [SerializeField] private SoundObject woodHarvestSound;
+    
+    [Header("AudioSource")]
+    [SerializeField] private AudioSource audioSource;
 
     public bool Empty => left <= 0;
     public Collider Body { get; private set; }
@@ -37,7 +40,7 @@ public class ResourceNode : MonoBehaviour
     // Removes up to `wanted` and returns how much was actually taken.
     public int Take(int wanted)
     {
-        SoundManager.Instance.PlaySFX(woodHarvestSound);
+        SoundManager.Instance.PlaySFX(woodHarvestSound, audioSource);
 
         int taken = Mathf.Min(wanted, left);
         left -= taken;

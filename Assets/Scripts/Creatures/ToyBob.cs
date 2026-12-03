@@ -67,9 +67,16 @@ public class ToyBob : MonoBehaviour
     {
         bumpStart = Time.time;
         wasBumping = true;
-        if (SoundManager.Instance != null && hopSound != null)
+        if (SoundManager.Instance != null)
         {
-            SoundManager.Instance.PlaySFX(hopSound, audioSource);
+            if(hopSound != null)
+            {
+                SoundManager.Instance.PlaySFX(hopSound, audioSource);
+            }
+            else
+            {
+                SoundManager.Instance.PlaySFX(SoundManager.Instance.DefaultAttackSound, audioSource);
+            }
         }
     }
 

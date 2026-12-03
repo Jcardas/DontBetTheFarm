@@ -1383,7 +1383,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 786243931}
-  m_VersionIndex: 641
+  m_VersionIndex: 665
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -2978,7 +2978,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 61546114}
-  m_VersionIndex: 641
+  m_VersionIndex: 665
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -4543,7 +4543,7 @@ PrefabInstance:
       objectReference: {fileID: 1203866700}
     - target: {fileID: 1078030753675539475, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: m_VersionIndex
-      value: 641
+      value: 665
       objectReference: {fileID: 0}
     - target: {fileID: 1284669750559115281, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -4659,7 +4659,7 @@ PrefabInstance:
       objectReference: {fileID: 1803295842}
     - target: {fileID: 5057887093954639706, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: m_VersionIndex
-      value: 8386
+      value: 8410
       objectReference: {fileID: 0}
     - target: {fileID: 5074982825191129804, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -4683,7 +4683,7 @@ PrefabInstance:
       objectReference: {fileID: 883346430}
     - target: {fileID: 5342714338907856082, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: m_VersionIndex
-      value: 8386
+      value: 8410
       objectReference: {fileID: 0}
     - target: {fileID: 5798751586683860455, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: m_Mesh
@@ -7110,11 +7110,15 @@ PrefabInstance:
     - target: {fileID: 4881549133825247550, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
       propertyPath: defaultAttackSound
       value: 
-      objectReference: {fileID: 11400000, guid: 3dace339c8d16e1448fa8b35a76de3de, type: 2}
+      objectReference: {fileID: 11400000, guid: 24891d4563a4ff745ac665bb5ebdfa5e, type: 2}
     - target: {fileID: 4881549133825247550, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
       propertyPath: defaultFootstepSound
       value: 
       objectReference: {fileID: 11400000, guid: 544e7a20a0e93bf418c442fbdd418f88, type: 2}
+    - target: {fileID: 4881549133825247550, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
+      propertyPath: defaultInteractSound
+      value: 
+      objectReference: {fileID: 11400000, guid: 24891d4563a4ff745ac665bb5ebdfa5e, type: 2}
     - target: {fileID: 4881549133825247550, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
       propertyPath: soundLibrary.Array.data[9].clip
       value: 

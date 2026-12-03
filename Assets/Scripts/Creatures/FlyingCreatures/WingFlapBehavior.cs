@@ -40,6 +40,12 @@ public class WingFlapBehavior : MonoBehaviour, IMutationBehavior
     [SerializeField] private float swoopGlideDegrees = 18f;
     [Tooltip("How quickly wing angle blends between flight states.")]
     [SerializeField] private float poseBlendSpeed = 10f;
+    
+    [Header("Sound Effects")]
+    [SerializeField] private SoundObject flapSound;
+    
+    [Header("AudioSource")]
+    [SerializeField] private AudioSource audioSource;
 
     private Creature owner;
     private CreatureFlight flight;
@@ -48,6 +54,7 @@ public class WingFlapBehavior : MonoBehaviour, IMutationBehavior
     private float flapPhase;
     private float currentAngle;
     private bool isInitialized;
+    private bool playedFlapThisCycle;
 
     public void Initialize(Creature owner)
     {
@@ -147,6 +154,7 @@ public class WingFlapBehavior : MonoBehaviour, IMutationBehavior
         float targetHz = groundedIdleFlapHz;
         float targetAmplitude = groundedIdleDegrees;
         float baseBias = groundedFoldDegrees;
+        bool isActiveFlapping = false;
 
         if (flight != null)
         {
@@ -156,6 +164,7 @@ public class WingFlapBehavior : MonoBehaviour, IMutationBehavior
                     targetHz = takeoffFlapHz;
                     targetAmplitude = airborneFlapDegrees * 1.15f;
                     baseBias = 0f;
+                    isActiveFlapping = true;
                     break;
 
                 case CreatureFlight.FlightState.Cruising:
@@ -163,6 +172,7 @@ public class WingFlapBehavior : MonoBehaviour, IMutationBehavior
                     targetHz = isMoving ? cruiseFlapHz : hoverFlapHz;
                     targetAmplitude = airborneFlapDegrees;
                     baseBias = 0f;
+                    isActiveFlapping = true;
                     break;
 
                 case CreatureFlight.FlightState.Swooping:
@@ -175,6 +185,7 @@ public class WingFlapBehavior : MonoBehaviour, IMutationBehavior
                     targetHz = landingFlapHz;
                     targetAmplitude = airborneFlapDegrees * 0.9f;
                     baseBias = 5f;
+                    isActiveFlapping = true;
                     break;
 
                 case CreatureFlight.FlightState.Grounded:
@@ -186,11 +197,37 @@ public class WingFlapBehavior : MonoBehaviour, IMutationBehavior
             }
         }
 
-        flapPhase = Mathf.Repeat(flapPhase + targetHz * Mathf.PI * 2f * Time.deltaTime, Mathf.PI * 2f);
+        float nextPhase = flapPhase + targetHz * Mathf.PI * 2f * Time.deltaTime;
+        if (nextPhase >= Mathf.PI * 2f)
+        {
+            playedFlapThisCycle = false;
+        }
+
+        flapPhase = Mathf.Repeat(nextPhase, Mathf.PI * 2f);
+
+        // Trigger once per downstroke during active flight, gated to one wing (sideSign > 0) so paired wings don't double-play
+        if (isActiveFlapping && !playedFlapThisCycle && flapPhase >= Mathf.PI * 0.5f && sideSign > 0f)
+        {
+            playedFlapThisCycle = true;
+            PlayFlapSound();
+        }
+
         float desiredAngle = baseBias + Mathf.Sin(flapPhase) * targetAmplitude;
         currentAngle = Mathf.Lerp(currentAngle, desiredAngle, poseBlendSpeed * Time.deltaTime);
 
         ApplyAngle(currentAngle);
+    }
+
+    private void PlayFlapSound()
+    {
+        if (SoundManager.Instance == null || flapSound == null)
+            return;
+
+        AudioSource source = audioSource != null
+            ? audioSource
+            : (owner != null ? owner.CreatureSfxSource : null);
+
+        SoundManager.Instance.PlaySFX(flapSound, source);
     }
 
     private void ApplyAngle(float angle)

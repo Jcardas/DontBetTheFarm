@@ -112,7 +112,7 @@ public abstract class Creature : MonoBehaviour, IDamageable
         footstepSound != null ? footstepSound : SoundManager.Instance?.DefaultFootstepSound;
     public SoundObject AttackSound =>
         attackSound != null ? attackSound : SoundManager.Instance?.DefaultAttackSound;
-    public SoundObject InteractSound => interactSound;
+    public SoundObject InteractSound => interactSound != null ? interactSound : SoundManager.Instance?.DefaultAttackSound;
     public SoundObject DeathSound => deathSound;
     public SoundObject BeamUpSound => beamUpSfx;
     

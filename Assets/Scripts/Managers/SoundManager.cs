@@ -20,9 +20,11 @@ public class SoundManager : MonoBehaviour
     [Header("Default Sound Effects")]
     [SerializeField] private SoundObject defaultFootstepSound;
     [SerializeField] private SoundObject defaultAttackSound;
+    [SerializeField] private SoundObject defaultInteractSound;
     
     public SoundObject DefaultFootstepSound => defaultFootstepSound;
     public SoundObject DefaultAttackSound => defaultAttackSound;
+    public SoundObject DefaultInteractSound => defaultInteractSound;
     
     private void Awake()
     {
