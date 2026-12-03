@@ -56,15 +56,21 @@ public abstract class Creature : MonoBehaviour, IDamageable
     [SerializeField] protected float attackRange = 1f;
     [SerializeField] protected float viewRadius = 8f;
     
-    [Header("Sound Effects")]
+    [Header("Audio Source")]
     [Tooltip("AudioSource used to play creature sound effects. If not assigned, will play from the main scene AudioSource.")]
     [SerializeField] private AudioSource creatureSfxSource;
+    [SerializeField] private Vector2 ambientIntervalRange = new Vector2(5f, 15f); // Random interval range for ambient sounds
+    private Coroutine ambientSoundCoroutine;
     
+    [Header("Sound Effects")]
     [SerializeField] private SoundObject deathSound;
     [SerializeField] private SoundObject attackSound;
     [SerializeField] private SoundObject footstepSound;
     [SerializeField] private SoundObject interactSound;
     [SerializeField] private SoundObject beamUpSfx;
+    [SerializeField] private SoundObject ambientSound;
+    [SerializeField] private SoundObject hurtSound;
+    [SerializeField] private SoundObject selectedSound;
 
     private int currentHealth;
     private NavMeshAgent navMeshAgent;
@@ -115,7 +121,6 @@ public abstract class Creature : MonoBehaviour, IDamageable
     public SoundObject InteractSound => interactSound != null ? interactSound : SoundManager.Instance?.DefaultAttackSound;
     public SoundObject DeathSound => deathSound;
     public SoundObject BeamUpSound => beamUpSfx;
-    
     
     public AudioSource CreatureSfxSource => creatureSfxSource;
 
@@ -235,6 +240,9 @@ public abstract class Creature : MonoBehaviour, IDamageable
         }
 
         OnMutationsChanged();
+
+        if (!Down && !isRetreating)
+            StartAmbientLoop();
     }
 
     protected virtual void Start()
@@ -248,6 +256,8 @@ public abstract class Creature : MonoBehaviour, IDamageable
 
     protected virtual void OnDisable()
     {
+        StopAmbientLoop();
+
         if (CreatureManager.Instance != null)
             CreatureManager.Instance.Unregister(this);
 
@@ -310,10 +320,14 @@ public abstract class Creature : MonoBehaviour, IDamageable
         {
             navMeshAgent.enabled = true;
         }
+
+        StartAmbientLoop();
     }
 
     protected virtual void HandleZeroHealth()
     {
+        StopAmbientLoop();
+
         if (flight != null)
             flight.ForceGroundImmediate();
 
@@ -380,6 +394,7 @@ public abstract class Creature : MonoBehaviour, IDamageable
         if (Down || isRetreating) return;
 
         isRetreating = true;
+        StopAmbientLoop();
 
         if (CreatureBrain != null)
         {
@@ -471,5 +486,62 @@ public abstract class Creature : MonoBehaviour, IDamageable
         if (Down) return;
         int targetHealth = Mathf.Clamp(Mathf.RoundToInt(CalculatedMaxHealth * fraction), 1, CalculatedMaxHealth);
         currentHealth = targetHealth;
+    }
+
+    public void StartAmbientLoop()
+    {
+        if (ambientSound == null || ambientSoundCoroutine != null) return;
+        ambientSoundCoroutine = StartCoroutine(AmbientLoopCoroutine());
+    }
+
+    public void StopAmbientLoop()
+    {
+        if (ambientSoundCoroutine == null) return;
+        StopCoroutine(ambientSoundCoroutine);
+        ambientSoundCoroutine = null;
+    }
+
+    private IEnumerator AmbientLoopCoroutine()
+    {
+        // Stagger initial sound so creatures spawned together don't chorus
+        float minDelay = Mathf.Min(1f, ambientIntervalRange.y);
+        yield return new WaitForSeconds(UnityEngine.Random.Range(minDelay, ambientIntervalRange.y));
+
+        while (!Down && !isRetreating)
+        {
+            if (SoundManager.Instance != null && ambientSound != null)
+            {
+                bool sourceBusy = creatureSfxSource != null && creatureSfxSource.isPlaying;
+                if (!sourceBusy)
+                {
+                    SoundManager.Instance.PlaySFX(ambientSound, creatureSfxSource);
+                }
+            }
+
+            yield return new WaitForSeconds(UnityEngine.Random.Range(ambientIntervalRange.x, ambientIntervalRange.y));
+        }
+
+        ambientSoundCoroutine = null;
+    }
+    
+    public void PlayAmbientSound()
+    {
+        if (ambientSound == null || SoundManager.Instance == null) return;
+        SoundManager.Instance.PlaySFX(ambientSound, creatureSfxSource);
+    }
+
+    public void PlayAmbientSoundWithDelay(float delay)
+    {
+        if (ambientSound == null || SoundManager.Instance == null) return;
+        StartCoroutine(PlayAmbientSoundCoroutine(delay));
+    }
+    
+    private IEnumerator PlayAmbientSoundCoroutine(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        if (!Down && !isRetreating && SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySFX(ambientSound, creatureSfxSource);
+        }
     }
 }

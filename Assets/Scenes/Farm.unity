@@ -5701,7 +5701,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2130195200296432696, guid: df9cc3d88953dd049ae9a3dc3377b4cc, type: 3}
       propertyPath: startingAnimals.Array.size
-      value: 4
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 2130195200296432696, guid: df9cc3d88953dd049ae9a3dc3377b4cc, type: 3}
       propertyPath: 'startingAnimals.Array.data[0]'
@@ -5719,6 +5719,14 @@ PrefabInstance:
       propertyPath: 'startingAnimals.Array.data[3]'
       value: 
       objectReference: {fileID: 2854385660736801272, guid: 981b1fb5ca97847e5a888824f5e0bd09, type: 3}
+    - target: {fileID: 2130195200296432696, guid: df9cc3d88953dd049ae9a3dc3377b4cc, type: 3}
+      propertyPath: 'startingAnimals.Array.data[4]'
+      value: 
+      objectReference: {fileID: 47775288017998707, guid: 0d443a67776d340a491e531ff4d71df4, type: 3}
+    - target: {fileID: 2130195200296432696, guid: df9cc3d88953dd049ae9a3dc3377b4cc, type: 3}
+      propertyPath: 'startingAnimals.Array.data[5]'
+      value: 
+      objectReference: {fileID: 47775288017998707, guid: 0d443a67776d340a491e531ff4d71df4, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7065,7 +7073,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2628628761612064679, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
       propertyPath: defaultUnlockedMutations.Array.size
-      value: 4
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 2628628761612064679, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
       propertyPath: 'defaultUnlockedMutations.Array.data[0]'
@@ -7083,6 +7091,10 @@ PrefabInstance:
       propertyPath: 'defaultUnlockedMutations.Array.data[3]'
       value: 
       objectReference: {fileID: 11400000, guid: d072a8806c873c449a05b6d3f15b93a7, type: 2}
+    - target: {fileID: 2628628761612064679, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
+      propertyPath: 'defaultUnlockedMutations.Array.data[4]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 10abea103baa71d4cb93c95f1db9f833, type: 2}
     - target: {fileID: 3207968566740923356, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
       propertyPath: OutputAudioMixerGroup
       value: 

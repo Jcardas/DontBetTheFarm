@@ -21,10 +21,12 @@ public class SoundManager : MonoBehaviour
     [SerializeField] private SoundObject defaultFootstepSound;
     [SerializeField] private SoundObject defaultAttackSound;
     [SerializeField] private SoundObject defaultInteractSound;
-    
+    [SerializeField] private SoundObject defaultSelectedSound;
+
     public SoundObject DefaultFootstepSound => defaultFootstepSound;
     public SoundObject DefaultAttackSound => defaultAttackSound;
     public SoundObject DefaultInteractSound => defaultInteractSound;
+    public SoundObject DefaultSelectedSound => defaultSelectedSound;
     
     private void Awake()
     {
@@ -99,4 +101,29 @@ public class SoundManager : MonoBehaviour
 
         mainAudioMixer.SetFloat(parameterName, dB);
     }
+    
+    // Ambient Sounds Stuff
+    
+    private float nextGlobalAmbientTime;
+    private readonly Dictionary<SoundObject, float> nextPerClipAmbientTime = new();
+
+    
+    public bool CanPlayAmbient(SoundObject clip)
+    {
+        if (clip == null || Time.time < nextGlobalAmbientTime) return false;
+        if (nextPerClipAmbientTime.TryGetValue(clip, out float nextTime) && Time.time < nextTime)
+            return false;
+
+        return true;
+    }
+
+    public void PlayAmbientSFX(SoundObject clip, AudioSource source)
+    {
+        if (!CanPlayAmbient(clip)) return;
+
+        PlaySFX(clip, source);
+        nextGlobalAmbientTime = Time.time + 2.5f;         // At most 1 ambient creature sound every 2.5s globally
+        nextPerClipAmbientTime[clip] = Time.time + 6.0f;  // Prevent two cows from mooing back-to-back
+    }
+    
 }
