@@ -1383,7 +1383,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 786243931}
-  m_VersionIndex: 743
+  m_VersionIndex: 749
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -1574,6 +1574,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1030656376}
     m_Modifications:
+    - target: {fileID: 868849087030850523, guid: b443ab66fcdd6496a8ff05f3dfd8caf7, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -100
+      objectReference: {fileID: 0}
     - target: {fileID: 3014821196662955040, guid: b443ab66fcdd6496a8ff05f3dfd8caf7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 75
@@ -2978,7 +2982,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 61546114}
-  m_VersionIndex: 743
+  m_VersionIndex: 749
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -5337,7 +5341,7 @@ PrefabInstance:
       objectReference: {fileID: 1203866700}
     - target: {fileID: 1078030753675539475, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: m_VersionIndex
-      value: 743
+      value: 749
       objectReference: {fileID: 0}
     - target: {fileID: 1284669750559115281, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -5453,7 +5457,7 @@ PrefabInstance:
       objectReference: {fileID: 1803295842}
     - target: {fileID: 5057887093954639706, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: m_VersionIndex
-      value: 8488
+      value: 8494
       objectReference: {fileID: 0}
     - target: {fileID: 5074982825191129804, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -5477,7 +5481,7 @@ PrefabInstance:
       objectReference: {fileID: 883346430}
     - target: {fileID: 5342714338907856082, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: m_VersionIndex
-      value: 8488
+      value: 8494
       objectReference: {fileID: 0}
     - target: {fileID: 5798751586683860455, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: m_Mesh
