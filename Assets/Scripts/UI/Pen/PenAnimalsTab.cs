@@ -17,6 +17,7 @@ public class PenAnimalsTab
 
     // A null value in _staged explicitly represents a staged removal of an equipped mutation
     private readonly Dictionary<SlotType, MutationData> _staged = new();
+    private readonly Dictionary<Animal, Dictionary<SlotType, MutationData>> _stagedByAnimal = new();
     private readonly Dictionary<SlotType, VisualElement> _slotBoxes = new();
     private readonly Dictionary<SlotType, Sprite> _defaultSlotSprites = new();
 
@@ -164,16 +165,40 @@ public class PenAnimalsTab
         CancelDrag();
         _index = 0;
         _staged.Clear();
+        _stagedByAnimal.Clear();
     }
 
     private void Cycle(int dir)
     {
         if (_ui.Animals.Count == 0) return;
         CancelDrag();
-        _staged.Clear();
+        SaveCurrentStaging();
         _booth?.ClearLive();
         _index = (_index + dir + _ui.Animals.Count) % _ui.Animals.Count;
+        LoadCurrentStaging();
         Refresh();
+    }
+
+    private void SaveCurrentStaging()
+    {
+        if (_index < 0 || _index >= _ui.Animals.Count) return;
+
+        Animal animal = _ui.Animals[_index];
+        if (_staged.Count == 0)
+            _stagedByAnimal.Remove(animal);
+        else
+            _stagedByAnimal[animal] = new Dictionary<SlotType, MutationData>(_staged);
+    }
+
+    private void LoadCurrentStaging()
+    {
+        _staged.Clear();
+        if (_index >= 0 && _index < _ui.Animals.Count &&
+            _stagedByAnimal.TryGetValue(_ui.Animals[_index], out var savedStaging))
+        {
+            foreach (var kv in savedStaging)
+                _staged[kv.Key] = kv.Value;
+        }
     }
 
     public void Refresh()
@@ -510,7 +535,10 @@ public class PenAnimalsTab
         if (mutator != null && mutator.GetEquippedMutation(slot) == mutation)
             _staged.Remove(slot);
         else
+        {
             _staged[slot] = mutation;
+            SoundManager.Instance?.PlaySFX(_ui.MutationEquipSound);
+        }
     }
 
     private void UnstageOrRemoveSlot(SlotType slot, CreatureMutator mutator)
@@ -649,6 +677,8 @@ public class PenAnimalsTab
 
         _booth?.InvalidatePortrait(animal);
         _staged.Clear();
+        _stagedByAnimal.Remove(animal);
+        SoundManager.Instance?.PlaySFX(_ui.MutationApplySound);
         Refresh();
 
         // Confirm it worked, then put the label back

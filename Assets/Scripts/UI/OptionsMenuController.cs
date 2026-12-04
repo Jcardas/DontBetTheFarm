@@ -147,6 +147,8 @@ public class OptionsMenuController : MonoBehaviour
         if (!allowEscapeToggle || Keyboard.current == null) return;
         if (!Keyboard.current.escapeKey.wasPressedThisFrame) return;
 
+        if (!isOpen && UIBlocker.IsModalUIOpenOrClosedThisFrame) return;
+
         // Don't hijack Escape on the Main Menu screen itself
         if (SceneManager.GetActiveScene().name == mainMenuSceneName && !isOpen) return;
 
@@ -156,7 +158,8 @@ public class OptionsMenuController : MonoBehaviour
 
     public void OpenMenu()
     {
-        if (root == null) return;
+        if (root == null || isOpen) return;
+        bool wasVisible = root.style.display != DisplayStyle.None;
         SyncUIFromSettings();
 
         // Hide "Main Menu" button if we are already on the Main Menu scene
@@ -174,11 +177,15 @@ public class OptionsMenuController : MonoBehaviour
 
         isOpen = true;
         root.style.display = DisplayStyle.Flex;
+        if (!wasVisible)
+            SoundManager.Instance?.PlayUIOpen();
     }
 
     public void CloseMenu()
     {
         if (root == null) return;
+        bool wasVisible = isOpen || root.style.display != DisplayStyle.None;
+        if (!wasVisible) return;
 
         if (isOpen && pauseGameWhenOpen && SceneManager.GetActiveScene().name != mainMenuSceneName)
         {
@@ -187,11 +194,15 @@ public class OptionsMenuController : MonoBehaviour
 
         isOpen = false;
         root.style.display = DisplayStyle.None;
+        if (wasVisible)
+            SoundManager.Instance?.PlayUIClose();
         PlayerPrefs.Save();
     }
 
     private void ReturnToMainMenu()
     {
+        if (isOpen || (root != null && root.style.display != DisplayStyle.None))
+            SoundManager.Instance?.PlayUIClose();
         Time.timeScale = 1f;
         isOpen = false;
         PlayerPrefs.Save();

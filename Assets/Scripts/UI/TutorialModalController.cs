@@ -19,6 +19,7 @@ public class TutorialModalController : MonoBehaviour
     private Label _pageCounterLabel;
 
     private int _currentIndex = 0;
+    private bool _isOpen;
 
     private void OnEnable()
     {
@@ -61,8 +62,11 @@ public class TutorialModalController : MonoBehaviour
             return;
         }
 
+        if (_isOpen) return;
         _currentIndex = 0;
+        _isOpen = true;
         uiDocument.rootVisualElement.style.display = DisplayStyle.Flex;
+        SoundManager.Instance?.PlayUIOpen();
         UpdateUI();
     }
 
@@ -86,8 +90,11 @@ public class TutorialModalController : MonoBehaviour
 
     private void CloseModal()
     {
+        if (!_isOpen) return;
+        _isOpen = false;
         _currentIndex = 0;
         uiDocument.rootVisualElement.style.display = DisplayStyle.None;
+        SoundManager.Instance?.PlayUIClose();
     }
 
     private void UpdateUI()

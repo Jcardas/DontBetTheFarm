@@ -32,6 +32,10 @@ public class MutationMenuController : MonoBehaviour
     {
         bool isActive = !mutationMenuPanel.activeSelf;
         mutationMenuPanel.SetActive(isActive);
+        if (isActive)
+            SoundManager.Instance?.PlayUIOpen();
+        else
+            SoundManager.Instance?.PlayUIClose();
 
         if (isActive)
         {
@@ -43,7 +47,11 @@ public class MutationMenuController : MonoBehaviour
     // The Back Button in your new UI will call this method
     public void CloseMenu()
     {
-        mutationMenuPanel.SetActive(false);
+        if (mutationMenuPanel.activeSelf)
+        {
+            mutationMenuPanel.SetActive(false);
+            SoundManager.Instance?.PlayUIClose();
+        }
     }
 
     // The 4 slot buttons (Head, Arms, Body, Legs) will call this via Unity Events

@@ -110,7 +110,12 @@ public class MainMenuController : MonoBehaviour
     {
         if (doc == null || doc.rootVisualElement == null) return;
         bool isCurrentlyVisible = doc.rootVisualElement.style.display != DisplayStyle.None;
-        doc.rootVisualElement.style.display = isCurrentlyVisible ? DisplayStyle.None : DisplayStyle.Flex;
+        bool isVisible = !isCurrentlyVisible;
+        doc.rootVisualElement.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None;
+        if (isVisible)
+            SoundManager.Instance?.PlayUIOpen();
+        else
+            SoundManager.Instance?.PlayUIClose();
     }
 
     private static void SetOverlayVisible(UIDocument doc, bool visible)

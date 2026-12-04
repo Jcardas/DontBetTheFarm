@@ -27,6 +27,7 @@ public class DynamicContextMenuUI : MonoBehaviour
     private RectTransform panelRect;
     private Camera cam;
     private int openedOnFrame = -1;
+    private bool isOpen;
 
     private void Awake()
     {
@@ -50,7 +51,10 @@ public class DynamicContextMenuUI : MonoBehaviour
         ContextMenuEventBus.OnRequestClose -= CloseMenu;
     }
 
-    private void Start() => CloseMenu();
+    private void Start()
+    {
+        if (panelRoot != null) panelRoot.SetActive(false);
+    }
 
     private void Update()
     {
@@ -90,6 +94,8 @@ public class DynamicContextMenuUI : MonoBehaviour
 
     private void OpenMenu(IReadOnlyList<ContextActionData> actions, Transform targetTransform, string title, string subtitle)
     {
+        bool wasOpen = isOpen;
+        isOpen = true;
         currentTarget = targetTransform;
         openedOnFrame = Time.frameCount;
 
@@ -98,6 +104,8 @@ public class DynamicContextMenuUI : MonoBehaviour
             panelRoot.transform.localScale = Vector3.one * menuScale;
             panelRoot.SetActive(true);
         }
+        if (!wasOpen)
+            SoundManager.Instance?.PlayUIOpen();
 
         if (titleText != null) titleText.text = title;
         if (subtitleText != null) subtitleText.text = subtitle;
@@ -154,7 +162,10 @@ public class DynamicContextMenuUI : MonoBehaviour
 
     private void CloseMenu()
     {
+        if (!isOpen) return;
+        isOpen = false;
         if (panelRoot != null) panelRoot.SetActive(false);
         currentTarget = null;
+        SoundManager.Instance?.PlayUIClose();
     }
 }

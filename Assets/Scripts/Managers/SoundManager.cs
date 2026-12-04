@@ -22,11 +22,22 @@ public class SoundManager : MonoBehaviour
     [SerializeField] private SoundObject defaultAttackSound;
     [SerializeField] private SoundObject defaultInteractSound;
     [SerializeField] private SoundObject defaultSelectedSound;
-
+    
     public SoundObject DefaultFootstepSound => defaultFootstepSound;
     public SoundObject DefaultAttackSound => defaultAttackSound;
     public SoundObject DefaultInteractSound => defaultInteractSound;
     public SoundObject DefaultSelectedSound => defaultSelectedSound;
+    
+    [Header("UI Sound Effects")]
+    [SerializeField] private SoundObject defaultUIClickSound;
+    [SerializeField] private SoundObject defaultUIHoverSound;
+    [SerializeField] private SoundObject defaultUIOpenSound;
+    [SerializeField] private SoundObject defaultUICloseSound;
+    
+    public SoundObject DefaultUIClickSound => defaultUIClickSound;
+    public SoundObject DefaultUIHoverSound => defaultUIHoverSound;
+    public SoundObject DefaultUIOpenSound => defaultUIOpenSound;
+    public SoundObject DefaultUICloseSound => defaultUICloseSound;
     
     private void Awake()
     {
@@ -125,5 +136,12 @@ public class SoundManager : MonoBehaviour
         nextGlobalAmbientTime = Time.time + 2.5f;         // At most 1 ambient creature sound every 2.5s globally
         nextPerClipAmbientTime[clip] = Time.time + 6.0f;  // Prevent two cows from mooing back-to-back
     }
+    
+    // UI Sounds Stuff
+    public void PlayUIClick(SoundObject overrideSound = null) => PlaySFX(overrideSound ?? defaultUIClickSound);
+    public void PlayUIHover(SoundObject overrideSound = null) => PlaySFX(overrideSound ?? defaultUIHoverSound);
+    public void PlayUIOpen(SoundObject overrideSound = null) => PlaySFX(overrideSound ?? defaultUIOpenSound);
+    public void PlayUIClose(SoundObject overrideSound = null) => PlaySFX(overrideSound ?? defaultUICloseSound);
+    
     
 }

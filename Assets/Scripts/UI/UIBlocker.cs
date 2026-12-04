@@ -12,6 +12,7 @@ public static class UIBlocker
 
     private static PenUIController s_PenUI;
     private static BarnResearchUIController s_BarnUI;
+    private static int s_ModalUICloseFrame = -1;
 
     /// <summary>
     /// True when a full-screen / modal menu is open (Pen UI, Barn Research UI, etc.).
@@ -29,6 +30,11 @@ public static class UIBlocker
                    (s_BarnUI != null && s_BarnUI.IsMenuOpen);
         }
     }
+
+    public static bool IsModalUIOpenOrClosedThisFrame =>
+        IsModalUIOpen || Time.frameCount == s_ModalUICloseFrame;
+
+    public static void NotifyModalUIClose() => s_ModalUICloseFrame = Time.frameCount;
 
     /// <summary>
     /// True if a modal menu is open OR the pointer is currently over any interactive UI Toolkit or uGUI element.

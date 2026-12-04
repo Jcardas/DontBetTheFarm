@@ -32,6 +32,7 @@ public class BarnResearchUIController : MonoBehaviour
     private int _currentAlienIndex;
     private GameObject _previewInstance;
     private int _previewLayer;
+    private bool _hasOpenedMenu;
 
     // Mutations currently equipped on the inspected alien (Slot -> MutationData)
     private readonly Dictionary<SlotType, MutationData> _alienEquippedMutations = new();
@@ -99,7 +100,13 @@ public class BarnResearchUIController : MonoBehaviour
     /// </summary>
     public void OpenMenu()
     {
+        bool wasOpen = gameObject.activeSelf;
         gameObject.SetActive(true);
+        if (!wasOpen)
+        {
+            _hasOpenedMenu = true;
+            SoundManager.Instance?.PlayUIOpen();
+        }
 
         if (barnUIDocument != null && barnUIDocument.rootVisualElement != null)
             barnUIDocument.rootVisualElement.style.display = DisplayStyle.Flex;
@@ -1029,6 +1036,13 @@ public class BarnResearchUIController : MonoBehaviour
 
     public void CloseMenu()
     {
+        if (_hasOpenedMenu)
+        {
+            _hasOpenedMenu = false;
+            UIBlocker.NotifyModalUIClose();
+            SoundManager.Instance?.PlayUIClose();
+        }
+
         CancelDrag();
         ClearPreviewInstanceAndTexture();
         _selectedSlotsToUnlock.Clear();

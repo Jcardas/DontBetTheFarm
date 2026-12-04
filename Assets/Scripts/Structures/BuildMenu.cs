@@ -248,6 +248,10 @@ public class BuildMenu : MonoBehaviour
 
         bool isOpen = !buildMenu.activeSelf;
         buildMenu.SetActive(isOpen);
+        if (isOpen)
+            SoundManager.Instance?.PlayUIOpen();
+        else
+            SoundManager.Instance?.PlayUIClose();
 
         if (buildButtonText != null)
             buildButtonText.text = isOpen ? "× Close" : "+ Build";
@@ -257,8 +261,11 @@ public class BuildMenu : MonoBehaviour
 
     public void CloseBuildMenu()
     {
-        if (buildMenu != null)
+        if (buildMenu != null && buildMenu.activeSelf)
+        {
             buildMenu.SetActive(false);
+            SoundManager.Instance?.PlayUIClose();
+        }
 
         if (buildButtonText != null)
             buildButtonText.text = "+ Build";

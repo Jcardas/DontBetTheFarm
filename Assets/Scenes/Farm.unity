@@ -6097,15 +6097,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2119646919595540191, guid: 2b767832a8a56e04c8e37550eff129d8, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 2119646919595540191, guid: 2b767832a8a56e04c8e37550eff129d8, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 2119646919595540191, guid: 2b767832a8a56e04c8e37550eff129d8, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 2119646919595540191, guid: 2b767832a8a56e04c8e37550eff129d8, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -6123,6 +6123,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Menu_Visuals
       objectReference: {fileID: 0}
+    - target: {fileID: 8995093325034075535, guid: 2b767832a8a56e04c8e37550eff129d8, type: 3}
+      propertyPath: mutationApplySound
+      value: 
+      objectReference: {fileID: 11400000, guid: d38ca847227384a3b8ae999b039e50ae, type: 2}
+    - target: {fileID: 8995093325034075535, guid: 2b767832a8a56e04c8e37550eff129d8, type: 3}
+      propertyPath: mutationEquipSound
+      value: 
+      objectReference: {fileID: 11400000, guid: b62137f23db09405e8d57979952f9ef8, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7124,6 +7132,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: 24891d4563a4ff745ac665bb5ebdfa5e, type: 2}
     - target: {fileID: 4881549133825247550, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
+      propertyPath: defaultUIClickSound
+      value: 
+      objectReference: {fileID: 11400000, guid: 5e92220ba090b48fd813c6c393a0759e, type: 2}
+    - target: {fileID: 4881549133825247550, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
       propertyPath: defaultFootstepSound
       value: 
       objectReference: {fileID: 11400000, guid: 544e7a20a0e93bf418c442fbdd418f88, type: 2}
@@ -7178,9 +7190,9 @@ SceneRoots:
   - {fileID: 1030656376}
   - {fileID: 1466052858}
   - {fileID: 422784270}
+  - {fileID: 2059139200}
   - {fileID: 1755893843}
   - {fileID: 1390358037}
-  - {fileID: 2059139200}
   - {fileID: 174121457}
   - {fileID: 1778716162}
   - {fileID: 1874712596}

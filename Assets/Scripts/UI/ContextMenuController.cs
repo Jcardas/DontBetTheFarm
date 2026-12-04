@@ -98,8 +98,11 @@ public class ContextMenuController : MonoBehaviour
             return;
         }
 
+        bool wasOpen = _isOpen;
         _isOpen = true;
         _openedFrame = Time.frameCount;
+        if (!wasOpen)
+            SoundManager.Instance?.PlayUIOpen();
 
         PopulateButtons(actions);
 
@@ -120,6 +123,7 @@ public class ContextMenuController : MonoBehaviour
     {
         if (!_isOpen) return;
         _isOpen = false;
+        SoundManager.Instance?.PlayUIClose();
 
         canvasGroup.interactable = false;
         canvasGroup.blocksRaycasts = false;

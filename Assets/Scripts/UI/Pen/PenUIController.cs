@@ -10,6 +10,8 @@ public class PenUIController : MonoBehaviour
     [SerializeField] private CreaturePreviewBooth previewBooth;
     [SerializeField] private VisualTreeAsset mutationIconTemplate;
     [SerializeField] private VisualTreeAsset breedingCardTemplate;
+    [SerializeField] private SoundObject mutationEquipSound;
+    [SerializeField] private SoundObject mutationApplySound;
     [SerializeField] private List<Animal> testPenAnimals = new();
 
     private readonly List<Animal> _animals = new();
@@ -26,17 +28,22 @@ public class PenUIController : MonoBehaviour
     public int Capacity => _activePen != null ? _activePen.Capacity : 6;
     public IReadOnlyList<Animal> Animals => _animals;
     public AnimalPen ActivePen => _activePen;
+    public SoundObject MutationEquipSound => mutationEquipSound;
+    public SoundObject MutationApplySound => mutationApplySound;
     
 
     public void OpenMenu() => OpenMenu(_activePen);
 
     public void OpenMenu(AnimalPen pen)
     {
+        bool wasOpen = IsOpen;
         _activePen = pen;
         SyncAnimals();
         _lastSyncedCount = _animals.Count;
         if (!gameObject.activeSelf) gameObject.SetActive(true);
         IsOpen = true;
+        if (!wasOpen)
+            SoundManager.Instance?.PlayUIOpen();
 
         if (_root != null)
         {
@@ -48,7 +55,10 @@ public class PenUIController : MonoBehaviour
 
     public void CloseMenu()
     {
+        if (!IsOpen) return;
+        UIBlocker.NotifyModalUIClose();
         IsOpen = false;
+        SoundManager.Instance?.PlayUIClose();
         _animalsTab?.ResetState();
         _breedingTab?.ResetState();
         previewBooth?.ClearLive();

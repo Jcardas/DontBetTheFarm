@@ -90,10 +90,12 @@ public class GameOverModalController : MonoBehaviour
 
         Time.timeScale = 0f;
         uiDocument.rootVisualElement.style.display = DisplayStyle.Flex;
+        SoundManager.Instance?.PlayUIOpen();
     }
 
     private void HandlePlayAgainClicked()
     {
+        SoundManager.Instance?.PlayUIClose();
         Time.timeScale = 1f;
         OnPlayAgainRequested?.Invoke();
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
@@ -101,6 +103,7 @@ public class GameOverModalController : MonoBehaviour
 
     private void HandleMainMenuClicked()
     {
+        SoundManager.Instance?.PlayUIClose();
         Time.timeScale = 1f;
         OnMainMenuRequested?.Invoke();
 
