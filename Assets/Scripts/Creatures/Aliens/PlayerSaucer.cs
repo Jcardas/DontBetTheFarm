@@ -204,6 +204,7 @@ public class PlayerSaucer : UFO
     void UpdateActivePickups()
     {
         if (beam) beam.SetActive(activePickups.Count > 0);
+        SetAbductionAudioActive(activePickups.Count > 0);
 
         for (int i = activePickups.Count - 1; i >= 0; i--)
         {
@@ -347,6 +348,7 @@ public class PlayerSaucer : UFO
     void AbortActivePickups()
     {
         if (beam) beam.SetActive(false);
+        SetAbductionAudioActive(false);
         for (int i = activePickups.Count - 1; i >= 0; i--)
         {
             Creature c = activePickups[i];

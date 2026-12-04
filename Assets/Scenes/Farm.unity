@@ -1383,7 +1383,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 786243931}
-  m_VersionIndex: 695
+  m_VersionIndex: 698
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -2978,7 +2978,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 61546114}
-  m_VersionIndex: 695
+  m_VersionIndex: 698
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -4543,7 +4543,7 @@ PrefabInstance:
       objectReference: {fileID: 1203866700}
     - target: {fileID: 1078030753675539475, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: m_VersionIndex
-      value: 695
+      value: 698
       objectReference: {fileID: 0}
     - target: {fileID: 1284669750559115281, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -4659,7 +4659,7 @@ PrefabInstance:
       objectReference: {fileID: 1803295842}
     - target: {fileID: 5057887093954639706, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: m_VersionIndex
-      value: 8440
+      value: 8443
       objectReference: {fileID: 0}
     - target: {fileID: 5074982825191129804, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -4683,7 +4683,7 @@ PrefabInstance:
       objectReference: {fileID: 883346430}
     - target: {fileID: 5342714338907856082, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: m_VersionIndex
-      value: 8440
+      value: 8443
       objectReference: {fileID: 0}
     - target: {fileID: 5798751586683860455, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: m_Mesh
@@ -6123,14 +6123,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Menu_Visuals
       objectReference: {fileID: 0}
-    - target: {fileID: 8995093325034075535, guid: 2b767832a8a56e04c8e37550eff129d8, type: 3}
-      propertyPath: mutationApplySound
-      value: 
-      objectReference: {fileID: 11400000, guid: d38ca847227384a3b8ae999b039e50ae, type: 2}
-    - target: {fileID: 8995093325034075535, guid: 2b767832a8a56e04c8e37550eff129d8, type: 3}
-      propertyPath: mutationEquipSound
-      value: 
-      objectReference: {fileID: 11400000, guid: b62137f23db09405e8d57979952f9ef8, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7166,6 +7158,22 @@ PrefabInstance:
     - target: {fileID: 5332429866215224919, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
       propertyPath: lengthOfHour
       value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 5332429866215224919, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
+      propertyPath: dayAmbientSounds.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5332429866215224919, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
+      propertyPath: nightAmbientSounds.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5332429866215224919, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
+      propertyPath: 'dayAmbientSounds.Array.data[0]'
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5332429866215224919, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
+      propertyPath: 'dayAmbientSounds.Array.data[1]'
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -231,6 +231,7 @@ MonoBehaviour:
   mutationIconTemplate: {fileID: 9197481963319205126, guid: fb4438fa962014e43be13f25767f04a4, type: 3}
   breedingCardTemplate: {fileID: 9197481963319205126, guid: 2a8f07dc280094b4fa24b1f8bb775e06, type: 3}
   mutationEquipSound: {fileID: 11400000, guid: b62137f23db09405e8d57979952f9ef8, type: 2}
+  mutationRemoveSound: {fileID: 11400000, guid: 9b512e11ae2a4708abf8fcd441cc8f23, type: 2}
   mutationApplySound: {fileID: 11400000, guid: d38ca847227384a3b8ae999b039e50ae, type: 2}
   testPenAnimals: []
 --- !u!1 &5951651148225829245
@@ -552,3 +553,4 @@ MonoBehaviour:
   mainMenuSceneName: MainMenu
   pauseGameWhenOpen: 1
   allowEscapeToggle: 1
+  resetSound: {fileID: 11400000, guid: 86e35190c49b4d7e9ae9d7c47309cddb, type: 2}

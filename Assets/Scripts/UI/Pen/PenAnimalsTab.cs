@@ -548,10 +548,12 @@ public class PenAnimalsTab
         if (_staged.ContainsKey(slot) && _staged[slot] != null)
         {
             _staged.Remove(slot);
+            SoundManager.Instance?.PlaySFX(_ui.MutationRemoveSound);
         }
         else if (currentlyEquipped != null)
         {
             _staged[slot] = null;
+            SoundManager.Instance?.PlaySFX(_ui.MutationRemoveSound);
         }
     }
 

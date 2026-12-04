@@ -11,6 +11,7 @@ public class PenUIController : MonoBehaviour
     [SerializeField] private VisualTreeAsset mutationIconTemplate;
     [SerializeField] private VisualTreeAsset breedingCardTemplate;
     [SerializeField] private SoundObject mutationEquipSound;
+    [SerializeField] private SoundObject mutationRemoveSound;
     [SerializeField] private SoundObject mutationApplySound;
     [SerializeField] private List<Animal> testPenAnimals = new();
 
@@ -29,6 +30,7 @@ public class PenUIController : MonoBehaviour
     public IReadOnlyList<Animal> Animals => _animals;
     public AnimalPen ActivePen => _activePen;
     public SoundObject MutationEquipSound => mutationEquipSound;
+    public SoundObject MutationRemoveSound => mutationRemoveSound;
     public SoundObject MutationApplySound => mutationApplySound;
     
 

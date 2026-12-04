@@ -125,8 +125,6 @@ public class Spawner : MonoBehaviour
 
             Vector3 spawnPosition = platform.GetRandomSpawnPosition();
 
-            //TODO SoundManager.Instance.PlaySFX(SoundManager.SoundName.AlienBeamDown);
-
             if (beamEffectPrefab != null)
             {
                 Vector3 beamSpawnPosition = spawnPosition;
@@ -140,6 +138,7 @@ public class Spawner : MonoBehaviour
 
             if (enemy != null)
             {
+                enemy.PlayBeamDownSound();
                 enemy.SetDespawnPoint(spawnPosition);
                 waveManager.RegisterEnemy(enemy);
             }

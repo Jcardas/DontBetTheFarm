@@ -86,9 +86,18 @@ public class MainMenuController : MonoBehaviour
 
     private void HandleOptionsClicked()
     {
-        ToggleOverlay(optionsModalDocument);
+        if (OptionsMenuController.Instance != null)
+        {
+            if (OptionsMenuController.Instance.IsOpen) OptionsMenuController.Instance.CloseMenu();
+            else OptionsMenuController.Instance.OpenMenu();
+        }
+        else
+        {
+            ToggleOverlay(optionsModalDocument);
+        }
         OnOptionsRequested?.Invoke();
     }
+
     
     private void HandleTutorialClicked()
     {

@@ -120,6 +120,7 @@ public class AbductionManager : MonoBehaviour
             animal.SetTeam(GameConstants.Team.Alien);
             animal.transform.position = at;
             animal.gameObject.SetActive(true);
+            animal.PlayBeamDownSound();
             animal.NavMeshAgent.enabled = true;
             animal.NavMeshAgent.Warp(at);
             animal.HealToFull();

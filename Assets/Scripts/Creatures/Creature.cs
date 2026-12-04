@@ -67,6 +67,7 @@ public abstract class Creature : MonoBehaviour, IDamageable
     [SerializeField] private SoundObject attackSound;
     [SerializeField] private SoundObject footstepSound;
     [SerializeField] private SoundObject interactSound;
+    [SerializeField] private SoundObject beamDownSfx;
     [SerializeField] private SoundObject beamUpSfx;
     [SerializeField] private SoundObject ambientSound;
     [SerializeField] private SoundObject hurtSound;
@@ -120,7 +121,8 @@ public abstract class Creature : MonoBehaviour, IDamageable
         attackSound != null ? attackSound : SoundManager.Instance?.DefaultAttackSound;
     public SoundObject InteractSound => interactSound != null ? interactSound : SoundManager.Instance?.DefaultAttackSound;
     public SoundObject DeathSound => deathSound;
-    public SoundObject BeamUpSound => beamUpSfx;
+    public SoundObject BeamDownSound => beamDownSfx != null ? beamDownSfx : SoundManager.Instance?.DefaultBeamDownSound;
+    public SoundObject BeamUpSound => beamUpSfx != null ? beamUpSfx : SoundManager.Instance?.DefaultBeamUpSound;
     
     public AudioSource CreatureSfxSource => creatureSfxSource;
 
@@ -470,11 +472,17 @@ public abstract class Creature : MonoBehaviour, IDamageable
             Vector3 beamDespawnPosition = transform.position;
             beamDespawnPosition.y -= 2.5f;
 
-            Instantiate(beamEffectPrefab, beamDespawnPosition, Quaternion.identity); 
-            SoundManager.Instance.PlaySFX(beamUpSfx, creatureSfxSource);    
+            Instantiate(beamEffectPrefab, beamDespawnPosition, Quaternion.identity);
         }
+        PlayBeamUpSound();
         Destroy(gameObject);
     }
+
+    public void PlayBeamDownSound() =>
+        SoundManager.Instance?.PlaySFX(BeamDownSound, creatureSfxSource);
+
+    public void PlayBeamUpSound() =>
+        SoundManager.Instance?.PlaySFX(BeamUpSound, creatureSfxSource);
 
     public string GetCreatureName()
     {

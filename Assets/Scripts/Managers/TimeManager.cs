@@ -33,6 +33,13 @@ public class TimeManager : MonoBehaviour
     [SerializeField] private SoundObject dayMusic;
     [SerializeField] private SoundObject nightMusic;
 
+    [Header("Ambient Sounds")]
+    [SerializeField] private List<SoundObject> dayAmbientSounds = new();
+    [SerializeField] private List<SoundObject> nightAmbientSounds = new();
+    [SerializeField, Min(0.1f)] private float minAmbientInterval = 20f;
+    [SerializeField, Min(0.1f)] private float maxAmbientInterval = 45f;
+    private float nextAmbientTime;
+
     private void Awake()
     {
         if (Instance == null)
@@ -50,6 +57,7 @@ public class TimeManager : MonoBehaviour
     {
         // On boot up, time starts at 6am on day 1
         currentTime = DAY_START_TIME;
+        nextAmbientTime = Time.time + RandomAmbientInterval();
     }
 
     void Update()
@@ -71,8 +79,56 @@ public class TimeManager : MonoBehaviour
             }
 
             UpdateStarSystem();
+            UpdateAmbientSounds();
         }
     }
+
+    private bool wasAmbientPlaying;
+
+    private void UpdateAmbientSounds()
+    {
+        if (SoundManager.Instance == null) return;
+
+        // 1. Wait until the current long ambient track finishes completely
+        if (SoundManager.Instance.IsAmbientPlaying)
+        {
+            wasAmbientPlaying = true;
+            return;
+        }
+
+        // 2. The track just ended — start the quiet gap timer now
+        if (wasAmbientPlaying)
+        {
+            wasAmbientPlaying = false;
+            nextAmbientTime = Time.time + RandomAmbientInterval();
+            return;
+        }
+
+        // 3. Wait for the gap timer to finish, then start the next track
+        if (Time.time < nextAmbientTime) return;
+
+        List<SoundObject> sounds = isDayTimeFlag ? dayAmbientSounds : nightAmbientSounds;
+        if (sounds == null || sounds.Count == 0) return;
+
+        SoundObject ambient = sounds[Random.Range(0, sounds.Count)];
+        if (ambient != null)
+        {
+            SoundManager.Instance.PlayEnvironmentAmbient(ambient);
+            wasAmbientPlaying = true;
+        }
+    }
+
+    private void ResetAmbientForTimeChange()
+    {
+        wasAmbientPlaying = false;
+        SoundManager.Instance?.StopEnvironmentAmbient();
+        nextAmbientTime = Time.time + RandomAmbientInterval();
+    }
+
+
+    private float RandomAmbientInterval() =>
+        Random.Range(Mathf.Min(minAmbientInterval, maxAmbientInterval),
+            Mathf.Max(minAmbientInterval, maxAmbientInterval));
 
     /**
      * Called Every frame to update the time. It calculates the current time and total time passed based on the length of an hour and the delta time since the last frame.
@@ -101,34 +157,34 @@ public class TimeManager : MonoBehaviour
         currentDay++;
         Debug.Log("Day " + currentDay + " has started.");
 
-       SoundManager.Instance.PlaySFX(dayStartSound);
+        ResetAmbientForTimeChange();
+        SoundManager.Instance.PlaySFX(dayStartSound);
         SoundManager.Instance.PlayMusic(dayMusic);
 
         isDayTimeFlag = true;
         NightLightOff();
         DayLightOn();
 
-        
         WaveManager.Instance.RetreatWave();
         WaveManager.Instance.CloakMotherships();
-        
     }
 
     void setNightTime()
     {
         Debug.Log("Night has started.");
 
+        ResetAmbientForTimeChange();
         SoundManager.Instance.PlaySFX(nightStartSound);
         SoundManager.Instance.PlayMusic(nightMusic);
 
         isDayTimeFlag = false;
         DayLightOff();
         NightLightOn();
-        
+    
         WaveManager.Instance.UncloakMotherships();
         WaveManager.Instance.SpawnWave(currentDay);
-       
     }
+
 
     void DayLightOn()
     {

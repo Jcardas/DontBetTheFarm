@@ -12,21 +12,26 @@ public class SoundManager : MonoBehaviour
 
     [FormerlySerializedAs("sfxSource")] [SerializeField] private AudioSource mainSfxSource;
     [FormerlySerializedAs("musicSource")] [SerializeField] private AudioSource mainMusicSource;
+    [SerializeField] private AudioSource ambientSource;
 
     [SerializeField] private float musicVolume = 0.50f;
     [SerializeField] private float sfxVolume = 0.50f;
-    
+    [SerializeField] private float ambientVolume = 0.50f;
     
     [Header("Default Sound Effects")]
     [SerializeField] private SoundObject defaultFootstepSound;
     [SerializeField] private SoundObject defaultAttackSound;
     [SerializeField] private SoundObject defaultInteractSound;
     [SerializeField] private SoundObject defaultSelectedSound;
+    [SerializeField] private SoundObject defaultBeamDownSound;
+    [SerializeField] private SoundObject defaultBeamUpSound;
     
     public SoundObject DefaultFootstepSound => defaultFootstepSound;
     public SoundObject DefaultAttackSound => defaultAttackSound;
     public SoundObject DefaultInteractSound => defaultInteractSound;
     public SoundObject DefaultSelectedSound => defaultSelectedSound;
+    public SoundObject DefaultBeamDownSound => defaultBeamDownSound;
+    public SoundObject DefaultBeamUpSound => defaultBeamUpSound;
     
     [Header("UI Sound Effects")]
     [SerializeField] private SoundObject defaultUIClickSound;
@@ -38,6 +43,7 @@ public class SoundManager : MonoBehaviour
     public SoundObject DefaultUIHoverSound => defaultUIHoverSound;
     public SoundObject DefaultUIOpenSound => defaultUIOpenSound;
     public SoundObject DefaultUICloseSound => defaultUICloseSound;
+    public AudioMixerGroup SFXOutputGroup => mainSfxSource != null ? mainSfxSource.outputAudioMixerGroup : null;
     
     private void Awake()
     {
@@ -50,8 +56,15 @@ public class SoundManager : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-
     }
+    
+    private void Start()
+    {
+        SetMusicVolume(musicVolume);
+        SetSFXVolume(sfxVolume);
+        SetAmbientVolume(ambientVolume);
+    }
+
 
     public void PlayMusic(SoundObject musicObject, bool loop = true)
     {
@@ -100,7 +113,7 @@ public class SoundManager : MonoBehaviour
     public void SetMasterVolume(float sliderValue) => SetMixerVolume("MasterVolume", sliderValue);
     public void SetMusicVolume(float sliderValue) => SetMixerVolume("MusicVolume", sliderValue);
     public void SetSFXVolume(float sliderValue) => SetMixerVolume("SFXVolume", sliderValue);
-    
+    public void SetAmbientVolume(float sliderValue) => SetMixerVolume("AmbientVolume", sliderValue);
     private void SetMixerVolume(string parameterName, float sliderValue)
     {
         // Convert the slider value (0 to 1) to a decibel value for the AudioMixer
@@ -143,5 +156,32 @@ public class SoundManager : MonoBehaviour
     public void PlayUIOpen(SoundObject overrideSound = null) => PlaySFX(overrideSound ?? defaultUIOpenSound);
     public void PlayUIClose(SoundObject overrideSound = null) => PlaySFX(overrideSound ?? defaultUICloseSound);
     
+    public bool IsAmbientPlaying => ambientSource != null && ambientSource.isPlaying;
+
+    public void PlayEnvironmentAmbient(SoundObject ambientObject)
+    {
+        if (ambientObject == null || ambientSource == null) return;
+
+        AudioClip clip = ambientObject.GetClip();
+        if (clip == null)
+        {
+            Debug.LogWarning($"SoundData '{ambientObject.name}' has no AudioClips assigned!");
+            return;
+        }
+
+        ambientSource.Stop();
+        ambientSource.loop = false;
+        ambientSource.clip = clip;
+        ambientSource.volume = ambientObject.volume;
+        ambientSource.pitch = ambientObject.GetPitch();
+        ambientSource.Play();
+    }
+
+    public void StopEnvironmentAmbient()
+    {
+        if (ambientSource != null && ambientSource.isPlaying)
+            ambientSource.Stop();
+    }
+
     
 }

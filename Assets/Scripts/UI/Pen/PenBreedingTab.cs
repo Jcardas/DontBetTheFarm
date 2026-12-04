@@ -252,12 +252,20 @@ public class PenBreedingTab
             int? targetSlot = GetParentSlotUnderPointer(evt.position);
             if (targetSlot == 0)
             {
+                Animal previousA = _parentA;
+                Animal previousB = _parentB;
                 AssignToSlot(animal, targetSlotIndex: 0);
+                if (_parentA != previousA || _parentB != previousB)
+                    PlaySelectSound();
                 Refresh();
             }
             else if (targetSlot == 1)
             {
+                Animal previousA = _parentA;
+                Animal previousB = _parentB;
                 AssignToSlot(animal, targetSlotIndex: 1);
+                if (_parentA != previousA || _parentB != previousB)
+                    PlaySelectSound();
                 Refresh();
             }
             else if (sourceSlot.HasValue)
@@ -388,11 +396,27 @@ public class PenBreedingTab
     {
         if (a == null || a.Down) return;
 
+        bool selected = false;
         if (_parentA == a) _parentA = null;
         else if (_parentB == a) _parentB = null;
-        else if (_parentA == null) _parentA = a;
-        else _parentB = a;
+        else if (_parentA == null)
+        {
+            _parentA = a;
+            selected = true;
+        }
+        else if (_parentB != a)
+        {
+            _parentB = a;
+            selected = true;
+        }
+        if (selected) PlaySelectSound();
         Refresh();
+    }
+
+    private static void PlaySelectSound()
+    {
+        if (SoundManager.Instance != null)
+            SoundManager.Instance.PlaySFX(SoundManager.Instance.DefaultSelectedSound);
     }
 
     private bool Contains(Animal target)

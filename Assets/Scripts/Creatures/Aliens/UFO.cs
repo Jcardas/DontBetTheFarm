@@ -28,6 +28,12 @@ public class UFO : MonoBehaviour, IDamageable
     [SerializeField] protected Vector3 storedOffset = new(0f, -0.4f, 0f);
     [SerializeField] protected float storedScale = 0.5f;
 
+    [Header("Flight Audio")]
+    [SerializeField] private SoundObject engineLoopSound;
+    [SerializeField] private SoundObject abductionLoopSound;
+    [SerializeField] private AudioSource engineAudioSource;
+    [SerializeField] private AudioSource abductionAudioSource;
+
     // Creatures enemy saucers took off the map, oldest first.
     public static readonly List<Creature> Abducted = new();
 
@@ -60,6 +66,7 @@ public class UFO : MonoBehaviour, IDamageable
     float lift;
     int currentHealth;
     Collider bodyCollider;
+    Vector3 previousPosition;
 
     public int CurrentHealth => currentHealth;
     public int MaxHealth => maxHealth;
@@ -73,10 +80,31 @@ public class UFO : MonoBehaviour, IDamageable
         currentHealth = maxHealth;
         bodyCollider = GetComponentInChildren<Collider>();
         if (beam) beam.SetActive(false);
+        engineAudioSource = PrepareLoopSource(engineAudioSource);
+        abductionAudioSource = PrepareLoopSource(abductionAudioSource);
+        previousPosition = transform.position;
     }
 
     protected virtual void OnEnable() => Active.Add(this);
-    protected virtual void OnDisable() => Active.Remove(this);
+    protected virtual void OnDisable()
+    {
+        Active.Remove(this);
+        StopLoop(engineAudioSource);
+        StopLoop(abductionAudioSource);
+    }
+
+    private AudioSource PrepareLoopSource(AudioSource source)
+    {
+        if (source == null)
+            source = gameObject.AddComponent<AudioSource>();
+
+        source.playOnAwake = false;
+        source.loop = true;
+        source.spatialBlend = 1f;
+        source.minDistance = 5f;
+        source.maxDistance = 80f;
+        return source;
+    }
 
     public void TakeDamage(int amount)
     {
@@ -130,6 +158,7 @@ public class UFO : MonoBehaviour, IDamageable
 
                 victim.transform.position = dropPos;
                 victim.gameObject.SetActive(true);
+                victim.PlayBeamDownSound();
 
                 if (victim.NavMeshAgent != null && !victim.Down)
                 {
@@ -142,6 +171,8 @@ public class UFO : MonoBehaviour, IDamageable
             victim = null;
         }
 
+        StopLoop(engineAudioSource);
+        StopAbductionAudio();
         if (beam) beam.SetActive(false);
 
         SpawnDestroyedEffect();
@@ -220,6 +251,52 @@ public class UFO : MonoBehaviour, IDamageable
             case State.Carry: if (FlyTo(exitPoint)) Deliver(); break;
             case State.Leave: if (FlyTo(exitPoint)) Destroy(gameObject); break;
         }
+
+        UpdateFlightAudio();
+    }
+
+    private void UpdateFlightAudio()
+    {
+        bool isMoving = (transform.position - previousPosition).sqrMagnitude > 0.0001f;
+        previousPosition = transform.position;
+        if (isMoving)
+            StartLoop(engineAudioSource, engineLoopSound);
+        else
+            StopLoop(engineAudioSource);
+    }
+
+    protected void SetAbductionAudioActive(bool active)
+    {
+        if (active)
+            StartLoop(abductionAudioSource, abductionLoopSound);
+        else
+            StopAbductionAudio();
+    }
+
+    private void StartAbductionAudio() => SetAbductionAudioActive(true);
+    private void StopAbductionAudio() => StopLoop(abductionAudioSource);
+
+    private static void StartLoop(AudioSource source, SoundObject sound)
+    {
+        if (source == null || sound == null) return;
+        if (source.isPlaying && source.clip != null) return;
+
+        AudioClip clip = sound.GetClip();
+        if (clip == null) return;
+
+        if (SoundManager.Instance != null)
+            source.outputAudioMixerGroup = SoundManager.Instance.SFXOutputGroup;
+        source.clip = clip;
+        source.volume = sound.volume;
+        source.pitch = sound.GetPitch();
+        source.Play();
+    }
+
+    private static void StopLoop(AudioSource source)
+    {
+        if (source == null || !source.isPlaying) return;
+        source.Stop();
+        source.clip = null;
     }
 
     // An enemy saucer with nothing to carry just leaves.
@@ -238,6 +315,7 @@ public class UFO : MonoBehaviour, IDamageable
         state = State.Beam;
         lift = 0f;
         if (beam) beam.SetActive(true);
+        StartAbductionAudio();
         if (victim.Gatherer) victim.Gatherer.AbortWork();
         if (victim.NavMeshAgent) victim.NavMeshAgent.enabled = false;
         victimScale = victim.transform.localScale;
@@ -253,6 +331,8 @@ public class UFO : MonoBehaviour, IDamageable
         if (lift < 1f) return;
 
         if (beam) beam.SetActive(false);
+        StopAbductionAudio();
+        victim.PlayBeamUpSound();
         victim.transform.SetParent(transform, true);
         OnAboard();
     }
@@ -283,6 +363,7 @@ public class UFO : MonoBehaviour, IDamageable
     void Drop()
     {
         if (beam) beam.SetActive(false);
+        StopAbductionAudio();
         if (victim != null)
         {
             claimed.Remove(victim);
@@ -302,6 +383,7 @@ public class UFO : MonoBehaviour, IDamageable
     public void Retreat()
     {
         if (beam) beam.SetActive(false);
+        StopAbductionAudio();
         if (victim != null) Drop();
         victim = null;
 

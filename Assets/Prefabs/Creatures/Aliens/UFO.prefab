@@ -5018,6 +5018,10 @@ MonoBehaviour:
   liftTime: 5
   storedOffset: {x: 0, y: -1.2141303, z: 0}
   storedScale: 0.5
+  engineLoopSound: {fileID: 11400000, guid: 118af1829b7b44a8a94610652b8153c1, type: 2}
+  abductionLoopSound: {fileID: 11400000, guid: 2f8543bcd530497ea2db8014755b1154, type: 2}
+  engineAudioSource: {fileID: 0}
+  abductionAudioSource: {fileID: 0}
 --- !u!65 &1365729982572466755
 BoxCollider:
   m_ObjectHideFlags: 0

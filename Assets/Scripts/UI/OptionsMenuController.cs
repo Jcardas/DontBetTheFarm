@@ -12,6 +12,7 @@ public class OptionsMenuController : MonoBehaviour
     private const string PrefMasterVol = "Opt_MasterVol";
     private const string PrefMusicVol = "Opt_MusicVol";
     private const string PrefSFXVol = "Opt_SFXVol";
+    private const string PrefAmbientVol = "Opt_AmbientVol";
     private const string PrefFullscreen = "Opt_Fullscreen";
     private const string PrefVSync = "Opt_VSync";
     private const string PrefCamSpeed = "Opt_CamSpeed";
@@ -23,10 +24,12 @@ public class OptionsMenuController : MonoBehaviour
     [SerializeField] private bool pauseGameWhenOpen = true;
     [Tooltip("Allow pressing Escape in gameplay to toggle the Options overlay.")]
     [SerializeField] private bool allowEscapeToggle = true;
+    [SerializeField] private SoundObject resetSound;
 
     public static float MasterVolume { get; private set; } = 1f;
     public static float MusicVolume { get; private set; } = 0.8f;
     public static float SFXVolume { get; private set; } = 1f;
+    public static float AmbientVolume { get; private set; } = 1f;
     public static float CameraSpeedMultiplier { get; private set; } = 1f;
     public static bool EdgeScrollEnabled { get; private set; } = true;
 
@@ -43,11 +46,13 @@ public class OptionsMenuController : MonoBehaviour
     private Slider masterSlider;
     private Slider musicSlider;
     private Slider sfxSlider;
+    private Slider ambientSlider;
     private Slider cameraSpeedSlider;
 
     private Label masterValueLabel;
     private Label musicValueLabel;
     private Label sfxValueLabel;
+    private Label ambientValueLabel;
     private Label cameraSpeedValueLabel;
 
     private Toggle fullscreenToggle;
@@ -90,11 +95,13 @@ public class OptionsMenuController : MonoBehaviour
         masterSlider = root.Q<Slider>("MasterVolumeSlider");
         musicSlider = root.Q<Slider>("MusicVolumeSlider");
         sfxSlider = root.Q<Slider>("SFXVolumeSlider");
+        ambientSlider = root.Q<Slider>("AmbientVolumeSlider");
         cameraSpeedSlider = root.Q<Slider>("CameraSpeedSlider");
 
         masterValueLabel = root.Q<Label>("MasterVolumeValue");
         musicValueLabel = root.Q<Label>("MusicVolumeValue");
         sfxValueLabel = root.Q<Label>("SFXVolumeValue");
+        ambientValueLabel = root.Q<Label>("AmbientVolumeValue");
         cameraSpeedValueLabel = root.Q<Label>("CameraSpeedValue");
 
         fullscreenToggle = root.Q<Toggle>("FullscreenToggle");
@@ -109,6 +116,7 @@ public class OptionsMenuController : MonoBehaviour
         if (masterSlider != null) masterSlider.RegisterValueChangedCallback(OnMasterChanged);
         if (musicSlider != null) musicSlider.RegisterValueChangedCallback(OnMusicChanged);
         if (sfxSlider != null) sfxSlider.RegisterValueChangedCallback(OnSFXChanged);
+        if (ambientSlider != null) ambientSlider.RegisterValueChangedCallback(OnAmbientChanged);
         if (cameraSpeedSlider != null) cameraSpeedSlider.RegisterValueChangedCallback(OnCameraSpeedChanged);
 
         if (fullscreenToggle != null) fullscreenToggle.RegisterValueChangedCallback(OnFullscreenChanged);
@@ -135,6 +143,7 @@ public class OptionsMenuController : MonoBehaviour
         if (masterSlider != null) masterSlider.UnregisterValueChangedCallback(OnMasterChanged);
         if (musicSlider != null) musicSlider.UnregisterValueChangedCallback(OnMusicChanged);
         if (sfxSlider != null) sfxSlider.UnregisterValueChangedCallback(OnSFXChanged);
+        if (ambientSlider != null) ambientSlider.UnregisterValueChangedCallback(OnAmbientChanged);
         if (cameraSpeedSlider != null) cameraSpeedSlider.UnregisterValueChangedCallback(OnCameraSpeedChanged);
 
         if (fullscreenToggle != null) fullscreenToggle.UnregisterValueChangedCallback(OnFullscreenChanged);
@@ -211,9 +220,11 @@ public class OptionsMenuController : MonoBehaviour
 
     private void ResetToDefaults()
     {
+        SoundManager.Instance?.PlaySFX(resetSound);
         MasterVolume = 1f;
         MusicVolume = 0.8f;
         SFXVolume = 1f;
+        AmbientVolume = 1f;
         CameraSpeedMultiplier = 1f;
         EdgeScrollEnabled = true;
 
@@ -231,6 +242,7 @@ public class OptionsMenuController : MonoBehaviour
         MasterVolume = PlayerPrefs.GetFloat(PrefMasterVol, 1f);
         MusicVolume = PlayerPrefs.GetFloat(PrefMusicVol, 0.8f);
         SFXVolume = PlayerPrefs.GetFloat(PrefSFXVol, 1f);
+        AmbientVolume = PlayerPrefs.GetFloat(PrefAmbientVol, 1f);
         CameraSpeedMultiplier = PlayerPrefs.GetFloat(PrefCamSpeed, 1f);
         EdgeScrollEnabled = PlayerPrefs.GetInt(PrefEdgeScroll, 1) == 1;
 
@@ -247,6 +259,7 @@ public class OptionsMenuController : MonoBehaviour
         PlayerPrefs.SetFloat(PrefMasterVol, MasterVolume);
         PlayerPrefs.SetFloat(PrefMusicVol, MusicVolume);
         PlayerPrefs.SetFloat(PrefSFXVol, SFXVolume);
+        PlayerPrefs.SetFloat(PrefAmbientVol, AmbientVolume);
         PlayerPrefs.SetFloat(PrefCamSpeed, CameraSpeedMultiplier);
         PlayerPrefs.SetInt(PrefEdgeScroll, EdgeScrollEnabled ? 1 : 0);
         PlayerPrefs.SetInt(PrefFullscreen, Screen.fullScreen ? 1 : 0);
@@ -258,11 +271,13 @@ public class OptionsMenuController : MonoBehaviour
         if (masterSlider != null) masterSlider.SetValueWithoutNotify(MasterVolume * 100f);
         if (musicSlider != null) musicSlider.SetValueWithoutNotify(MusicVolume * 100f);
         if (sfxSlider != null) sfxSlider.SetValueWithoutNotify(SFXVolume * 100f);
+        if (ambientSlider != null) ambientSlider.SetValueWithoutNotify(AmbientVolume * 100f);
         if (cameraSpeedSlider != null) cameraSpeedSlider.SetValueWithoutNotify(CameraSpeedMultiplier * 100f);
 
         if (masterValueLabel != null) masterValueLabel.text = $"{Mathf.RoundToInt(MasterVolume * 100f)}%";
         if (musicValueLabel != null) musicValueLabel.text = $"{Mathf.RoundToInt(MusicVolume * 100f)}%";
         if (sfxValueLabel != null) sfxValueLabel.text = $"{Mathf.RoundToInt(SFXVolume * 100f)}%";
+        if (ambientValueLabel != null) ambientValueLabel.text = $"{Mathf.RoundToInt(AmbientVolume * 100f)}%";
         if (cameraSpeedValueLabel != null) cameraSpeedValueLabel.text = $"{Mathf.RoundToInt(CameraSpeedMultiplier * 100f)}%";
 
         if (fullscreenToggle != null) fullscreenToggle.SetValueWithoutNotify(Screen.fullScreen);
@@ -293,6 +308,15 @@ public class OptionsMenuController : MonoBehaviour
         SFXVolume = Mathf.Clamp01(evt.newValue / 100f);
         if (sfxValueLabel != null) sfxValueLabel.text = $"{Mathf.RoundToInt(evt.newValue)}%";
         PlayerPrefs.SetFloat(PrefSFXVol, SFXVolume);
+        ApplyAudioSettings();
+        OnSettingsChanged?.Invoke();
+    }
+
+    private void OnAmbientChanged(ChangeEvent<float> evt)
+    {
+        AmbientVolume = Mathf.Clamp01(evt.newValue / 100f);
+        if (ambientValueLabel != null) ambientValueLabel.text = $"{Mathf.RoundToInt(evt.newValue)}%";
+        PlayerPrefs.SetFloat(PrefAmbientVol, AmbientVolume);
         ApplyAudioSettings();
         OnSettingsChanged?.Invoke();
     }
@@ -331,6 +355,7 @@ public class OptionsMenuController : MonoBehaviour
             SoundManager.Instance.SetMasterVolume(MasterVolume);
             SoundManager.Instance.SetMusicVolume(MusicVolume);
             SoundManager.Instance.SetSFXVolume(SFXVolume);
+            SoundManager.Instance.SetAmbientVolume(AmbientVolume);
         }
         else
         {

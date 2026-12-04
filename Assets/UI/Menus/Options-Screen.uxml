@@ -23,10 +23,15 @@
                         <ui:Slider name="MusicVolumeSlider" low-value="0" high-value="100" value="80" class="dragBar" style="flex-grow: 1; margin-left: 12px; margin-right: 14px;"/>
                         <ui:Label text="80%" name="MusicVolumeValue" class="description-text" style="width: 56px; -unity-text-align: middle-right; -unity-font-style: bold;"/>
                     </ui:VisualElement>
-                    <ui:VisualElement style="flex-direction: row; align-items: center; justify-content: space-between;">
+                    <ui:VisualElement name="VisualElement" style="flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 12px;">
                         <ui:Label text="SFX Volume" class="descriptionHeader" style="width: 210px;"/>
                         <ui:Slider name="SFXVolumeSlider" low-value="0" high-value="100" value="100" class="dragBar" style="flex-grow: 1; margin-left: 12px; margin-right: 14px;"/>
                         <ui:Label text="100%" name="SFXVolumeValue" class="description-text" style="width: 56px; -unity-text-align: middle-right; -unity-font-style: bold;"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="VisualElement" style="flex-direction: row; align-items: center; justify-content: space-between;">
+                        <ui:Label text="Ambience Volume" class="descriptionHeader" style="width: 210px;"/>
+                        <ui:Slider name="AmbientVolumeSlider" low-value="0" high-value="100" value="100" class="dragBar" style="flex-grow: 1; margin-left: 12px; margin-right: 14px;"/>
+                        <ui:Label text="100%" name="AmbientVolumeValue" class="description-text" style="width: 56px; -unity-text-align: middle-right; -unity-font-style: bold;"/>
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="DisplaySection" class="translucentPanel" style="padding: 18px; margin-bottom: 16px; background-color: rgba(42, 72, 53, 0.35);">
