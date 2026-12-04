@@ -31,6 +31,7 @@ public class UFO : MonoBehaviour, IDamageable
     [Header("Flight Audio")]
     [SerializeField] private SoundObject engineLoopSound;
     [SerializeField] private SoundObject abductionLoopSound;
+    [SerializeField] private SoundObject explodeSound;
     [SerializeField] private AudioSource engineAudioSource;
     [SerializeField] private AudioSource abductionAudioSource;
 
@@ -47,7 +48,7 @@ public class UFO : MonoBehaviour, IDamageable
     static readonly HashSet<Creature> claimed = new();
     public static bool IsClaimed(Creature c) => claimed.Contains(c);
     protected static void Release(Creature c) => claimed.Remove(c);
-    
+
     public static event Action OnFarmerAbducted;
 
     // Clears the lists between plays even when "Reload Domain" is off in Enter Play Mode settings.
@@ -68,12 +69,16 @@ public class UFO : MonoBehaviour, IDamageable
     Collider bodyCollider;
     Vector3 previousPosition;
 
+    private float _lastMovedTime = -10f;
+    private const float EngineStopGraceTime = 0.15f;
+
     public int CurrentHealth => currentHealth;
     public int MaxHealth => maxHealth;
     public bool Down => currentHealth <= 0;
     public Vector3 Position => transform.position;
     public Collider Body => bodyCollider;
     public virtual bool CanBeShotDown => true;
+    protected virtual bool ShouldPlayEngineAudio => (transform.position - previousPosition).sqrMagnitude > 0.000001f;
 
     protected virtual void Awake()
     {
@@ -101,6 +106,7 @@ public class UFO : MonoBehaviour, IDamageable
         source.playOnAwake = false;
         source.loop = true;
         source.spatialBlend = 1f;
+        source.dopplerLevel = 0f;
         source.minDistance = 5f;
         source.maxDistance = 80f;
         return source;
@@ -175,9 +181,36 @@ public class UFO : MonoBehaviour, IDamageable
         StopAbductionAudio();
         if (beam) beam.SetActive(false);
 
+        PlayExplodeSound();
         SpawnDestroyedEffect();
         OnUFODestroyed?.Invoke(this, releasedVictim);
         Destroy(gameObject);
+    }
+
+    private void PlayExplodeSound()
+    {
+        if (explodeSound == null) return;
+
+        AudioClip clip = explodeSound.GetClip();
+        if (clip == null) return;
+
+        var audioObj = new GameObject("UFO_ExplodeAudio");
+        audioObj.transform.position = transform.position;
+
+        var src = audioObj.AddComponent<AudioSource>();
+        src.clip = clip;
+        src.volume = explodeSound.volume;
+        src.pitch = explodeSound.GetPitch();
+        src.spatialBlend = 1f;
+        src.dopplerLevel = 0f;
+        src.minDistance = 6f;
+        src.maxDistance = 90f;
+
+        if (SoundManager.Instance != null)
+            src.outputAudioMixerGroup = SoundManager.Instance.SFXOutputGroup;
+
+        src.Play();
+        Destroy(audioObj, (clip.length / Mathf.Max(0.1f, Mathf.Abs(src.pitch))) + 0.1f);
     }
 
     private void SpawnDestroyedEffect()
@@ -257,12 +290,18 @@ public class UFO : MonoBehaviour, IDamageable
 
     private void UpdateFlightAudio()
     {
-        bool isMoving = (transform.position - previousPosition).sqrMagnitude > 0.0001f;
+        bool active = ShouldPlayEngineAudio;
         previousPosition = transform.position;
-        if (isMoving)
+
+        if (active)
+        {
+            _lastMovedTime = Time.time;
             StartLoop(engineAudioSource, engineLoopSound);
-        else
+        }
+        else if (Time.time - _lastMovedTime > EngineStopGraceTime)
+        {
             StopLoop(engineAudioSource);
+        }
     }
 
     protected void SetAbductionAudioActive(bool active)
@@ -396,7 +435,7 @@ public class UFO : MonoBehaviour, IDamageable
     {
         return state is State.Carry or State.Leave && victim != null;
     }
-    
+
     public bool IsTargetingFarmer()
     {
         return victim is Farmer;

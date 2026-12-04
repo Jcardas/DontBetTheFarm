@@ -51,10 +51,10 @@ public class PlayerSaucer : UFO
     float calmSince = -1f;
 
     static readonly SlotType[] AllSlots = { SlotType.Head, SlotType.Back, SlotType.Limbs, SlotType.Tail };
-    
-    public override bool CanBeShotDown => false;
 
+    public override bool CanBeShotDown => false;
     public bool IsBroken => broken;
+    protected override bool ShouldPlayEngineAudio => phase != Phase.Parked && phase != Phase.OpeningToExit;
 
     protected override void Awake()
     {
@@ -80,6 +80,7 @@ public class PlayerSaucer : UFO
         switch (phase)
         {
             case Phase.Parked:
+                SetAbductionAudioActive(false);
                 if (!broken && TimeToSweep())
                 {
                     hangar.OpenDoors();
@@ -142,6 +143,7 @@ public class PlayerSaucer : UFO
                 {
                     // All downed aliens are aboard; now ascend to cruise height and return home
                     if (beam) beam.SetActive(false);
+                    SetAbductionAudioActive(false);
                     climbTarget = new Vector3(transform.position.x, hangar.CruisePosition.y, transform.position.z);
                     phase = Phase.ClimbingAfterSweep;
                 }
@@ -228,6 +230,12 @@ public class PlayerSaucer : UFO
                 Release(alien);
                 ProcessCollectedAlien(alien);
             }
+        }
+
+        if (activePickups.Count == 0)
+        {
+            if (beam) beam.SetActive(false);
+            SetAbductionAudioActive(false);
         }
     }
 
