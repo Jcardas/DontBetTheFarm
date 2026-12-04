@@ -7160,18 +7160,6 @@ PrefabInstance:
       value: 15
       objectReference: {fileID: 0}
     - target: {fileID: 5332429866215224919, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
-      propertyPath: dayAmbientSounds.Array.size
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 5332429866215224919, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
-      propertyPath: nightAmbientSounds.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5332429866215224919, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
-      propertyPath: 'dayAmbientSounds.Array.data[0]'
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 5332429866215224919, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
       propertyPath: 'dayAmbientSounds.Array.data[1]'
       value: 
       objectReference: {fileID: 0}

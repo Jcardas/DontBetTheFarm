@@ -59,10 +59,9 @@ MonoBehaviour:
   dayMusic: {fileID: 11400000, guid: abfa62aa1746dc94abbed98318635710, type: 2}
   nightMusic: {fileID: 11400000, guid: fff29a0c2ceced841932e11bc6173f0a, type: 2}
   dayAmbientSounds:
-  - {fileID: 11400000, guid: 271c52d75aece42f0b7c8392d4ece333, type: 2}
-  - {fileID: 11400000, guid: 43502a197437c446ca160314cab912a3, type: 2}
+  - {fileID: 11400000, guid: ac69c8d439b0448f7a5f84eb5099d7dc, type: 2}
   nightAmbientSounds:
-  - {fileID: 11400000, guid: d35d804ebc8d94dd5aa8f1cd2f010cdc, type: 2}
-  - {fileID: 11400000, guid: 43502a197437c446ca160314cab912a3, type: 2}
-  minAmbientInterval: 20
-  maxAmbientInterval: 45
+  - {fileID: 11400000, guid: 0d6f27f4b82ea4956911aefb382f9b42, type: 2}
+  transitionAmbientDelay: 5
+  minAmbientInterval: 5
+  maxAmbientInterval: 20

@@ -472,7 +472,7 @@ AudioSource:
   m_GameObject: {fileID: 5532574410884975228}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: -4613363251693270750, guid: 48db081f5e70b4343930171d586746a2, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
@@ -1105,6 +1105,7 @@ MonoBehaviour:
   attackSound: {fileID: 0}
   footstepSound: {fileID: 0}
   interactSound: {fileID: 0}
+  beamDownSfx: {fileID: 0}
   beamUpSfx: {fileID: 0}
   ambientSound: {fileID: 11400000, guid: 271c52d75aece42f0b7c8392d4ece333, type: 2}
   hurtSound: {fileID: 0}

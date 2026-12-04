@@ -36,9 +36,11 @@ public class TimeManager : MonoBehaviour
     [Header("Ambient Sounds")]
     [SerializeField] private List<SoundObject> dayAmbientSounds = new();
     [SerializeField] private List<SoundObject> nightAmbientSounds = new();
+    [SerializeField, Min(0f)] private float transitionAmbientDelay = 5f;
     [SerializeField, Min(0.1f)] private float minAmbientInterval = 20f;
     [SerializeField, Min(0.1f)] private float maxAmbientInterval = 45f;
     private float nextAmbientTime;
+
 
     private void Awake()
     {
@@ -122,8 +124,9 @@ public class TimeManager : MonoBehaviour
     {
         wasAmbientPlaying = false;
         SoundManager.Instance?.StopEnvironmentAmbient();
-        nextAmbientTime = Time.time + RandomAmbientInterval();
+        nextAmbientTime = Time.time + transitionAmbientDelay;
     }
+
 
 
     private float RandomAmbientInterval() =>
