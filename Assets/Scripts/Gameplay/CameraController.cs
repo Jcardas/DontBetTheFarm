@@ -28,6 +28,13 @@ public class CameraController : MonoBehaviour
     [SerializeField] private float maxX = 10f;
     [SerializeField] private float minY = -10f;
     [SerializeField] private float maxY = 10f;
+    
+    // Add to CameraController.cs
+    public float MinOrthoSize => minOrthoSize;
+    public float MaxOrthoSize => maxOrthoSize;
+    public float CurrentOrthoSize => _cam != null ? _cam.orthographicSize : minOrthoSize;
+    public Camera Camera => _cam;
+
 
 
     [Header("Camera Reference")] [SerializeField]
