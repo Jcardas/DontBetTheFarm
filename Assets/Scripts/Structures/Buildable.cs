@@ -17,7 +17,6 @@ public abstract class Buildable : MonoBehaviour, IDamageable
     [SerializeField] private float removeRefundRatio = 0.5f;
 
     [Header("Repair Settings")]
-    [SerializeField] private int repairWoodCost = 10;
     [SerializeField] private bool startsBroken;
 
     [Header("Models")]
@@ -44,7 +43,8 @@ public abstract class Buildable : MonoBehaviour, IDamageable
     public Transform GroundElement { get; private set; }
 
     public bool IsBroken { get; private set; }
-    public int RepairWoodCost => repairWoodCost;
+    public bool NeedsRepair => IsBroken || CurrentHealth < maxHealth;
+    public int RepairWoodCost => Mathf.Max(1, Mathf.CeilToInt((maxHealth - CurrentHealth) / 10f));
     public virtual bool CanBeRemoved => canBeRemoved;
     public float RemoveRefundRatio => removeRefundRatio;
     public GameObject BrokenVisual => brokenVisual;
@@ -114,10 +114,10 @@ public abstract class Buildable : MonoBehaviour, IDamageable
         Destroy(gameObject);
     }
 
-    // Spend wood only after the repair animation has finished.
+    // Spend wood only after the repair work has finished.
     public virtual bool TryRepair()
     {
-        if (!IsBroken || !ResourceManager.Spend(ResourceType.Wood, repairWoodCost))
+        if (!NeedsRepair || !ResourceManager.Spend(ResourceType.Wood, RepairWoodCost))
             return false;
 
         IsBroken = false;

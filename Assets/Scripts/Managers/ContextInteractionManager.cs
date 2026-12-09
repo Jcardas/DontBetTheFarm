@@ -203,8 +203,8 @@ public class ContextInteractionManager : MonoBehaviour
                 ? bTitle.BuildableName.ToUpper()
                 : (menuTarget is Creature cTitle ? cTitle.CreatureName.ToUpper() : menuTarget.name.ToUpper());
 
-            // Broken buildings only show the Repair menu if a repair-capable unit is currently selected
-            if (menuTarget is Buildable buildable && buildable.IsBroken)
+            // Damaged buildings use the same repair menu whether broken or still operational.
+            if (menuTarget is Buildable buildable && buildable.NeedsRepair)
             {
                 var repairer = Selectable.All.FirstOrDefault(s => s.Selected && s.CanObey(Order.ForRepair(buildable)));
                 if (repairer == null)

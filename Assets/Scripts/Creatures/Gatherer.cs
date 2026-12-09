@@ -84,7 +84,7 @@ public class Gatherer : MonoBehaviour
 
     public void Repair(Buildable target)
     {
-        if (!CanRepair || !target || !target.IsBroken) return;
+        if (!CanRepair || !target || !target.NeedsRepair) return;
         if (ResourceManager.Count(ResourceType.Wood) < target.RepairWoodCost)
         {
             SoundManager.Instance?.PlayUIInvalid();
@@ -260,7 +260,7 @@ public class Gatherer : MonoBehaviour
 
     private void UpdateRepair()
     {
-        if (!CanRepair || !building || !building.IsBroken || !targetCollider)
+        if (!CanRepair || !building || !building.NeedsRepair || !targetCollider)
         {
             AbortWork();
             return;

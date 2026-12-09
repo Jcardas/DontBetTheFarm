@@ -70,9 +70,9 @@ public readonly struct Order
             }
         }
 
-        Buildable broken = hit.collider.GetComponentInParent<Buildable>();
-        if (broken && broken.IsBroken)
-            return ForRepair(broken);
+        Buildable damaged = hit.collider.GetComponentInParent<Buildable>();
+        if (damaged && damaged.NeedsRepair)
+            return ForRepair(damaged);
 
         var field = hit.collider.GetComponentInParent<WheatField>();
         if (field && !field.IsBroken)
