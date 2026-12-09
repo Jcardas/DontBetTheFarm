@@ -167,7 +167,8 @@ public class ResourceManager : MonoBehaviour
     {
         if (text == null) return;
         text.spriteAsset = ResourceIconAsset;
-        text.text = $"<sprite name=\"{type}\"> {Count(type)}";
+        text.alignment = TextAlignmentOptions.Center;
+        text.text = $"<voffset=-0.1em><sprite name=\"{type}\"></voffset><space=0.5em>{Count(type)}";
     }
 
     public static int GetResourceAmount(ResourceType type)

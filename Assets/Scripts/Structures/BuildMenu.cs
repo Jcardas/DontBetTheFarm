@@ -142,8 +142,11 @@ public class BuildMenu : MonoBehaviour
         if (costText == null) return;
 
         var (resource, amount) = prefab.CostAndResource;
+        costText.fontSize = 20f;
+        RectTransform costRect = costText.rectTransform;
+        costRect.sizeDelta = new Vector2(95f, Mathf.Max(costRect.sizeDelta.y, 32f));
         costText.spriteAsset = ResourceManager.ResourceIconAsset;
-        costText.text = $"{amount} <sprite=\"ResourceIcons\" name=\"{resource}\">";
+        costText.text = $"{amount}<space=0.6em><sprite=\"ResourceIcons\" name=\"{resource}\">";
     }
 
     public void OnDemolishClicked()
