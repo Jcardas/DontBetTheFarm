@@ -131,8 +131,7 @@ public class AbductionManager : MonoBehaviour
         }
     }
 
-    // An animal only fights what comes near its post, so send each returned one at the nearest farm creature.
-    // Knocking one out wins it back: it gets up again on the farm's side.
+    // Knocking a returned animal out wins it back: it gets up again on the farm's side.
     void MarchReturned()
     {
         returned.RemoveAll(a => a == null);
@@ -154,13 +153,6 @@ public class AbductionManager : MonoBehaviour
             if (a.TryGetComponent(out Selectable selectable)) selectable.enabled = true;
         }
 
-        if (CreatureManager.Instance == null) return;
-        foreach (Animal a in returned)
-        {
-            if (a.CreatureBrain.Engaged || !a.CreatureBrain.enabled) continue;
-            Creature target = CreatureManager.Instance.GetNearestEnemy(a.Team, a.Position, a.Position, float.MaxValue);
-            if (target != null) a.CreatureBrain.Attack(target);
-        }
     }
 
     // Instantiates the mind-control collar prefab onto the animal's Socket_Neck slot, scaled by Animal.neckSize.
