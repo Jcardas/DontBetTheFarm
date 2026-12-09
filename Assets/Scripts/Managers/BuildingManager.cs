@@ -15,9 +15,10 @@ public class BuildingManager : MonoBehaviour
     [Header("References")]
     [SerializeField] private Camera mainCamera;
     [SerializeField] private LayerMask groundLayer;
-
+    
     [Header("Placement Settings")]
     [SerializeField] private float minBuildingSpacing = 1f;
+    [SerializeField] private float maxRayDistance = 250f;
 
     [Header("Preview Colors")]
     [SerializeField] private Color validColor = new Color(0f, 1f, 0f, 0.5f);
@@ -43,8 +44,7 @@ public class BuildingManager : MonoBehaviour
     private bool demolishing;
     private Buildable hoveredDemolishTarget;
     private Highlight hoveredDemolishHighlight;
-
-    public bool IsBuilding => building;
+    
     public bool IsDemolishing => demolishing;
     public bool IsBusy => building || demolishing;
 
@@ -167,12 +167,19 @@ public class BuildingManager : MonoBehaviour
     // Instead of int cost, get the cost and material type from the Buildable class
     private void BeginBuilding(Buildable buildable, (ResourceType, int) costAndResource)
     {
-        if (building || buildable == null)
+        if (building)
         {
-            Debug.LogWarning("Already building or prefab is null!");
+            Debug.LogWarning("Already building");
             return;
         }
 
+        if (buildable == null)
+        {
+            Debug.LogError("Buildable prefab is null!");
+            return;
+        }
+
+        
         if (mainCamera == null)
         {
             Debug.LogError("Main Camera is not assigned!");
@@ -252,8 +259,8 @@ public class BuildingManager : MonoBehaviour
 
         Ray ray = mainCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
 
-        bool hitGround = Physics.Raycast(ray, out RaycastHit hit, 100f, groundLayer);
-
+        bool hitGround = Physics.Raycast(ray, out RaycastHit hit, maxRayDistance, groundLayer);
+        
         canBuild = false;
 
         if (hitGround)

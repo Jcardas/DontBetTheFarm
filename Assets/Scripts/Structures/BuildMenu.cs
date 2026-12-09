@@ -2,12 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using TMPro;
-#if UNITY_EDITOR
-using UnityEditor;
-using UnityEditor.Events;
-#endif
 
-[ExecuteAlways]
 public class BuildMenu : MonoBehaviour
 {
     [Header("UI Elements")]
@@ -42,10 +37,8 @@ public class BuildMenu : MonoBehaviour
         BindButtons();
     }
 
-    void Start()
+    private void Start()
     {
-        if (!Application.isPlaying) return;
-
         ResolveBuildingManager();
         BindButtons();
 
@@ -58,10 +51,8 @@ public class BuildMenu : MonoBehaviour
         UpdateDemolishButtonLabel(false);
     }
 
-    void Update()
+    private void Update()
     {
-        if (!Application.isPlaying) return;
-
         if (UnityEngine.InputSystem.Keyboard.current != null &&
             UnityEngine.InputSystem.Keyboard.current.bKey.wasPressedThisFrame)
         {
@@ -98,75 +89,46 @@ public class BuildMenu : MonoBehaviour
         if (demolishButton != null && demolishButtonText == null)
             demolishButtonText = demolishButton.GetComponentInChildren<TMP_Text>(true);
 
-        if (Application.isPlaying)
+        if (buildFieldButton != null)
         {
-
-            if (buildFieldButton != null)
+            buildFieldButton.onClick.RemoveAllListeners();
+            buildFieldButton.onClick.AddListener(() =>
             {
-                buildFieldButton.onClick.RemoveAllListeners();
-                buildFieldButton.onClick.AddListener(() =>
-                {
-                    var manager = ResolveBuildingManager();
-                    if (manager != null) manager.StartBuilding(fieldPrefab);
-                    CloseBuildMenu();
-                    ClearUISelection();
-                });
-            }
-
-            if (buildPenButton != null)
-            {
-                buildPenButton.onClick.RemoveAllListeners();
-                buildPenButton.onClick.AddListener(() =>
-                {
-                    var manager = ResolveBuildingManager();
-                    if (manager != null) manager.StartBuilding(penPrefab);
-                    CloseBuildMenu();
-                    ClearUISelection();
-                });
-            }
-
-            if (demolishButton != null)
-            {
-                var nav = demolishButton.navigation;
-                nav.mode = Navigation.Mode.None;
-                demolishButton.navigation = nav;
-
-                demolishButton.onClick.RemoveAllListeners();
-                demolishButton.onClick.AddListener(OnDemolishClicked);
-            }
+                var manager = ResolveBuildingManager();
+                if (manager != null) manager.StartBuilding(fieldPrefab);
+                CloseBuildMenu();
+                ClearUISelection();
+            });
         }
-#if UNITY_EDITOR
-        else
+
+        if (buildPenButton != null)
         {
-            BindPersistentButton(buildFieldButton, fieldPrefab);
-            BindPersistentButton(buildPenButton, penPrefab);
-
-            if (demolishButton != null)
+            buildPenButton.onClick.RemoveAllListeners();
+            buildPenButton.onClick.AddListener(() =>
             {
-                for (int i = demolishButton.onClick.GetPersistentEventCount() - 1; i >= 0; i--)
-                {
-                    UnityEventTools.RemovePersistentListener(demolishButton.onClick, i);
-                }
-
-                UnityEventTools.AddVoidPersistentListener(
-                    demolishButton.onClick,
-                    OnDemolishClicked
-                );
-
-                EditorUtility.SetDirty(demolishButton);
-                EditorUtility.SetDirty(this);
-            }
+                var manager = ResolveBuildingManager();
+                if (manager != null) manager.StartBuilding(penPrefab);
+                CloseBuildMenu();
+                ClearUISelection();
+            });
         }
-#endif
+
+        if (demolishButton != null)
+        {
+            var nav = demolishButton.navigation;
+            nav.mode = Navigation.Mode.None;
+            demolishButton.navigation = nav;
+
+            demolishButton.onClick.RemoveAllListeners();
+            demolishButton.onClick.AddListener(OnDemolishClicked);
+        }
     }
 
     public void OnDemolishClicked()
     {
-
         if (Time.frameCount == _lastDemolishClickFrame)
-        {
             return;
-        }
+
         _lastDemolishClickFrame = Time.frameCount;
 
         CloseBuildMenu();
@@ -176,10 +138,6 @@ public class BuildMenu : MonoBehaviour
             manager.ToggleDemolishMode();
             UpdateDemolishButtonLabel(manager.IsDemolishing);
         }
-        else
-        {
-            Debug.LogError("[BuildMenu] ResolveBuildingManager returned NULL!");
-        }
         ClearUISelection();
     }
 
@@ -188,32 +146,6 @@ public class BuildMenu : MonoBehaviour
         if (EventSystem.current != null)
             EventSystem.current.SetSelectedGameObject(null);
     }
-
-#if UNITY_EDITOR
-    private void BindPersistentButton(Button button, Buildable prefab)
-    {
-        if (button == null || _buildingManager == null || prefab == null) return;
-
-        for (int i = button.onClick.GetPersistentEventCount() - 1; i >= 0; i--)
-        {
-            UnityEventTools.RemovePersistentListener(button.onClick, i);
-        }
-
-        UnityEventTools.AddObjectPersistentListener(
-            button.onClick,
-            _buildingManager.StartBuilding,
-            prefab
-        );
-
-        UnityEventTools.AddVoidPersistentListener(
-            button.onClick,
-            CloseBuildMenu
-        );
-
-        EditorUtility.SetDirty(button);
-        EditorUtility.SetDirty(this);
-    }
-#endif
 
     private Button FindButtonByName(string objectName)
     {
@@ -229,13 +161,7 @@ public class BuildMenu : MonoBehaviour
     {
         string targetLabel = isDemolishing ? "× Cancel" : "- Demolish";
         if (demolishButtonText != null)
-        {
             demolishButtonText.text = targetLabel;
-        }
-        else if (isDemolishing)
-        {
-            Debug.LogWarning("[BuildMenu] demolishButtonText is NULL while IsDemolishing=true!");
-        }
     }
 
     public void ToggleBuildMenu()
