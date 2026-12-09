@@ -6,7 +6,16 @@ using UnityEngine.AI;
 
 public class AnimalPen : Buildable, IContextInteractable
 {
-    private const int BreedingCostPerMutation = 5;
+    private const int MinimumMutationBreedingCost = 10;
+    private const int MutationBreedingCostMultiplier = 2;
+    private static readonly SlotType[] MutationSlots =
+        { SlotType.Head, SlotType.Back, SlotType.Limbs, SlotType.Tail };
+
+    private Animal plannedParentA;
+    private Animal plannedParentB;
+    private MutationData[] plannedParentAMutations;
+    private MutationData[] plannedParentBMutations;
+    private readonly Dictionary<SlotType, MutationData> plannedOffspringMutations = new();
 
     [SerializeField]
     private bool isStartingPen; // Determines if this pen is a starting pen for the player
@@ -183,6 +192,16 @@ public class AnimalPen : Buildable, IContextInteractable
         }
     }
 
+    public void RemoveAnimalCompletely(Animal animal)
+    {
+        if (animal == null || !animalsInPen.Contains(animal)) return;
+
+        RemoveAnimal(animal);
+        WaveManager.Instance?.UnregisterEnemy(animal);
+        animal.gameObject.SetActive(false);
+        Destroy(animal.gameObject);
+    }
+
     private void SpawnAnimal(Animal animalPrefab)
     {
         if (animalPrefab == null)
@@ -304,22 +323,68 @@ public class AnimalPen : Buildable, IContextInteractable
             ? parentA.BreedingCost
             : parentB.BreedingCost;
 
-        int mutationCount = CountEquippedMutations(parentA) + CountEquippedMutations(parentB);
-        return Mathf.Max(0, baseCost + mutationCount * BreedingCostPerMutation);
+        if (parentA == null || parentB == null)
+            return Mathf.Max(0, baseCost);
+
+        EnsureOffspringMutationPlan(parentA, parentB);
+        int mutationCost = 0;
+        foreach (SlotType slot in MutationSlots)
+        {
+            if (plannedOffspringMutations.TryGetValue(slot, out MutationData mutation) && mutation != null)
+            {
+                mutationCost += Mathf.Max(
+                    MinimumMutationBreedingCost,
+                    mutation.mutationCost * MutationBreedingCostMultiplier);
+            }
+        }
+
+        return Mathf.Max(0, baseCost + mutationCost);
     }
 
-    private static int CountEquippedMutations(Animal animal)
+    private void EnsureOffspringMutationPlan(Animal parentA, Animal parentB)
     {
-        if (animal == null || !animal.TryGetComponent<CreatureMutator>(out var mut))
-            return 0;
+        MutationData[] mutationsA = GetEquippedMutations(parentA);
+        MutationData[] mutationsB = GetEquippedMutations(parentB);
 
-        int count = 0;
-        foreach (SlotType slot in new[] { SlotType.Head, SlotType.Back, SlotType.Limbs, SlotType.Tail })
+        if (plannedParentA == parentA && plannedParentB == parentB &&
+            SameMutations(plannedParentAMutations, mutationsA) &&
+            SameMutations(plannedParentBMutations, mutationsB))
+            return;
+
+        plannedParentA = parentA;
+        plannedParentB = parentB;
+        plannedParentAMutations = mutationsA;
+        plannedParentBMutations = mutationsB;
+        plannedOffspringMutations.Clear();
+
+        for (int i = 0; i < MutationSlots.Length; i++)
         {
-            if (mut.GetEquippedMutation(slot) != null)
-                count++;
+            MutationData fromA = mutationsA[i];
+            MutationData fromB = mutationsB[i];
+            MutationData inherited = fromA == fromB
+                ? fromA
+                : UnityEngine.Random.value < 0.5f ? (fromA ?? fromB) : (fromB ?? fromA);
+            plannedOffspringMutations[MutationSlots[i]] = inherited;
         }
-        return count;
+    }
+
+    private static MutationData[] GetEquippedMutations(Animal animal)
+    {
+        MutationData[] mutations = new MutationData[MutationSlots.Length];
+        if (animal != null && animal.TryGetComponent(out CreatureMutator mutator))
+        {
+            for (int i = 0; i < MutationSlots.Length; i++)
+                mutations[i] = mutator.GetEquippedMutation(MutationSlots[i]);
+        }
+        return mutations;
+    }
+
+    private static bool SameMutations(MutationData[] first, MutationData[] second)
+    {
+        if (first == null || second == null || first.Length != second.Length) return false;
+        for (int i = 0; i < first.Length; i++)
+            if (first[i] != second[i]) return false;
+        return true;
     }
 
     public bool CanBreedPair(Animal parentA, Animal parentB, out int hayCost)
@@ -354,25 +419,28 @@ public class AnimalPen : Buildable, IContextInteractable
 
             if (offspring.TryGetComponent<CreatureMutator>(out var childMutator))
             {
-                parentA.TryGetComponent<CreatureMutator>(out var mutA);
-                parentB.TryGetComponent<CreatureMutator>(out var mutB);
-
-                foreach (SlotType slot in new[] { SlotType.Head, SlotType.Back, SlotType.Limbs, SlotType.Tail })
+                foreach (SlotType slot in MutationSlots)
                 {
-                    MutationData fromA = mutA != null ? mutA.GetEquippedMutation(slot) : null;
-                    MutationData fromB = mutB != null ? mutB.GetEquippedMutation(slot) : null;
-                    MutationData inherited = UnityEngine.Random.value < 0.5f ? (fromA ?? fromB) : (fromB ?? fromA);
-
-                    if (inherited != null)
+                    if (plannedOffspringMutations.TryGetValue(slot, out MutationData inherited) && inherited != null)
                         childMutator.EquipMutation(inherited, slot);
                 }
             }
+            ClearOffspringMutationPlan();
             TutorialManager.NotifyAnimalBred();
 
             return offspring;
         }
 
         return null;
+    }
+
+    private void ClearOffspringMutationPlan()
+    {
+        plannedParentA = null;
+        plannedParentB = null;
+        plannedParentAMutations = null;
+        plannedParentBMutations = null;
+        plannedOffspringMutations.Clear();
     }
 
     private static bool IsAnimalInjured(Animal animal) => animal.CurrentHealth < animal.CalculatedMaxHealth;

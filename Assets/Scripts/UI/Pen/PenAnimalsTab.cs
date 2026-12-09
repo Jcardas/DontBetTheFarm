@@ -34,7 +34,7 @@ public class PenAnimalsTab
     private readonly Label _countLbl, _nameLbl, _hpLbl, _healTextLbl, _healCostLbl, _hayCostLbl, _techCostLbl;
     private readonly Label _lvlLbl, _hpStatLbl, _spdLbl, _meleeLbl, _rangedLbl;
     private readonly VisualElement _hpFill, _slotsBox, _gridContainer, _selectedCard;
-    private readonly Button _healBtn, _releaseBtn, _cancelBtn, _mutateBtn;
+    private readonly Button _healBtn, _removeBtn, _cancelBtn, _mutateBtn;
     private readonly Label _unsavedLbl, _mutationStatusLbl;
     private readonly Image _healIcon, _mutationHayIcon, _mutationTechIcon;
     private readonly Dictionary<SlotType, (Label name, Label desc)> _slotText = new();
@@ -69,7 +69,7 @@ public class PenAnimalsTab
         _hpLbl = root.Q<Label>("HPValueLabel");
         _hpFill = root.Q("HPFillBar");
         _healBtn = root.Q<Button>("HealButton");
-        _releaseBtn = root.Q<Button>("ReleaseAnimalButton");
+        _removeBtn = root.Q<Button>("RemoveAnimalButton");
         _healCostLbl = root.Q<Label>("HealCostLabel");
         _healIcon = root.Q<Image>("HealResourceIcon");
         _healTextLbl = root.Q<Label>("HealTextLabel");
@@ -132,7 +132,7 @@ public class PenAnimalsTab
         _root.Add(_dragGhost);
 
         if (_healBtn != null) _healBtn.clicked += Heal;
-        if (_releaseBtn != null) _releaseBtn.clicked += ReleaseCurrentAnimal;
+        if (_removeBtn != null) _removeBtn.clicked += RemoveCurrentAnimal;
         if (_cancelBtn != null) _cancelBtn.clicked += () =>
         {
             if (_staged.Count == 0)
@@ -192,10 +192,10 @@ public class PenAnimalsTab
         if (_healCostLbl != null) _healCostLbl.text = healCost.ToString();
         PenUIController.SetButtonAvailability(_healBtn,
             curHp < maxHp && ResourceManager.Count(ResourceType.Hay) >= healCost);
-        PenUIController.SetButtonAvailability(_releaseBtn, _ui.ActivePen != null);
+        PenUIController.SetButtonAvailability(_removeBtn, _ui.ActivePen != null);
     }
 
-    private void ReleaseCurrentAnimal()
+    private void RemoveCurrentAnimal()
     {
         if (_ui.ActivePen == null || _ui.Animals.Count == 0)
         {
@@ -209,7 +209,8 @@ public class PenAnimalsTab
             SoundManager.Instance?.PlayUIInvalid();
             return;
         }
-        _ui.ActivePen.RemoveAnimal(animal);
+
+        _ui.ActivePen.RemoveAnimalCompletely(animal);
         _stagedByAnimal.Remove(animal);
         _staged.Clear();
         _booth?.InvalidatePortrait(animal);
@@ -283,7 +284,7 @@ public class PenAnimalsTab
             if (_countLbl != null) _countLbl.text = $"0/{_ui.Capacity}";
             if (_nameLbl != null) _nameLbl.text = "No Animals in Pen";
             PenUIController.SetButtonAvailability(_healBtn, false);
-            PenUIController.SetButtonAvailability(_releaseBtn, false);
+            PenUIController.SetButtonAvailability(_removeBtn, false);
             PenUIController.SetButtonAvailability(_cancelBtn, false);
             PenUIController.SetButtonAvailability(_mutateBtn, false);
             if (_unsavedLbl != null) _unsavedLbl.style.display = DisplayStyle.None;

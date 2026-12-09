@@ -33,7 +33,7 @@
                         <ui:Label text="10" name="HealCostLabel" class="header" style="color: rgb(235, 195, 75); font-size: 24px;"/>
                         <ui:Image name="HealResourceIcon" style="width: 28px; height: 28px; margin-left: 4px;"/>
                     </ui:Button>
-                    <ui:Button text="Release Animal" name="ReleaseAnimalButton" class="button" style="margin-left: 8px; border-width: 0; padding-left: 12px; padding-right: 12px; padding-top: 6px; padding-bottom: 6px; border-radius: 8px; font-size: 18px;"/>
+                    <ui:Button text="Remove Animal" name="RemoveAnimalButton" tooltip="Permanently remove this animal from the pen and the game." class="button" style="margin-left: 8px; border-width: 0; padding-left: 12px; padding-right: 12px; padding-top: 6px; padding-bottom: 6px; border-radius: 8px; font-size: 18px;"/>
                 </ui:VisualElement>
                 <ui:VisualElement name="EquippedSlotsContainer" style="flex-direction: row; align-items: center; justify-content: center; flex-shrink: 1; max-height: 150px; background-color: rgba(22, 38, 32, 0.678); border-top-left-radius: 12px; border-top-right-radius: 12px; border-bottom-right-radius: 12px; border-bottom-left-radius: 12px; width: auto; height: auto; align-self: center;">
                     <ui:VisualElement name="HeadSlotIcon" template="MutationIcon" style="margin-right: 8px;">
