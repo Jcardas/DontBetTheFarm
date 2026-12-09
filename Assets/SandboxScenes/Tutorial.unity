@@ -119,6 +119,19 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &10946389 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8279292866599291307, guid: b443ab66fcdd6496a8ff05f3dfd8caf7, type: 3}
+  m_PrefabInstance: {fileID: 1302198804}
+  m_PrefabAsset: {fileID: 0}
+--- !u!81 &10946394
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 10946389}
+  m_Enabled: 1
 --- !u!1001 &29566239
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3474,7 +3487,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8279292866599291307, guid: b443ab66fcdd6496a8ff05f3dfd8caf7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 10946394}
   m_SourcePrefab: {fileID: 100100000, guid: b443ab66fcdd6496a8ff05f3dfd8caf7, type: 3}
 --- !u!1001 &1365668429
 PrefabInstance:
