@@ -123,6 +123,57 @@ public class AnimalPen : Buildable, IContextInteractable
         return true;
     }
 
+    public Vector3 GetDispersalPosition(Animal animal)
+    {
+        Collider area = GetComponent<Collider>() ?? GetComponentInChildren<Collider>();
+        if (!area) return transform.position;
+
+        Bounds bounds = area.bounds;
+        float margin = animal != null && animal.TryGetComponent(out UnityEngine.AI.NavMeshAgent agent)
+            ? Mathf.Max(0.5f, agent.radius)
+            : 0.5f;
+        float halfX = Mathf.Max(0f, bounds.extents.x - margin);
+        float halfZ = Mathf.Max(0f, bounds.extents.z - margin);
+        float spacing = animal != null && animal.TryGetComponent(out UnityEngine.AI.NavMeshAgent animalAgent)
+            ? Mathf.Max(1.5f, animalAgent.radius * 2.5f)
+            : 1.5f;
+
+        Vector3 best = bounds.center;
+        float bestClearance = -1f;
+        for (int attempt = 0; attempt < 30; attempt++)
+        {
+            Vector3 candidate = new(
+                bounds.center.x + UnityEngine.Random.Range(-halfX, halfX),
+                bounds.center.y,
+                bounds.center.z + UnityEngine.Random.Range(-halfZ, halfZ));
+
+            if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, 3f, NavMesh.AllAreas))
+                continue;
+
+            Vector3 position = hit.position;
+            if (!bounds.Contains(position)) continue;
+
+            float clearance = float.MaxValue;
+            foreach (Animal other in animalsInPen)
+            {
+                if (other == null || other == animal || !other.isActiveAndEnabled) continue;
+                float distance = Vector2.Distance(
+                    new Vector2(position.x, position.z),
+                    new Vector2(other.transform.position.x, other.transform.position.z));
+                clearance = Mathf.Min(clearance, distance);
+            }
+
+            if (clearance >= spacing) return position;
+            if (clearance > bestClearance)
+            {
+                bestClearance = clearance;
+                best = position;
+            }
+        }
+
+        return best;
+    }
+
     public void RemoveAnimal(Animal animal)
     {
         if (animalsInPen.Remove(animal) && animal != null && animal.AssignedPen == this)

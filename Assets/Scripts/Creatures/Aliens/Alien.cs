@@ -18,8 +18,12 @@ public class Alien : Creature
 
     // Lowest tier near the guard post first, nearest within a tier. With nothing in range it marches on the nearest building,
     // then on the farmhouse, then on the farmer once the farmhouse is knocked down, then on whatever is left.
-    public override IDamageable FindTarget(Vector3 guardPost)
+    public override IDamageable FindTarget(Vector3 guardPost) => FindTargetFor(this, guardPost);
+
+    public static IDamageable FindTargetFor(Creature creature, Vector3 guardPost)
     {
+        if (creature == null) return null;
+
         IDamageable best = null, nearestBuilding = null, farmer = null, farmhouse = null;
         TargetTier bestTier = default;
         float bestGap = float.MaxValue, buildingGap = float.MaxValue;
@@ -30,17 +34,20 @@ public class Alien : Creature
             if (target is Barn && target.Down) barnDown = true;
             if (target.Body == null || target.Down) return;
             // A melee alien can't reach a flyer in the air, so it carries on with its march instead of stopping under it.
-            if (target is Creature { IsAirborne: true } && !CanTargetAirborne) return;
+            bool canTargetAirborne = creature is Farmer || creature is RangedAnimal ||
+                                     creature.HasCapability(CreatureCapabilities.IsRangedAttacker) ||
+                                     creature.HasCapability(CreatureCapabilities.CanFly);
+            if (target is Creature { IsAirborne: true } && !canTargetAirborne) return;
             if (target is Farmer) farmer = target;
             if (target is Barn) farmhouse = target;
-            float gap = Reach.Gap(transform.position, target.Body);
+            float gap = Reach.Gap(creature.transform.position, target.Body);
             if (target is Buildable && target is not Barn && gap < buildingGap)
             {
                 nearestBuilding = target;
                 buildingGap = gap;
             }
 
-            if (Reach.Gap(guardPost, target.Body) > CalculatedViewRadius) return;
+            if (Reach.Gap(guardPost, target.Body) > creature.CalculatedViewRadius) return;
             TargetTier tier = TierOf(target);
             if (best != null && (tier > bestTier || tier == bestTier && gap >= bestGap)) return;
             best = target;
@@ -49,7 +56,7 @@ public class Alien : Creature
         }
 
         if (CreatureManager.Instance != null)
-            foreach (Creature enemy in CreatureManager.Instance.GetEnemies(Team)) Consider(enemy);
+            foreach (Creature enemy in CreatureManager.Instance.GetEnemies(creature.Team)) Consider(enemy);
         if (BuildingManager.Instance != null)
             foreach (Buildable building in BuildingManager.Instance.Buildings)
                 if (building != null) Consider(building);
@@ -58,7 +65,7 @@ public class Alien : Creature
         if (best != null || march == null) return best;
 
         // The post moves with the march, so whatever the alien passes on the way counts as in range.
-        CreatureBrain.SetGuardPost(transform.position);
+        creature.CreatureBrain.SetGuardPost(creature.transform.position);
         return march;
     }
 

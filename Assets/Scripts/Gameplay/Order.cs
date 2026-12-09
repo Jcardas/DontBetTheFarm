@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum OrderKind { Move, Work, Harvest, Attack, Repair, Pen, Barn, Revive }
+public enum OrderKind { Move, Work, Harvest, Attack, Repair, Pen, Barn, Revive, Pet }
 
 // One player order, read once from what was clicked so every picked unit gets the same order.
 // Each unit's Selectable decides what it means for that unit: a cow can't attack, so it walks there instead.
@@ -13,6 +13,7 @@ public readonly struct Order
     public readonly Buildable building;
     public readonly IDamageable enemy;
     public readonly Animal animalToRevive;
+    public readonly Animal animalToPet;
 
     private Order(
         OrderKind kind,
@@ -21,7 +22,8 @@ public readonly struct Order
         WheatField field = null,
         Buildable building = null,
         IDamageable enemy = null,
-        Animal animalToRevive = null)
+        Animal animalToRevive = null,
+        Animal animalToPet = null)
     {
         this.kind = kind;
         this.point = point;
@@ -30,6 +32,7 @@ public readonly struct Order
         this.building = building;
         this.enemy = enemy;
         this.animalToRevive = animalToRevive;
+        this.animalToPet = animalToPet;
     }
 
     public static Order ForRepair(Buildable target) =>
@@ -40,6 +43,9 @@ public readonly struct Order
 
     public static Order ForRevive(Animal target) =>
         new(OrderKind.Revive, target.transform.position, animalToRevive: target);
+
+    public static Order ForPet(Animal target) =>
+        new(OrderKind.Pet, target.transform.position, animalToPet: target);
 
     // `ray` finds a pen or the barn by its whole outline, so a gap in a pen's fence still counts as the pen.
     public static Order From(Ray ray, RaycastHit hit)
@@ -68,6 +74,9 @@ public readonly struct Order
             {
                 return ForRevive(knockedOutAnimal);
             }
+
+            if (creature is Animal farmAnimal && farmAnimal.Team == GameConstants.Team.Farm)
+                return ForPet(farmAnimal);
         }
 
         Buildable damaged = hit.collider.GetComponentInParent<Buildable>();
@@ -126,5 +135,5 @@ public readonly struct Order
     }
 
     public Order Offset(Vector3 by) =>
-        new(kind, point + by, node, field, building, enemy, animalToRevive);
+        new(kind, point + by, node, field, building, enemy, animalToRevive, animalToPet);
 }

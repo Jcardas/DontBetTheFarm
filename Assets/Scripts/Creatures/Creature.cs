@@ -389,6 +389,14 @@ public abstract class Creature : MonoBehaviour, IDamageable
             SoundManager.Instance?.PlaySFX(sound != null ? sound : SoundManager.Instance.DefaultAttackSound, creatureSfxSource);
     }
 
+    public void TriggerInteractVisual()
+    {
+        if (toyBob != null)
+            toyBob.Bump(InteractSound);
+        else
+            SoundManager.Instance?.PlaySFX(InteractSound, creatureSfxSource);
+    }
+
     public void SetDespawnPoint(Vector3 point)
     {
         despawnPoint = point;

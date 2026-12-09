@@ -35,6 +35,11 @@ public class Animal : Creature, IContextInteractable
 
     public AnimalPen AssignedPen { get; set; }
 
+    public override IDamageable FindTarget(Vector3 guardPost) =>
+        Team == GameConstants.Team.Alien
+            ? Alien.FindTargetFor(this, guardPost)
+            : base.FindTarget(guardPost);
+
     protected override void Reset()
     {
         base.Reset();

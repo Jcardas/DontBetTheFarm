@@ -75,7 +75,7 @@ public class CreatureBrain : MonoBehaviour
         {
             if (pen.AddAnimal(animal))
             {
-                Guard(order.point);
+                Guard(pen.GetDispersalPosition(animal));
             }
             return;
         }
@@ -84,6 +84,14 @@ public class CreatureBrain : MonoBehaviour
         {
             ClearCombatAndObey();
             activeGatherer.Revive(order.animalToRevive);
+            return;
+        }
+
+        if (order.kind == OrderKind.Pet && creature is Farmer && order.animalToPet != null &&
+            !order.animalToPet.Down && order.animalToPet.Team == GameConstants.Team.Farm && activeGatherer != null)
+        {
+            ClearCombatAndObey();
+            activeGatherer.Pet(order.animalToPet);
             return;
         }
 
@@ -141,6 +149,8 @@ public class CreatureBrain : MonoBehaviour
             OrderKind.Pen => creature is Animal,
             OrderKind.Barn => creature is Farmer,
             OrderKind.Revive => creature is Farmer && order.animalToRevive != null && order.animalToRevive.Down,
+            OrderKind.Pet => creature is Farmer && order.animalToPet != null &&
+                             !order.animalToPet.Down && order.animalToPet.Team == GameConstants.Team.Farm,
             _ => true,
         };
     }

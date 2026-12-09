@@ -89,10 +89,18 @@ public class PlayerControls : MonoBehaviour
         bool overUI = UIBlocker.IsPointerOverUI(at);
 
         Ray ray = cam.ScreenPointToRay(at);
-        // Aim on a flat plane at the farmer's own height, so the shot goes under the cursor on hills and slopes too
-        if (!overUI && player.Fire.WasPressedThisFrame() && shotgun && shotgun.isActiveAndEnabled
-            && new Plane(Vector3.up, shotgun.transform.position).Raycast(ray, out float along))
-            shotgun.Fire(ray.GetPoint(along));
+        if (!overUI && player.Fire.WasPressedThisFrame() && shotgun && shotgun.isActiveAndEnabled)
+        {
+            Vector3 aimPoint;
+            if (Physics.Raycast(ray, out RaycastHit aimHit, 1000f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                aimPoint = aimHit.point;
+            else if (new Plane(Vector3.up, shotgun.transform.position).Raycast(ray, out float along))
+                aimPoint = ray.GetPoint(along);
+            else
+                aimPoint = ray.GetPoint(100f);
+
+            shotgun.Fire(aimPoint);
+        }
 
         RaycastHit hit = default;
         bool overSomething = !overUI && MouseTarget.Find(ray, out hit);

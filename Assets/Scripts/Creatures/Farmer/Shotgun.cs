@@ -104,15 +104,12 @@ public class Shotgun : MonoBehaviour
             ? flatToAim.normalized
             : transform.forward;
 
-        // If aiming at an airborne target (flying creature or UFO), pitch the main fan directly at its elevation
-        float targetPitch = 0f;
-        if (toAim.y > 0.4f && flatToAim.sqrMagnitude > 0.01f)
-        {
-            targetPitch = Mathf.Clamp(Mathf.Atan2(toAim.y, flatToAim.magnitude) * Mathf.Rad2Deg, 0f, 70f);
-        }
+        float targetPitch = flatToAim.sqrMagnitude > 0.01f
+            ? Mathf.Clamp(Mathf.Atan2(toAim.y, flatToAim.magnitude) * Mathf.Rad2Deg, -35f, 70f)
+            : 0f;
 
         Spray(from, forward, pellets, targetPitch);
-        Spray(from, forward, raisedPellets, Mathf.Clamp(targetPitch + raisedDegrees, raisedDegrees, 75f));
+        Spray(from, forward, raisedPellets, Mathf.Clamp(targetPitch + raisedDegrees, -35f, 75f));
 
         if (toy) toy.Bump(SoundManager.Instance != null ? SoundManager.Instance.DefaultAttackSound : null);
         if (shot) SoundManager.Instance?.PlaySFX(shot, audioSource);
