@@ -25,8 +25,8 @@ MonoBehaviour:
   damageResistance: 0
   bonusMoveSpeed: 0
   bonusAttackDamage: 0
-  bonusAttackRange: 5
+  bonusAttackRange: 2
   bonusAttackSpeed: 0
-  bonusViewRadius: 5
+  bonusViewRadius: 2
   overridesAttack: 0
   extraDescription: 

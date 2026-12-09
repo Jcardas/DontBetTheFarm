@@ -44,7 +44,7 @@ public abstract class Creature : MonoBehaviour, IDamageable
 
     [Header("Creature Identity")]
     [SerializeField] protected string creatureprefabName = "Creature";
-    [SerializeField, Min(0)] private int baseDifficultyRating = 1;
+    [SerializeField, Min(0)] protected int baseDifficultyRating = 1;
 
     [Header("Capabilities")]
     [SerializeField] protected CreatureCapabilities baseCapabilities = CreatureCapabilities.None;

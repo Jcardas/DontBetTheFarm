@@ -87,6 +87,14 @@ public class CreatureBrain : MonoBehaviour
             return;
         }
 
+        if (order.kind == OrderKind.HealAnimal && creature is Farmer && order.animalToHeal != null &&
+            !order.animalToHeal.Down && order.animalToHeal.Team == GameConstants.Team.Farm && activeGatherer != null)
+        {
+            ClearCombatAndObey();
+            activeGatherer.Heal(order.animalToHeal);
+            return;
+        }
+
         if (order.kind == OrderKind.Pet && creature is Farmer && order.animalToPet != null &&
             !order.animalToPet.Down && order.animalToPet.Team == GameConstants.Team.Farm && activeGatherer != null)
         {
@@ -158,6 +166,11 @@ public class CreatureBrain : MonoBehaviour
             OrderKind.Pen => creature is Animal,
             OrderKind.Barn => creature is Farmer,
             OrderKind.Revive => creature is Farmer && order.animalToRevive != null && order.animalToRevive.Down,
+            OrderKind.HealAnimal => creature is Farmer && order.animalToHeal != null &&
+                                    !order.animalToHeal.Down &&
+                                    order.animalToHeal.Team == GameConstants.Team.Farm &&
+                                    order.animalToHeal.CurrentHealth < order.animalToHeal.CalculatedMaxHealth &&
+                                    activeGatherer != null,
             OrderKind.Pet => creature is Farmer && order.animalToPet != null &&
                              !order.animalToPet.Down && order.animalToPet.Team == GameConstants.Team.Farm,
             OrderKind.ReviveFarmer => creature is Animal animal && animal.Team == GameConstants.Team.Farm &&

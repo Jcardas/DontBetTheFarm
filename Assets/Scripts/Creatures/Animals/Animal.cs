@@ -23,6 +23,7 @@ public class Animal : Creature, IContextInteractable
     [SerializeField] protected int healCost;
 
     public bool PendingFarmRecruitment { get; private set; }
+    private float daytimeRegenRemainder;
 
     public Animal SourcePrefab
     {
@@ -36,6 +37,32 @@ public class Animal : Creature, IContextInteractable
     public int HealCost => healCost;
 
     public AnimalPen AssignedPen { get; set; }
+
+    private void Update()
+    {
+        if (Down || Team != GameConstants.Team.Farm || TimeManager.Instance == null ||
+            !TimeManager.Instance.IsDayTime())
+            return;
+
+        float daytimeDuration = TimeManager.Instance.lengthOfHour * TimeManager.HOURS_IN_DAY;
+        if (daytimeDuration <= 0f) return;
+
+        if (CurrentHealth >= CalculatedMaxHealth)
+        {
+            daytimeRegenRemainder = 0f;
+            return;
+        }
+
+        float healingPerSecond = CalculatedMaxHealth *
+                                 Mathf.Max(0f, GameConstants.Instance.AnimalDaytimeRegenFactor) /
+                                 daytimeDuration;
+        daytimeRegenRemainder += healingPerSecond * Time.deltaTime;
+        int healing = Mathf.FloorToInt(daytimeRegenRemainder);
+        if (healing <= 0) return;
+
+        daytimeRegenRemainder -= healing;
+        HealAmount(healing);
+    }
 
     public override IDamageable FindTarget(Vector3 guardPost) =>
         Team == GameConstants.Team.Alien

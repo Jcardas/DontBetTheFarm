@@ -34,7 +34,7 @@ MonoBehaviour:
   hiddenOutlineWidth: 3
   litOutlineWidth: 5
   baseFarmerStats:
-    speed: 15
+    speed: 10
     maxHealth: 500
     attackSpeed: 1
     team: 0
@@ -45,17 +45,22 @@ MonoBehaviour:
     team: 0
   baseBreedingCost: 5
   baseHealCost: 10
+  animalDaytimeRegenFactor: 0.5
   baseAlienStats:
-    speed: 3
-    maxHealth: 50
+    speed: 1
+    maxHealth: 10
+    attackDamage: 1
     attackSpeed: 1
+    attackRange: 1
+    viewRadius: 8
+    difficultyRating: 1
     team: 1
   MaxNumberOfBuildings: 100
   baseBuildingStats:
     maxHealth: 500
     buildingCost: 10
     resourceType: 0
-  barnMaxHealth: 100
+  barnMaxHealth: 750
   maxAnimalsInPen: 6
   baseAnimalPenStats:
     maxHealth: 500

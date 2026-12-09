@@ -254,6 +254,7 @@ public class PlayerControls : MonoBehaviour
         var order = Order.From(ray, hit);
         if (AnyPickedCan(order))
         {
+            if (order.animalToHeal != null) return order.animalToHeal;
             if (order.enemy is Component enemyComp && enemyComp) return enemyComp;
             if (order.node) return order.node;
             if (order.field) return order.field;

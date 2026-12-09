@@ -65,6 +65,28 @@ public class GameConstants : ScriptableObject
     }
 
     [System.Serializable]
+    public struct AlienStats
+    {
+        [SerializeField] private float speed;
+        [SerializeField] private int maxHealth;
+        [SerializeField] private int attackDamage;
+        [SerializeField] private float attackSpeed;
+        [SerializeField] private float attackRange;
+        [SerializeField] private float viewRadius;
+        [SerializeField, Min(0)] private int difficultyRating;
+        [SerializeField] private Team team;
+
+        public float Speed => speed;
+        public int MaxHealth => maxHealth;
+        public int AttackDamage => attackDamage;
+        public float AttackSpeed => attackSpeed;
+        public float AttackRange => attackRange;
+        public float ViewRadius => viewRadius;
+        public int DifficultyRating => difficultyRating;
+        public Team Team => team;
+    }
+
+    [System.Serializable]
     public struct TeamColorConfig
     {
         public Color selectedColor;
@@ -96,15 +118,17 @@ public class GameConstants : ScriptableObject
 
     [SerializeField] private int baseBreedingCost; // Cost in hay to breed animals
     [SerializeField] private int baseHealCost; // Cost in hay to heal animals
+    [SerializeField, Range(0f, 1f)] private float animalDaytimeRegenFactor = 0.1f;
 
     [Header("Alien Settings")] [SerializeField]
-    private CreatureStats baseAlienStats;
+    private AlienStats baseAlienStats;
 
     public CreatureStats BaseFarmer => baseFarmerStats;
     public CreatureStats BaseAnimal => baseAnimalStats;
     public int BaseBreedingCost => baseBreedingCost;
     public int BaseHealCost => baseHealCost;
-    public CreatureStats BaseAlien => baseAlienStats;
+    public float AnimalDaytimeRegenFactor => animalDaytimeRegenFactor;
+    public AlienStats BaseAlien => baseAlienStats;
 
     [System.Serializable]
     public struct BuildingStats

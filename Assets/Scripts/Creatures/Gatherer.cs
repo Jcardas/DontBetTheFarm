@@ -8,7 +8,7 @@ public class Gatherer : MonoBehaviour
 {
     private static readonly Color WorkTint = new(0.8f, 1f, 0.7f);
 
-    public enum State { Idle, GatheringNode, HarvestingField, RepairingBuilding, RevivingAnimal, PettingAnimal, RevivingFarmer }
+    public enum State { Idle, GatheringNode, HarvestingField, RepairingBuilding, RevivingAnimal, HealingAnimal, PettingAnimal, RevivingFarmer }
 
     [Header("Work Settings")]
     public float reach = 1.2f;
@@ -29,6 +29,7 @@ public class Gatherer : MonoBehaviour
     private WheatField field;
     private Buildable building;
     private Animal reviveTarget;
+    private Animal healTarget;
     private Animal petTarget;
     private Farmer farmerReviveTarget;
     private Collider targetCollider;
@@ -122,6 +123,25 @@ public class Gatherer : MonoBehaviour
         reviveTarget = target;
     }
 
+    public void Heal(Animal target)
+    {
+        if (creature is not Farmer || creature.Down || target == null || target.Down ||
+            target.Team != GameConstants.Team.Farm ||
+            target.CurrentHealth >= target.CalculatedMaxHealth)
+            return;
+        if (ResourceManager.Count(ResourceType.Hay) < target.HealCost)
+        {
+            SoundManager.Instance?.PlayUIInvalid();
+            return;
+        }
+
+        Collider col = target.Body != null ? target.Body : target.GetComponentInChildren<Collider>();
+        if (col == null) return;
+
+        BeginTask(State.HealingAnimal, target.transform.position, col);
+        healTarget = target;
+    }
+
     public void Pet(Animal target)
     {
         if (creature is not Farmer || creature.Down || target == null || target.Down ||
@@ -160,6 +180,7 @@ public class Gatherer : MonoBehaviour
         field = null;
         building = null;
         reviveTarget = null;
+        healTarget = null;
         petTarget = null;
         farmerReviveTarget = null;
         heading = null;
@@ -179,6 +200,7 @@ public class Gatherer : MonoBehaviour
         field = null;
         building = null;
         reviveTarget = null;
+        healTarget = null;
         petTarget = null;
         farmerReviveTarget = null;
         targetCollider = null;
@@ -207,6 +229,7 @@ public class Gatherer : MonoBehaviour
             case State.HarvestingField: UpdateFieldHarvest(); break;
             case State.RepairingBuilding: UpdateRepair(); break;
             case State.RevivingAnimal: UpdateRevive(); break;
+            case State.HealingAnimal: UpdateHealAnimal(); break;
             case State.PettingAnimal: UpdatePet(); break;
             case State.RevivingFarmer: UpdateFarmerRevive(); break;
         }
@@ -363,6 +386,25 @@ public class Gatherer : MonoBehaviour
         if (!DoWorkTick(0.35f)) return;
 
         petTarget.TriggerInteractVisual();
+        AbortWork();
+    }
+
+    private void UpdateHealAnimal()
+    {
+        if (creature is not Farmer || creature.Down || healTarget == null || healTarget.Down ||
+            healTarget.Team != GameConstants.Team.Farm ||
+            healTarget.CurrentHealth >= healTarget.CalculatedMaxHealth || targetCollider == null)
+        {
+            AbortWork();
+            return;
+        }
+
+        if (!Arrive(targetCollider) || !DoWorkTick(secondsPerRepair)) return;
+        if (!ResourceManager.Spend(ResourceType.Hay, healTarget.HealCost))
+            SoundManager.Instance?.PlayUIInvalid();
+        else
+            healTarget.HealToFull();
+
         AbortWork();
     }
 

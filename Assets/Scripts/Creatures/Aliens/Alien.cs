@@ -72,11 +72,26 @@ public class Alien : Creature
     protected override void Reset()
     {
         base.Reset();
-        // Use global constants for farm animal stats
-        maxHealth = GameConstants.Instance.BaseAlien.MaxHealth;
-        moveSpeed = GameConstants.Instance.BaseAlien.Speed;
-        attackSpeed = GameConstants.Instance.BaseAlien.AttackSpeed;
-        team = GameConstants.Instance.BaseAlien.Team;
+        ApplyConfiguredStats();
+    }
+
+    protected override void Awake()
+    {
+        ApplyConfiguredStats();
+        base.Awake();
+    }
+
+    private void ApplyConfiguredStats()
+    {
+        GameConstants.AlienStats stats = GameConstants.Instance.BaseAlien;
+        maxHealth = stats.MaxHealth;
+        moveSpeed = stats.Speed;
+        attackDamage = stats.AttackDamage;
+        attackSpeed = stats.AttackSpeed;
+        attackRange = stats.AttackRange;
+        viewRadius = stats.ViewRadius;
+        baseDifficultyRating = stats.DifficultyRating;
+        team = stats.Team;
     }
     
     protected override void HandleZeroHealth()

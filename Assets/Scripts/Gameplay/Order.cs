@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum OrderKind { Move, Work, Harvest, Attack, Repair, Pen, Barn, Revive, Pet, ReviveFarmer }
+public enum OrderKind { Move, Work, Harvest, Attack, Repair, Pen, Barn, Revive, HealAnimal, Pet, ReviveFarmer }
 
 // One player order, read once from what was clicked so every picked unit gets the same order.
 // Each unit's Selectable decides what it means for that unit: a cow can't attack, so it walks there instead.
@@ -13,6 +13,7 @@ public readonly struct Order
     public readonly Buildable building;
     public readonly IDamageable enemy;
     public readonly Animal animalToRevive;
+    public readonly Animal animalToHeal;
     public readonly Animal animalToPet;
     public readonly Farmer farmerToRevive;
 
@@ -24,6 +25,7 @@ public readonly struct Order
         Buildable building = null,
         IDamageable enemy = null,
         Animal animalToRevive = null,
+        Animal animalToHeal = null,
         Animal animalToPet = null,
         Farmer farmerToRevive = null)
     {
@@ -34,6 +36,7 @@ public readonly struct Order
         this.building = building;
         this.enemy = enemy;
         this.animalToRevive = animalToRevive;
+        this.animalToHeal = animalToHeal;
         this.animalToPet = animalToPet;
         this.farmerToRevive = farmerToRevive;
     }
@@ -46,6 +49,9 @@ public readonly struct Order
 
     public static Order ForRevive(Animal target) =>
         new(OrderKind.Revive, target.transform.position, animalToRevive: target);
+
+    public static Order ForHealAnimal(Animal target) =>
+        new(OrderKind.HealAnimal, target.transform.position, animalToHeal: target);
 
     public static Order ForPet(Animal target) =>
         new(OrderKind.Pet, target.transform.position, animalToPet: target);
@@ -85,16 +91,18 @@ public readonly struct Order
             }
 
             if (creature is Animal farmAnimal && farmAnimal.Team == GameConstants.Team.Farm)
-                return ForPet(farmAnimal);
+                return farmAnimal.CurrentHealth < farmAnimal.CalculatedMaxHealth
+                    ? ForHealAnimal(farmAnimal)
+                    : ForPet(farmAnimal);
         }
-
-        Buildable damaged = hit.collider.GetComponentInParent<Buildable>();
-        if (damaged && damaged.NeedsRepair)
-            return ForRepair(damaged);
 
         var field = hit.collider.GetComponentInParent<WheatField>();
         if (field && !field.IsBroken)
             return new Order(OrderKind.Harvest, hit.point, field: field);
+
+        Buildable damaged = hit.collider.GetComponentInParent<Buildable>();
+        if (damaged && damaged.NeedsRepair)
+            return ForRepair(damaged);
 
         var node = hit.collider.GetComponentInParent<ResourceNode>();
         if (node != null)
@@ -144,5 +152,5 @@ public readonly struct Order
     }
 
     public Order Offset(Vector3 by) =>
-        new(kind, point + by, node, field, building, enemy, animalToRevive, animalToPet, farmerToRevive);
+        new(kind, point + by, node, field, building, enemy, animalToRevive, animalToHeal, animalToPet, farmerToRevive);
 }
