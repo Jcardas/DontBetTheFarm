@@ -55,6 +55,7 @@ MonoBehaviour:
     maxHealth: 500
     buildingCost: 10
     resourceType: 0
+  barnMaxHealth: 100
   maxAnimalsInPen: 6
   baseAnimalPenStats:
     maxHealth: 500

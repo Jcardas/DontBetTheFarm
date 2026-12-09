@@ -20,6 +20,18 @@ public class Barn : Buildable, IContextInteractable
     public bool HasFarmer => inside != null;
     public override bool CanBeRemoved => false;
 
+    protected override void Awake()
+    {
+        maxHealth = GameConstants.Instance.BarnMaxHealth;
+        base.Awake();
+    }
+
+    protected override void Reset()
+    {
+        base.Reset();
+        maxHealth = GameConstants.Instance.BarnMaxHealth;
+    }
+
     // The ground in front of the doors.
     public Vector3 Door
     {

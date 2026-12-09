@@ -126,6 +126,11 @@ public class GameConstants : ScriptableObject
 
     public BuildingStats BaseBuilding => baseBuildingStats;
 
+    [Header("Barn Settings")]
+    [SerializeField] private int barnMaxHealth = 100;
+
+    public int BarnMaxHealth => barnMaxHealth;
+
     [Header("Animal Pen Settings")] [SerializeField]
     private int maxAnimalsInPen;
 
