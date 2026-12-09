@@ -63,20 +63,16 @@ public class ToyBob : MonoBehaviour
     }
 
     // One hop in place, for an attack or a chop.
-    public void Bump()
+    public void Bump(SoundObject sound = null)
     {
         bumpStart = Time.time;
         wasBumping = true;
         if (SoundManager.Instance != null)
         {
-            if(hopSound != null)
-            {
-                SoundManager.Instance.PlaySFX(hopSound, audioSource);
-            }
-            else
-            {
-                SoundManager.Instance.PlaySFX(SoundManager.Instance.DefaultAttackSound, audioSource);
-            }
+            SoundObject soundToPlay = sound != null
+                ? sound
+                : (hopSound != null ? hopSound : SoundManager.Instance.DefaultAttackSound);
+            SoundManager.Instance.PlaySFX(soundToPlay, audioSource);
         }
     }
 

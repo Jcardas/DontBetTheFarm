@@ -24,6 +24,6 @@ public class RangedAnimal : Animal
 
         Vector3 from = transform.position + Vector3.up * launchHeight + transform.forward * 0.5f;
         Instantiate(projectile, from, transform.rotation).Launch(target, CalculatedAttackDamage);
-        TriggerAttackVisual();
+        TriggerAttackVisual(SoundManager.Instance != null ? SoundManager.Instance.LlamaSpitSound : null);
     }
 }

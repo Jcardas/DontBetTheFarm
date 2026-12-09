@@ -29,7 +29,10 @@ public class Selectable : MonoBehaviour
         get => selected;
         set
         {
+            bool wasSelected = selected;
             selected = value && !Down;
+            if (selected && !wasSelected && creature != null)
+                creature.PlayAmbientSound();
             Show();
         }
     }

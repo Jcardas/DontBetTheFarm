@@ -318,7 +318,7 @@ public class PenAnimalsTab
         _cancelBtn?.SetEnabled(_staged.Count > 0);
         int hayShort = hay - ResourceManager.Count(ResourceType.Hay);
         int techShort = tech - ResourceManager.Count(ResourceType.Technology);
-        _mutateBtn?.SetEnabled(_staged.Count > 0 && hayShort <= 0 && techShort <= 0);
+        _mutateBtn?.SetEnabled(_staged.Count > 0);
         // Say why Mutate is greyed out instead of leaving players guessing
         if (_mutateBtn != null)
             _mutateBtn.text = _staged.Count == 0 ? "Mutate"
@@ -657,7 +657,11 @@ public class PenAnimalsTab
         animal.TryGetComponent<CreatureMutator>(out var mut);
 
         var (hay, tech) = CalculateMutationApplyCost(animal, mut);
-        if (ResourceManager.Count(ResourceType.Hay) < hay || ResourceManager.Count(ResourceType.Technology) < tech) return;
+        if (ResourceManager.Count(ResourceType.Hay) < hay || ResourceManager.Count(ResourceType.Technology) < tech)
+        {
+            SoundManager.Instance?.PlayUIInvalid();
+            return;
+        }
 
         ResourceManager.Spend(ResourceType.Hay, hay);
         ResourceManager.Spend(ResourceType.Technology, tech);

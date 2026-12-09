@@ -46,7 +46,8 @@ public class BossFighter : MonoBehaviour
                 target.TakeDamage(damage);
                 nextAttackTime = Time.time + attackCooldown;
 
-                if (toyVisuals != null) toyVisuals.Bump(); // Play the attack animation
+                if (toyVisuals != null)
+                    toyVisuals.Bump(SoundManager.Instance != null ? SoundManager.Instance.DefaultAttackSound : null);
             }
         }
         else

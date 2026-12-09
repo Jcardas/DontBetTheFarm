@@ -25,6 +25,11 @@ public class SoundManager : MonoBehaviour
     [SerializeField] private SoundObject defaultSelectedSound;
     [SerializeField] private SoundObject defaultBeamDownSound;
     [SerializeField] private SoundObject defaultBeamUpSound;
+    [SerializeField] private SoundObject chopWoodSound;
+    [SerializeField] private SoundObject llamaSpitSound;
+    [SerializeField] private SoundObject uiInvalidSound;
+    [SerializeField] private SoundObject technologySound;
+    [SerializeField] private SoundObject newMutationSound;
     
     public SoundObject DefaultFootstepSound => defaultFootstepSound;
     public SoundObject DefaultAttackSound => defaultAttackSound;
@@ -32,6 +37,8 @@ public class SoundManager : MonoBehaviour
     public SoundObject DefaultSelectedSound => defaultSelectedSound;
     public SoundObject DefaultBeamDownSound => defaultBeamDownSound;
     public SoundObject DefaultBeamUpSound => defaultBeamUpSound;
+    public SoundObject ChopWoodSound => chopWoodSound;
+    public SoundObject LlamaSpitSound => llamaSpitSound;
     
     [Header("UI Sound Effects")]
     [SerializeField] private SoundObject defaultUIClickSound;
@@ -155,6 +162,9 @@ public class SoundManager : MonoBehaviour
     public void PlayUIHover(SoundObject overrideSound = null) => PlaySFX(overrideSound ?? defaultUIHoverSound);
     public void PlayUIOpen(SoundObject overrideSound = null) => PlaySFX(overrideSound ?? defaultUIOpenSound);
     public void PlayUIClose(SoundObject overrideSound = null) => PlaySFX(overrideSound ?? defaultUICloseSound);
+    public void PlayUIInvalid() => PlaySFX(uiInvalidSound);
+    public void PlayTechnology() => PlaySFX(technologySound);
+    public void PlayNewMutation() => PlaySFX(newMutationSound);
     
     public bool IsAmbientPlaying => ambientSource != null && ambientSource.isPlaying;
 

@@ -114,7 +114,7 @@ public class Shotgun : MonoBehaviour
         Spray(from, forward, pellets, targetPitch);
         Spray(from, forward, raisedPellets, Mathf.Clamp(targetPitch + raisedDegrees, raisedDegrees, 75f));
 
-        if (toy) toy.Bump();
+        if (toy) toy.Bump(SoundManager.Instance != null ? SoundManager.Instance.DefaultAttackSound : null);
         if (shot) SoundManager.Instance?.PlaySFX(shot, audioSource);
         nextShot = Time.time + shotCooldown;
         if (--shells > 0) return;

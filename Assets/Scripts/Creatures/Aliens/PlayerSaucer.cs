@@ -346,6 +346,8 @@ public class PlayerSaucer : UFO
             CreatureManager.Instance.RegisterCapturedAlien(alien);
         }
 
+        SoundManager.Instance?.PlayNewMutation();
+
         var barnUI = FindAnyObjectByType<BarnResearchUIController>();
         if (barnUI != null && barnUI.IsMenuOpen)
         {

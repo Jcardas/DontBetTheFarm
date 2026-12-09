@@ -107,7 +107,12 @@ public class ResourceManager : MonoBehaviour
 
     public static int Count(ResourceType type) => totals.TryGetValue(type, out int n) ? n : 0;
 
-    public void Deposit(ResourceType type, int amount) => totals[type] = Count(type) + amount;
+    public void Deposit(ResourceType type, int amount)
+    {
+        totals[type] = Count(type) + amount;
+        if (type == ResourceType.Technology && amount > 0)
+            SoundManager.Instance?.PlayTechnology();
+    }
 
     public static ResourceManager Nearest(Vector3 from) =>
         all.Where(s => s != null)

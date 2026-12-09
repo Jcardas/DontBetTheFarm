@@ -85,7 +85,11 @@ public class Gatherer : MonoBehaviour
     public void Repair(Buildable target)
     {
         if (!CanRepair || !target || !target.IsBroken) return;
-        if (ResourceManager.Count(ResourceType.Wood) < target.RepairWoodCost) return;
+        if (ResourceManager.Count(ResourceType.Wood) < target.RepairWoodCost)
+        {
+            SoundManager.Instance?.PlayUIInvalid();
+            return;
+        }
 
         Collider col = target.Body && target.Body.enabled && target.Body.gameObject.activeInHierarchy
             ? target.Body : target.GetComponentInChildren<Collider>();
@@ -103,7 +107,11 @@ public class Gatherer : MonoBehaviour
     public void Revive(Animal target)
     {
         if (creature is not Farmer || creature.Down || target == null || !target.Down) return;
-        if (ResourceManager.Count(ResourceType.Hay) < target.HealCost) return;
+        if (ResourceManager.Count(ResourceType.Hay) < target.HealCost)
+        {
+            SoundManager.Instance?.PlayUIInvalid();
+            return;
+        }
 
         Collider col = target.Body != null ? target.Body : target.GetComponentInChildren<Collider>();
         if (col == null) return;
@@ -181,7 +189,7 @@ public class Gatherer : MonoBehaviour
 
         if (!Arrive(targetCollider)) return;
 
-        if (DoWorkTick(secondsPerHarvest))
+        if (DoWorkTick(secondsPerHarvest, SoundManager.Instance != null ? SoundManager.Instance.ChopWoodSound : null))
         {
             int taken = node.Take(1);
             if (taken > 0 && ResourceManager.Instance != null)
@@ -218,7 +226,7 @@ public class Gatherer : MonoBehaviour
 
         if (!Arrive(targetCollider) || !field.mature) return;
 
-        if (DoWorkTick(secondsPerHarvest))
+        if (DoWorkTick(secondsPerHarvest, SoundManager.Instance != null ? SoundManager.Instance.DefaultInteractSound : null))
         {
             field.HarvestWheat();
         }
@@ -303,13 +311,13 @@ public class Gatherer : MonoBehaviour
         }
     }
 
-    private bool DoWorkTick(float duration)
+    private bool DoWorkTick(float duration, SoundObject bopSound = null)
     {
         workTimer += Time.deltaTime;
         if (progress) progress.Set(workTimer / Mathf.Max(duration, 0.01f), WorkTint);
         if (toy && Time.time >= nextBump)
         {
-            toy.Bump();
+            toy.Bump(bopSound);
             nextBump = Time.time + 0.5f;
         }
         if (workTimer < duration) return false;

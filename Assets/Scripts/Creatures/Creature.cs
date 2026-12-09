@@ -119,7 +119,7 @@ public abstract class Creature : MonoBehaviour, IDamageable
         footstepSound != null ? footstepSound : SoundManager.Instance?.DefaultFootstepSound;
     public SoundObject AttackSound =>
         attackSound != null ? attackSound : SoundManager.Instance?.DefaultAttackSound;
-    public SoundObject InteractSound => interactSound != null ? interactSound : SoundManager.Instance?.DefaultAttackSound;
+    public SoundObject InteractSound => interactSound != null ? interactSound : SoundManager.Instance?.DefaultInteractSound;
     public SoundObject DeathSound => deathSound;
     public SoundObject BeamDownSound => beamDownSfx != null ? beamDownSfx : SoundManager.Instance?.DefaultBeamDownSound;
     public SoundObject BeamUpSound => beamUpSfx != null ? beamUpSfx : SoundManager.Instance?.DefaultBeamUpSound;
@@ -367,10 +367,8 @@ public abstract class Creature : MonoBehaviour, IDamageable
     {
         if (target == null || target.Down) return;
 
-        TriggerAttackVisual();
+        TriggerAttackVisual(SoundManager.Instance != null ? SoundManager.Instance.DefaultAttackSound : null);
         target.TakeDamage(CalculatedAttackDamage);
-        
-        SoundManager.Instance.PlaySFX(attackSound, creatureSfxSource);
 
         if (creatureMutator != null && target is Creature targetCreature)
         {
@@ -381,9 +379,12 @@ public abstract class Creature : MonoBehaviour, IDamageable
         }
     }
 
-    public void TriggerAttackVisual()
+    public void TriggerAttackVisual(SoundObject sound = null)
     {
-        if (toyBob != null) toyBob.Bump();
+        if (toyBob != null)
+            toyBob.Bump(sound);
+        else
+            SoundManager.Instance?.PlaySFX(sound != null ? sound : SoundManager.Instance.DefaultAttackSound, creatureSfxSource);
     }
 
     public void SetDespawnPoint(Vector3 point)

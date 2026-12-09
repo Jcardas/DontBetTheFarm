@@ -40,10 +40,10 @@ public class ResourceNode : MonoBehaviour
     // Removes up to `wanted` and returns how much was actually taken.
     public int Take(int wanted)
     {
-        SoundManager.Instance.PlaySFX(woodHarvestSound, audioSource);
-
         int taken = Mathf.Min(wanted, left);
         left -= taken;
+        if (taken > 0)
+            SoundManager.Instance?.PlaySFX(woodHarvestSound, audioSource);
         if (Empty) emptiedAt = Time.time;
         return taken;
     }

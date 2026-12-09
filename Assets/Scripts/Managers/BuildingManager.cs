@@ -170,12 +170,14 @@ public class BuildingManager : MonoBehaviour
         if (building)
         {
             Debug.LogWarning("Already building");
+            SoundManager.Instance?.PlayUIInvalid();
             return;
         }
 
         if (buildable == null)
         {
             Debug.LogError("Buildable prefab is null!");
+            SoundManager.Instance?.PlayUIInvalid();
             return;
         }
 
@@ -190,6 +192,7 @@ public class BuildingManager : MonoBehaviour
         if (ResourceManager.Count(costAndResource.Item1) < costAndResource.Item2)
         {
             Debug.Log($"Not enough {costAndResource.Item1}!");
+            SoundManager.Instance?.PlayUIInvalid();
             return;
         }
 
@@ -279,7 +282,11 @@ public class BuildingManager : MonoBehaviour
             }
 
             if (canBuild) PlaceBuilding(hit.point);
-            else Debug.LogWarning("Cannot build here!");
+            else
+            {
+                Debug.LogWarning("Cannot build here!");
+                SoundManager.Instance?.PlayUIInvalid();
+            }
         }
     }
 
@@ -475,6 +482,7 @@ public class BuildingManager : MonoBehaviour
 
         if (!ResourceManager.Spend(selectedCostAndResource.Item1, selectedCostAndResource.Item2))
         {
+            SoundManager.Instance?.PlayUIInvalid();
             CancelBuilding();
             return;
         }

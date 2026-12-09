@@ -444,10 +444,15 @@ MonoBehaviour:
   ambientVolume: 0.5
   defaultFootstepSound: {fileID: 11400000, guid: 544e7a20a0e93bf418c442fbdd418f88, type: 2}
   defaultAttackSound: {fileID: 11400000, guid: 24891d4563a4ff745ac665bb5ebdfa5e, type: 2}
-  defaultInteractSound: {fileID: 0}
+  defaultInteractSound: {fileID: 11400000, guid: e1611b5816f82d3428be996ec1c1d4ac, type: 2}
   defaultSelectedSound: {fileID: 11400000, guid: 5e92220ba090b48fd813c6c393a0759e, type: 2}
   defaultBeamDownSound: {fileID: 11400000, guid: a187bf72cc467a34aba286dc9f8785d7, type: 2}
   defaultBeamUpSound: {fileID: 11400000, guid: cefd19a9ce6556546a5f69f4e87e2b1f, type: 2}
+  chopWoodSound: {fileID: 11400000, guid: 3dace339c8d16e1448fa8b35a76de3de, type: 2}
+  llamaSpitSound: {fileID: 11400000, guid: 948f2b36c3646ef49a2f7ad958d1da2b, type: 2}
+  uiInvalidSound: {fileID: 11400000, guid: b6bc28b41d8da4782b24738a10a3fda4, type: 2}
+  technologySound: {fileID: 11400000, guid: d0b717dceef29f244be55b04daf512c2, type: 2}
+  newMutationSound: {fileID: 11400000, guid: 0165ddc44e988664686fc40eee026827, type: 2}
   defaultUIClickSound: {fileID: 11400000, guid: 5e92220ba090b48fd813c6c393a0759e, type: 2}
   defaultUIHoverSound: {fileID: 0}
   defaultUIOpenSound: {fileID: 11400000, guid: 8dcdda08597f7498b914743de7966795, type: 2}

@@ -98,6 +98,6 @@ public class Fighter : MonoBehaviour
         if (Time.time < nextAttack) return;
         nextAttack = Time.time + secondsBetweenAttacks;
         target.TakeDamage(damage);
-        if (toy) toy.Bump();
+        if (toy) toy.Bump(SoundManager.Instance != null ? SoundManager.Instance.DefaultAttackSound : null);
     }
 }

@@ -920,7 +920,7 @@ public class BarnResearchUIController : MonoBehaviour
         }
 
         _cancelButton?.SetEnabled(hasSelection);
-        _unlockButton?.SetEnabled(hasSelection && canAfford);
+        _unlockButton?.SetEnabled(hasSelection);
     }
 
     public void ClearSelectedMutations()
@@ -967,6 +967,7 @@ public class BarnResearchUIController : MonoBehaviour
         if (!CanAffordTechnology(totalCost))
         {
             Debug.LogWarning($"[BarnResearch] Not enough Technology! Needed {totalCost}.");
+            SoundManager.Instance?.PlayUIInvalid();
             return;
         }
 
