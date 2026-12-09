@@ -12,7 +12,7 @@ public class TimeManager : MonoBehaviour
     public const int DAY_START_TIME = 6;    // 6am
     public const int NIGHT_START_TIME = 18; // 6pm
     public const int DAY_LENGTH = HOURS_IN_DAY + HOURS_IN_NIGHT;
-    private const float NightTimeSpeedMultiplier = 3f;
+    private const float NightTimeSpeedMultiplier = 2f;
     public float NightDurationSeconds => lengthOfHour * HOURS_IN_NIGHT / NightTimeSpeedMultiplier;
 
     public bool timePaused =    false;      // Is time paused?

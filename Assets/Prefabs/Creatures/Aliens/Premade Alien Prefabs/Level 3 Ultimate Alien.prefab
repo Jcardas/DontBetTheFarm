@@ -202,6 +202,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Alien
   team: 1
   creatureprefabName: Alien
+  baseDifficultyRating: 1
   baseCapabilities: 0
   maxHealth: 50
   moveSpeed: 1
@@ -209,6 +210,17 @@ MonoBehaviour:
   attackSpeed: 1
   attackRange: 1
   viewRadius: 8
+  creatureSfxSource: {fileID: 0}
+  ambientIntervalRange: {x: 5, y: 15}
+  deathSound: {fileID: 0}
+  attackSound: {fileID: 0}
+  footstepSound: {fileID: 0}
+  interactSound: {fileID: 0}
+  beamDownSfx: {fileID: 0}
+  beamUpSfx: {fileID: 0}
+  ambientSound: {fileID: 0}
+  hurtSound: {fileID: 0}
+  selectedSound: {fileID: 0}
   beamEffectPrefab: {fileID: 0}
 --- !u!114 &-1807932057669856012
 MonoBehaviour:
@@ -276,6 +288,8 @@ MonoBehaviour:
     slot: 4
   - mutation: {fileID: 11400000, guid: d072a8806c873c449a05b6d3f15b93a7, type: 2}
     slot: 8
+  - mutation: {fileID: 11400000, guid: d072a8806c873c449a05b6d3f15b93a7, type: 2}
+    slot: 2
 --- !u!1 &4650746187239923855
 GameObject:
   m_ObjectHideFlags: 0
@@ -553,6 +567,8 @@ MonoBehaviour:
   hopsPerMetre: 1.2
   rockDegrees: 10
   lyingHeight: 0.3
+  hopSound: {fileID: 0}
+  footstepSound: {fileID: 0}
 --- !u!23 &6170866778481026739
 MeshRenderer:
   m_ObjectHideFlags: 0

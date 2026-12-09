@@ -4,10 +4,21 @@ using UnityEngine;
 
 public class Spawner : MonoBehaviour
 {
+    [Header("Spawn Platforms")]
+    [Tooltip("Platforms visited in order while spawning. Inactive or unassigned platforms are skipped.")]
     public SpawnPlatform[] platforms;
+
+    [Tooltip("Effect played when an alien is beamed down at a platform.")]
     public GameObject beamEffectPrefab;
-    public float flightHeight = 5f; 
-    public bool isCloaked =     true;
+
+    [Header("Mothership Presentation")]
+    [Min(0f), Tooltip("Vertical offset of the mothership while it flies between platforms.")]
+    public float flightHeight = 5f;
+
+    [Tooltip("Whether the mothership starts hidden. It is revealed or hidden by the day/night cycle.")]
+    public bool isCloaked = true;
+
+    [Min(0f), Tooltip("Seconds for the mothership to transition between cloaked and visible.")]
     public float timeToCloak = 2.0f;
 
     private WaveManager waveManager;

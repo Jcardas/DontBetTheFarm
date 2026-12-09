@@ -8,8 +8,16 @@ public class WaveManager : MonoBehaviour
 {
     public static WaveManager Instance { get; private set; }
 
+    [Header("Wave Progression")]
+    [Tooltip("Waves are played in order and repeat from the first entry after the last wave.")]
     public Wave[] waves;
+
+    [Header("Motherships")]
+    [Tooltip("Ships that execute each wave's spawn pacing and spawn aliens from their active platforms.")]
     public Spawner[] motherships; // Alien Motherships that will spawn the waves
+
+    [Header("Standard Alien")]
+    [Tooltip("Prefab used for standard enemies. Their mutations and difficulty are configured from the current wave.")]
     [SerializeField] private GameObject baseAlienPrefab;
     public GameObject BaseAlienPrefab => baseAlienPrefab;
 
