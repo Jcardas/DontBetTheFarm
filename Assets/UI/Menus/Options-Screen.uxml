@@ -28,6 +28,11 @@
                         <ui:Slider name="SFXVolumeSlider" low-value="0" high-value="100" value="100" class="dragBar" style="flex-grow: 1; margin-left: 12px; margin-right: 14px;"/>
                         <ui:Label text="100%" name="SFXVolumeValue" class="description-text" style="width: 56px; -unity-text-align: middle-right; -unity-font-style: bold;"/>
                     </ui:VisualElement>
+                    <ui:VisualElement name="VisualElement" style="flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                        <ui:Label text="UI Volume" class="descriptionHeader" style="width: 210px;"/>
+                        <ui:Slider name="UIVolumeSlider" low-value="0" high-value="100" value="100" class="dragBar" style="flex-grow: 1; margin-left: 12px; margin-right: 14px;"/>
+                        <ui:Label text="100%" name="UIVolumeValue" class="description-text" style="width: 56px; -unity-text-align: middle-right; -unity-font-style: bold;"/>
+                    </ui:VisualElement>
                     <ui:VisualElement name="VisualElement" style="flex-direction: row; align-items: center; justify-content: space-between;">
                         <ui:Label text="Ambience Volume" class="descriptionHeader" style="width: 210px;"/>
                         <ui:Slider name="AmbientVolumeSlider" low-value="0" high-value="100" value="100" class="dragBar" style="flex-grow: 1; margin-left: 12px; margin-right: 14px;"/>

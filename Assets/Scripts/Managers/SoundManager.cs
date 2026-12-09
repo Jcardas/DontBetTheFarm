@@ -17,6 +17,7 @@ public class SoundManager : MonoBehaviour
     [SerializeField] private float musicVolume = 0.50f;
     [SerializeField] private float sfxVolume = 0.50f;
     [SerializeField] private float ambientVolume = 0.50f;
+    private float uiVolume = 1f;
     
     [Header("Default Sound Effects")]
     [SerializeField] private SoundObject defaultFootstepSound;
@@ -97,6 +98,11 @@ public class SoundManager : MonoBehaviour
     /// <param name="sfxObject">The SoundData to play.</param>
     /// <param name="audioSource">The AudioSource to play the sound on. If null, the main SFX source will be used. (General Stereo)</param>
     public void PlaySFX(SoundObject sfxObject, AudioSource audioSource = null)
+    {
+        PlaySFX(sfxObject, audioSource, 1f);
+    }
+
+    private void PlaySFX(SoundObject sfxObject, AudioSource audioSource, float volumeScale)
     { 
         if (sfxObject == null) return;
         
@@ -114,13 +120,14 @@ public class SoundManager : MonoBehaviour
         }
 
         audioSource.pitch = sfxObject.GetPitch();
-        audioSource.PlayOneShot(clip, sfxObject.volume);
+        audioSource.PlayOneShot(clip, sfxObject.volume * volumeScale);
     }
 
     public void SetMasterVolume(float sliderValue) => SetMixerVolume("MasterVolume", sliderValue);
     public void SetMusicVolume(float sliderValue) => SetMixerVolume("MusicVolume", sliderValue);
     public void SetSFXVolume(float sliderValue) => SetMixerVolume("SFXVolume", sliderValue);
     public void SetAmbientVolume(float sliderValue) => SetMixerVolume("AmbientVolume", sliderValue);
+    public void SetUIVolume(float sliderValue) => uiVolume = Mathf.Clamp01(sliderValue);
     private void SetMixerVolume(string parameterName, float sliderValue)
     {
         // Convert the slider value (0 to 1) to a decibel value for the AudioMixer
@@ -158,11 +165,12 @@ public class SoundManager : MonoBehaviour
     }
     
     // UI Sounds Stuff
-    public void PlayUIClick(SoundObject overrideSound = null) => PlaySFX(overrideSound ?? defaultUIClickSound);
-    public void PlayUIHover(SoundObject overrideSound = null) => PlaySFX(overrideSound ?? defaultUIHoverSound);
-    public void PlayUIOpen(SoundObject overrideSound = null) => PlaySFX(overrideSound ?? defaultUIOpenSound);
-    public void PlayUIClose(SoundObject overrideSound = null) => PlaySFX(overrideSound ?? defaultUICloseSound);
-    public void PlayUIInvalid() => PlaySFX(uiInvalidSound);
+    public void PlayUIClick(SoundObject overrideSound = null) => PlayUISFX(overrideSound ?? defaultUIClickSound);
+    public void PlayUIHover(SoundObject overrideSound = null) => PlayUISFX(overrideSound ?? defaultUIHoverSound);
+    public void PlayUIOpen(SoundObject overrideSound = null) => PlayUISFX(overrideSound ?? defaultUIOpenSound);
+    public void PlayUIClose(SoundObject overrideSound = null) => PlayUISFX(overrideSound ?? defaultUICloseSound);
+    public void PlayUIInvalid() => PlayUISFX(uiInvalidSound);
+    public void PlayUISFX(SoundObject sound) => PlaySFX(sound, null, uiVolume);
     public void PlayTechnology() => PlaySFX(technologySound);
     public void PlayNewMutation() => PlaySFX(newMutationSound);
     

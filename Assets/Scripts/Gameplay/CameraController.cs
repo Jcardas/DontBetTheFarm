@@ -232,7 +232,10 @@ public class CameraController : MonoBehaviour
         // If the camera is being dragged, we don't want to allow edge scrolling or keyboard panning to interfere.
         _isPanning = direction != Vector3.zero;
         _isEdgeScrolling = false;
-        if (useEdgeScrolling && !_isDragging && Mouse.current != null)
+        bool edgeScrollingEnabled = OptionsMenuController.Instance != null
+            ? OptionsMenuController.EdgeScrollEnabled
+            : useEdgeScrolling;
+        if (edgeScrollingEnabled && !_isDragging && Mouse.current != null)
         {
             Vector2 mousePos = Mouse.current.position.ReadValue();
             Vector3 edgeDir = Vector3.zero;
@@ -281,7 +284,8 @@ public class CameraController : MonoBehaviour
             }
         }
 
-        _targetPosition += direction * (panSpeed * Time.deltaTime);
+        float speedMultiplier = OptionsMenuController.CameraSpeedMultiplier;
+        _targetPosition += direction * (panSpeed * speedMultiplier * Time.deltaTime);
     }
 
     private void SetEdgePanCursor(int horizontalEdge, int verticalEdge)
@@ -361,7 +365,7 @@ public class CameraController : MonoBehaviour
         // Scale vertical mouse delta by verticalCorrectionFactor so 1 pixel of vertical drag 
         // tracks 1:1 with the ground under the cursor
         Vector3 dragMovement = (-right * mouseDelta.x + -forward * (mouseDelta.y * verticalCorrectionFactor))
-                               * unitsPerPixel * dragPanMultiplier;
+                               * unitsPerPixel * dragPanMultiplier * OptionsMenuController.CameraSpeedMultiplier;
 
         _targetPosition += dragMovement;
     }

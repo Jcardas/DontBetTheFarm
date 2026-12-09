@@ -79,6 +79,12 @@ public class UISoundController : MonoBehaviour
                 return;
             }
 
+            if ((current is Toggle || current is Slider) && current.enabledInHierarchy)
+            {
+                SoundManager.Instance?.PlayUIClick();
+                return;
+            }
+
             // Custom clickable cards (Animal cards in BreedingTab, Mutation icons in Pen/Barn)
             if (current.name == "AnimalCardRoot" || current.ClassListContains("clickable-sfx"))
             {

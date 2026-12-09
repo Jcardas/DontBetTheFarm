@@ -416,7 +416,7 @@ public class PenBreedingTab
     private static void PlaySelectSound()
     {
         if (SoundManager.Instance != null)
-            SoundManager.Instance.PlaySFX(SoundManager.Instance.DefaultSelectedSound);
+            SoundManager.Instance.PlayUISFX(SoundManager.Instance.DefaultSelectedSound);
     }
 
     private bool Contains(Animal target)

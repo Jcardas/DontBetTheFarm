@@ -537,7 +537,7 @@ public class PenAnimalsTab
         else
         {
             _staged[slot] = mutation;
-            SoundManager.Instance?.PlaySFX(_ui.MutationEquipSound);
+            SoundManager.Instance?.PlayUISFX(_ui.MutationEquipSound);
         }
     }
 
@@ -548,12 +548,12 @@ public class PenAnimalsTab
         if (_staged.ContainsKey(slot) && _staged[slot] != null)
         {
             _staged.Remove(slot);
-            SoundManager.Instance?.PlaySFX(_ui.MutationRemoveSound);
+            SoundManager.Instance?.PlayUISFX(_ui.MutationRemoveSound);
         }
         else if (currentlyEquipped != null)
         {
             _staged[slot] = null;
-            SoundManager.Instance?.PlaySFX(_ui.MutationRemoveSound);
+            SoundManager.Instance?.PlayUISFX(_ui.MutationRemoveSound);
         }
     }
 
@@ -684,7 +684,7 @@ public class PenAnimalsTab
         _booth?.InvalidatePortrait(animal);
         _staged.Clear();
         _stagedByAnimal.Remove(animal);
-        SoundManager.Instance?.PlaySFX(_ui.MutationApplySound);
+        SoundManager.Instance?.PlayUISFX(_ui.MutationApplySound);
         Refresh();
 
         // Confirm it worked, then put the label back
