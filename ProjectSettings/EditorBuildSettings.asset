@@ -17,6 +17,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Farm.unity
     guid: 60fddd386b0a38544bf1058dc8502645
+  - enabled: 1
+    path: Assets/SandboxScenes/Tutorial.unity
+    guid: a6cb37b060b848941be4e8e0bc302308
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 659d4837aa16a7948beffe32bfc59da2, type: 3}
   m_UseUCBPForAssetBundles: 0

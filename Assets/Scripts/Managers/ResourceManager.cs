@@ -19,6 +19,7 @@ public class ResourceManager : MonoBehaviour
     
     static readonly List<ResourceManager> all = new();
     static readonly Dictionary<ResourceType, int> totals = new();
+    public static event Action<ResourceType, int> OnResourceDeposited;
 
     private void Awake()
     {
@@ -112,6 +113,8 @@ public class ResourceManager : MonoBehaviour
         totals[type] = Count(type) + amount;
         if (type == ResourceType.Technology && amount > 0)
             SoundManager.Instance?.PlayTechnology();
+
+        OnResourceDeposited?.Invoke(type, amount);
     }
 
     public static ResourceManager Nearest(Vector3 from) =>

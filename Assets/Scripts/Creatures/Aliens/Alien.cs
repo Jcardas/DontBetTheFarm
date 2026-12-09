@@ -76,6 +76,7 @@ public class Alien : Creature
     {
         // Aliens die when their health reaches zero. The body stays, but the base stops it blocking anyone.
         base.HandleZeroHealth();
+        TutorialManager.NotifyAlienDefeated();
         Die();
     }
 

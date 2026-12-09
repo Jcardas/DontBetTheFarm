@@ -686,7 +686,7 @@ public class PenAnimalsTab
         _stagedByAnimal.Remove(animal);
         SoundManager.Instance?.PlayUISFX(_ui.MutationApplySound);
         Refresh();
-
+        TutorialManager.NotifyAnimalMutated();
         // Confirm it worked, then put the label back
         if (_mutateBtn != null)
         {

@@ -166,6 +166,7 @@ public class BuildMenu : MonoBehaviour
 
     public void ToggleBuildMenu()
     {
+        if (!TutorialManager.CanUseBuildMenu) return;
         var manager = ResolveBuildingManager();
         if (manager != null && manager.IsDemolishing)
             manager.CancelDemolishMode();

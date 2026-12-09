@@ -1,11 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 public class TutorialModalController : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private UIDocument uiDocument;
+    [SerializeField] private string tutorialSceneName = "Tutorial";
 
     [Header("Tutorial Slides (PNGs)")]
     [SerializeField] private List<Texture2D> tutorialSlides = new List<Texture2D>();
@@ -17,6 +19,7 @@ public class TutorialModalController : MonoBehaviour
     private Button _nextButton;
     private Button _confirmButton;
     private Label _pageCounterLabel;
+    private Button _playTutorialButton;
 
     private int _currentIndex = 0;
     private bool _isOpen;
@@ -34,13 +37,15 @@ public class TutorialModalController : MonoBehaviour
         _backButton = root.Q<Button>("btn-back");
         _nextButton = root.Q<Button>("btn-next");
         _confirmButton = root.Q<Button>("btn-confirm");
+        _playTutorialButton = root.Q<Button>("btn-play-tutorial");
         _pageCounterLabel = root.Q<Label>("page-counter");
 
         _closeXButton.clicked += CloseModal;
         _backButton.clicked += OnBackClicked;
         _nextButton.clicked += OnNextClicked;
         _confirmButton.clicked += CloseModal;
-        
+        if (_playTutorialButton != null) _playTutorialButton.clicked += OnPlayTutorialClicked;
+
         root.style.display = DisplayStyle.None; // Hide the overlay initially
 
     }
@@ -51,6 +56,13 @@ public class TutorialModalController : MonoBehaviour
         if (_backButton != null) _backButton.clicked -= OnBackClicked;
         if (_nextButton != null) _nextButton.clicked -= OnNextClicked;
         if (_confirmButton != null) _confirmButton.clicked -= CloseModal;
+        if (_playTutorialButton != null) _playTutorialButton.clicked -= OnPlayTutorialClicked;
+    }
+
+    private void OnPlayTutorialClicked()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(tutorialSceneName);
     }
 
     public void OpenModal()

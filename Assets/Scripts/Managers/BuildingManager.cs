@@ -1,11 +1,12 @@
-using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.EventSystems;
-using UnityEngine.AI;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.AI.Navigation;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 public class BuildingManager : MonoBehaviour
 {
@@ -47,6 +48,7 @@ public class BuildingManager : MonoBehaviour
     
     public bool IsDemolishing => demolishing;
     public bool IsBusy => building || demolishing;
+    public static event Action<Buildable> OnBuildingPlaced;
 
     // Singleton pattern to ensure only one instance of BuildingManager exists
     public static BuildingManager Instance { get; private set; }
@@ -500,10 +502,9 @@ public class BuildingManager : MonoBehaviour
         Debug.Log($"[Instance: {GetInstanceID()}] {newBuilding.name} built!");
 
         Buildable buildable = newBuilding.GetComponent<Buildable>();
-
         buildable.Build();
-        
         RegisterBuilding(buildable);
+        OnBuildingPlaced?.Invoke(buildable);
 
         StartCoroutine(RefreshNavMesh());
     }
