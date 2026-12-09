@@ -18,6 +18,7 @@ public class MutationData : ScriptableObject
     [Header("Identity & Compatibility")]
     public string mutationName;
     public int mutationCost = 0;
+    [Min(0)] public int difficultyRating = 1;
     [Tooltip("Bitmask of slots where this part can legally attach (e.g. Limbs + Tail for Scythe)")]
     public SlotType allowedSlots; // Uses Flags enum
 

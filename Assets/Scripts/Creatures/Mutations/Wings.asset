@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MutationData
   mutationName: Wings
   mutationCost: 10
+  difficultyRating: 3
   allowedSlots: 2
   pairedPrefab: 1
   prefab: {fileID: 7851528953947801171, guid: f3931ae5f3e2530499e8067d629ad512, type: 3}

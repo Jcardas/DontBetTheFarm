@@ -35,12 +35,13 @@ public class Spawner : MonoBehaviour
 
     public void StartNightRoutine(Wave wave, WaveManager manager)
     {
-        if (platforms.Length == 0)
+        if (platforms == null || platforms.Length == 0)
         {
             Debug.LogWarning(gameObject.name + ": No platforms assigned to Spawner.");
             return;
         }
 
+        StopSpawning();
         currentWave = wave;
         waveManager = manager;
         isSpawning = true;
@@ -188,10 +189,12 @@ public class Spawner : MonoBehaviour
     {
         if (platform != null && currentWave != null)
         {
-            GameObject enemyPrefab = WaveManager.Instance.GetNextEnemyPrefab(currentWave);
+            bool isSpecialEnemy = waveManager.TryGetSpecialEnemyPrefab(out GameObject specialPrefab);
+            GameObject enemyPrefab = isSpecialEnemy ? specialPrefab : waveManager.BaseAlienPrefab;
 
             if (enemyPrefab == null)
             {
+                Debug.LogWarning("No base alien prefab is assigned to the WaveManager.", waveManager);
                 return;
             }
 
@@ -210,6 +213,11 @@ public class Spawner : MonoBehaviour
 
             if (enemy != null)
             {
+                if (isSpecialEnemy && enemy is Animal animal)
+                    animal.MarkAsRecruitableEnemy();
+                else if (!isSpecialEnemy)
+                    waveManager.ConfigureStandardAlien(enemy, currentWave);
+
                 enemy.PlayBeamDownSound();
                 enemy.SetDespawnPoint(spawnPosition);
                 waveManager.RegisterEnemy(enemy);

@@ -1,25 +1,29 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class WaveManager : MonoBehaviour
 {
     public static WaveManager Instance { get; private set; }
 
-
     public Wave[] waves;
     public Spawner[] motherships; // Alien Motherships that will spawn the waves
+    [SerializeField] private GameObject baseAlienPrefab;
+    public GameObject BaseAlienPrefab => baseAlienPrefab;
 
-
-    private List<Creature> activeEnemies = new List<Creature>();
-    private Queue<GameObject> specialEnemyQueue = new Queue<GameObject>();
-
-    
+    private readonly List<Creature> activeEnemies = new();
+    private readonly List<(float time, GameObject prefab)> specialSpawnSchedule = new();
+    private int nextSpecialSpawn;
+    private float waveStartedAt;
     
     private int _wavesStarted;
     public static event Action<int> OnWaveStarted;
     public static event Action<int> OnAllWavesCleared;
+
+    private static readonly SlotType[] MutationSlots =
+        { SlotType.Head, SlotType.Back, SlotType.Limbs, SlotType.Tail };
 
     private void Awake()
     {
@@ -39,37 +43,21 @@ public class WaveManager : MonoBehaviour
         _wavesStarted++;
         OnWaveStarted?.Invoke(_wavesStarted);
 
-        if (waves.Length == 0)
+        if (waves == null || waves.Length == 0)
         {
             Debug.LogWarning("No waves defined in WaveManager.");
             return;
         }
 
         activeEnemies.Clear();
-        specialEnemyQueue.Clear();
+        specialSpawnSchedule.Clear();
+        nextSpecialSpawn = 0;
+        waveStartedAt = Time.time;
 
         int waveIndex = (_wavesStarted - 1) % waves.Length;
         Wave currentWave = waves[waveIndex];
 
-        //if(waveIndex > waves.Length - 1)
-        //{
-        //    Debug.LogWarning("Max Wave Reached");
-        //    // Play Final Cutscene?
-        //}
-
-        if(currentWave.specialEnemyPool != null)
-        {
-            foreach (SpecialWaveEnemy special in currentWave.specialEnemyPool)
-            {
-                if (special.enemyPrefab == null) continue;
-
-                for (int i = 0; i < special.number; i++)
-                {
-                    specialEnemyQueue.Enqueue(special.enemyPrefab);
-                }
-            }
-        }
-
+        PrepareSpecialSpawnSchedule(currentWave);
 
         foreach (Spawner ship in motherships)
         {
@@ -77,6 +65,39 @@ public class WaveManager : MonoBehaviour
             {
                 ship.StartNightRoutine(currentWave, this);
             }
+        }
+    }
+
+    private void PrepareSpecialSpawnSchedule(Wave wave)
+    {
+        List<GameObject> prefabs = new();
+        if (wave.specialEnemyPool != null)
+        {
+            foreach (SpecialWaveEnemy special in wave.specialEnemyPool)
+            {
+                if (special == null || special.enemyPrefab == null) continue;
+                for (int i = 0; i < Mathf.Max(0, special.number); i++)
+                    prefabs.Add(special.enemyPrefab);
+            }
+        }
+
+        if (prefabs.Count == 0) return;
+
+        for (int i = prefabs.Count - 1; i > 0; i--)
+        {
+            int swapIndex = UnityEngine.Random.Range(0, i + 1);
+            (prefabs[i], prefabs[swapIndex]) = (prefabs[swapIndex], prefabs[i]);
+        }
+
+        float nightDuration = TimeManager.Instance != null
+            ? TimeManager.Instance.NightDurationSeconds
+            : 60f;
+
+        for (int i = 0; i < prefabs.Count; i++)
+        {
+            float interval = nightDuration / prefabs.Count;
+            float spawnTime = (i + UnityEngine.Random.Range(0.2f, 0.8f)) * interval;
+            specialSpawnSchedule.Add((spawnTime, prefabs[i]));
         }
     }
 
@@ -104,13 +125,102 @@ public class WaveManager : MonoBehaviour
 
     public void UnregisterEnemy(Creature enemy) => activeEnemies.Remove(enemy);
 
-    public GameObject GetNextEnemyPrefab(Wave wave)
+    public bool TryGetSpecialEnemyPrefab(out GameObject prefab)
     {
-        if(specialEnemyQueue.Count > 0)
+        if (nextSpecialSpawn < specialSpawnSchedule.Count &&
+            Time.time - waveStartedAt >= specialSpawnSchedule[nextSpecialSpawn].time)
         {
-            return specialEnemyQueue.Dequeue();
+            prefab = specialSpawnSchedule[nextSpecialSpawn++].prefab;
+            return true;
         }
-        return wave.GetRandomEnemyPrefab();
+
+        prefab = null;
+        return false;
+    }
+
+    public void ConfigureStandardAlien(Creature creature, Wave wave)
+    {
+        if (creature == null || wave == null) return;
+
+        creature.SetTeam(GameConstants.Team.Alien);
+        if (!creature.TryGetComponent(out CreatureMutator mutator)) return;
+
+        int baseRating = creature.BaseDifficultyRating;
+        int maxRating = Mathf.Max(baseRating, wave.difficultyRating);
+        int targetRating = UnityEngine.Random.Range(baseRating, maxRating + 1);
+        int currentRating = baseRating;
+        HashSet<MutationData> appliedMutations = new();
+        HashSet<SlotType> occupiedSlots = new();
+
+        while (currentRating < targetRating &&
+               TryChooseMutation(wave, mutator, appliedMutations, occupiedSlots, currentRating, targetRating,
+                   out MutationData mutation, out SlotType slot))
+        {
+            mutator.EquipMutation(mutation, slot);
+            appliedMutations.Add(mutation);
+            occupiedSlots.Add(slot);
+            currentRating += mutation.difficultyRating;
+        }
+    }
+
+    private static bool TryChooseMutation(
+        Wave wave,
+        CreatureMutator mutator,
+        HashSet<MutationData> appliedMutations,
+        HashSet<SlotType> occupiedSlots,
+        int currentRating,
+        int targetRating,
+        out MutationData selectedMutation,
+        out SlotType selectedSlot)
+    {
+        List<WaveMutation> eligible = new();
+        Dictionary<WaveMutation, List<SlotType>> availableSlots = new();
+        int totalWeight = 0;
+
+        if (wave.mutationPool != null)
+        {
+            foreach (WaveMutation entry in wave.mutationPool)
+            {
+                if (entry == null || entry.mutation == null || entry.weight <= 0 ||
+                    entry.mutation.difficultyRating <= 0 ||
+                    appliedMutations.Contains(entry.mutation) ||
+                    currentRating + entry.mutation.difficultyRating > targetRating)
+                    continue;
+
+                List<SlotType> slots = MutationSlots
+                    .Where(slot => !occupiedSlots.Contains(slot) && mutator.CanEquip(entry.mutation, slot))
+                    .ToList();
+                if (slots.Count == 0) continue;
+
+                eligible.Add(entry);
+                availableSlots.Add(entry, slots);
+                totalWeight += entry.weight;
+            }
+        }
+
+        if (totalWeight <= 0)
+        {
+            selectedMutation = null;
+            selectedSlot = SlotType.None;
+            return false;
+        }
+
+        int roll = UnityEngine.Random.Range(0, totalWeight);
+        WaveMutation selectedEntry = eligible[0];
+        foreach (WaveMutation entry in eligible)
+        {
+            roll -= entry.weight;
+            if (roll < 0)
+            {
+                selectedEntry = entry;
+                break;
+            }
+        }
+
+        selectedMutation = selectedEntry.mutation;
+        List<SlotType> slotsForEntry = availableSlots[selectedEntry];
+        selectedSlot = slotsForEntry[UnityEngine.Random.Range(0, slotsForEntry.Count)];
+        return true;
     }
 
     public int GetActiveAlienCount()

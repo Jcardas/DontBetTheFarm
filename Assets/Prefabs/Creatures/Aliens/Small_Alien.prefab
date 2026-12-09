@@ -332,6 +332,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Alien
   team: 1
   creatureprefabName: Alien
+  baseDifficultyRating: 1
   baseCapabilities: 0
   maxHealth: 50
   moveSpeed: 5

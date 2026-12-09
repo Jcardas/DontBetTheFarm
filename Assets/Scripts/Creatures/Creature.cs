@@ -44,6 +44,7 @@ public abstract class Creature : MonoBehaviour, IDamageable
 
     [Header("Creature Identity")]
     [SerializeField] protected string creatureprefabName = "Creature";
+    [SerializeField, Min(0)] private int baseDifficultyRating = 1;
 
     [Header("Capabilities")]
     [SerializeField] protected CreatureCapabilities baseCapabilities = CreatureCapabilities.None;
@@ -97,6 +98,28 @@ public abstract class Creature : MonoBehaviour, IDamageable
     // "Cow", "Cow (1)" and "Cow(Clone)" are all a Cow: drops Unity's duplicate numbers and spawn suffixes.
     public string CreatureName => Regex.Replace(gameObject.name, @"(\s*\(\d+\)|\s*\(Clone\))+$", "").Trim();
     public GameConstants.Team Team => team;
+    public int BaseDifficultyRating => baseDifficultyRating;
+    public int DifficultyRating
+    {
+        get
+        {
+            int rating = Mathf.Max(0, baseDifficultyRating);
+            if (!TryGetComponent(out CreatureMutator mutator)) return rating;
+
+            if (mutator.EquippedMutations.Count > 0)
+            {
+                foreach (MutationData mutation in mutator.EquippedMutations.Values)
+                    if (mutation != null) rating += Mathf.Max(0, mutation.difficultyRating);
+            }
+            else
+            {
+                foreach (MutationData mutation in mutator.GetConfiguredStartingMutations())
+                    if (mutation != null) rating += Mathf.Max(0, mutation.difficultyRating);
+            }
+
+            return rating;
+        }
+    }
     public int CurrentHealth => currentHealth;
     public int MaxHealth => maxHealth;
     public float MoveSpeed => moveSpeed;

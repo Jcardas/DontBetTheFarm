@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MutationData
   mutationName: Tentacles
   mutationCost: 2
+  difficultyRating: 1
   allowedSlots: -1
   pairedPrefab: 0
   prefab: {fileID: 5632547008824762036, guid: 9b6b594a81d059f49947e55c72ffba34, type: 3}
