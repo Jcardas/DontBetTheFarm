@@ -5026,7 +5026,6 @@ MonoBehaviour:
   abductionAudioSource: {fileID: 3965266214081449927}
   hangar: {fileID: 0}
   calmDelay: 3
-  researchPerAlien: 1
   sweepPullRadius: 2
   abductingMoveSpeed: 2
   multiPullSpeed: 6

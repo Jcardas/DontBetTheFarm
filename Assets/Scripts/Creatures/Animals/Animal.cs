@@ -22,6 +22,8 @@ public class Animal : Creature, IContextInteractable
     [SerializeField] protected int breedingCost;
     [SerializeField] protected int healCost;
 
+    public bool PendingFarmRecruitment { get; private set; }
+
     public Animal SourcePrefab
     {
         get => sourcePrefab != null ? sourcePrefab : this;
@@ -63,6 +65,28 @@ public class Animal : Creature, IContextInteractable
     {
         // When a farm animal is revived, it should be reset to its default state.
         base.HandleRevive();
+        if (!PendingFarmRecruitment) return;
+
+        PendingFarmRecruitment = false;
+        WaveManager.Instance?.UnregisterEnemy(this);
+        SetTeam(GameConstants.Team.Farm);
+        if (TryGetComponent(out Selectable selectable))
+        {
+            selectable.enabled = true;
+            selectable.Selected = false;
+        }
+        CreatureBrain?.Guard(Position);
+    }
+
+    public void MarkAsRecruitableEnemy()
+    {
+        PendingFarmRecruitment = true;
+        SetTeam(GameConstants.Team.Alien);
+        if (TryGetComponent(out Selectable selectable))
+        {
+            selectable.Selected = false;
+            selectable.enabled = false;
+        }
     }
 
     protected virtual void AnimalKnockedOut()

@@ -24,8 +24,6 @@ public class PlayerSaucer : UFO
     [SerializeField] BarnHangar hangar;
     [Tooltip("With no clock in the scene: seconds with no enemy left standing before it goes out to collect.")]
     [SerializeField] float calmDelay = 3f;
-    [Tooltip("Research each knocked-out alien is worth when it has no new mutations to store in the barn.")]
-    [SerializeField] int researchPerAlien = 1; // TODO: Calculate based on difficulty of alien
 
     [Header("Continuous Tractor Sweep")]
     [Tooltip("Horizontal radius around the saucer's ground projection within which downed aliens start getting pulled up.")]
@@ -243,15 +241,15 @@ public class PlayerSaucer : UFO
     {
         if (alien == null) return;
 
+        if (ResourceManager.Instance != null)
+            ResourceManager.Instance.Deposit(ResourceType.Technology, alien.DifficultyRating);
+
         if (HasNewMutationForPlayer(alien))
         {
             StoreAlienInBarn(alien);
         }
         else
         {
-            if (ResourceManager.Instance != null)
-                ResourceManager.Instance.Deposit(ResourceType.Technology, researchPerAlien);
-
             if (CreatureManager.Instance != null)
                 CreatureManager.Instance.Unregister(alien);
 

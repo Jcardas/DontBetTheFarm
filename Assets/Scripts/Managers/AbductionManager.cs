@@ -67,7 +67,7 @@ public class AbductionManager : MonoBehaviour
 
         foreach (Creature c in CreatureManager.Instance.GetEnemies(GameConstants.Team.Alien))
         {
-            if (c == null || c is Farmer) continue;
+            if (c == null || c is Farmer || c is Animal { PendingFarmRecruitment: true }) continue;
             if (!c.Down || UFO.IsClaimed(c))
             {
                 downSince.Remove(c);
