@@ -48,4 +48,4 @@ MonoBehaviour:
   collarPrefab: {fileID: 3242588647092317322, guid: f123af79cd0fe4302886bac9d8020fa0, type: 3}
   delay: 10
   shotDownRespawnCooldown: 12
-  maxSaucers: 1
+  maxSaucers: 2

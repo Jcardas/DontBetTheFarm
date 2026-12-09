@@ -209,6 +209,12 @@ public class ContextInteractionManager : MonoBehaviour
                 var repairer = Selectable.All.FirstOrDefault(s => s.Selected && s.CanObey(Order.ForRepair(buildable)));
                 if (repairer == null)
                 {
+                    if (buildable is AnimalPen pen)
+                    {
+                        pen.OpenPenMenu();
+                        return;
+                    }
+
                     ContextMenuEventBus.RequestClose();
                     return;
                 }

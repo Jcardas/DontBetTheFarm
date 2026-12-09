@@ -138,6 +138,17 @@ public class GameConstants : ScriptableObject
     private BuildingStats baseWheatFieldStats;
 
     public BuildingStats BaseWheatField => baseWheatFieldStats;
+
+    [SerializeField] private int wheatPerHarvest = 5;
+
+    public int WheatPerHarvest => wheatPerHarvest;
+
+    [Header("Tree Settings")]
+    [SerializeField] private int treeWoodAmount = 20;
+    [SerializeField] private float treeRegrowSeconds = 30f;
+
+    public int TreeWoodAmount => treeWoodAmount;
+    public float TreeRegrowSeconds => treeRegrowSeconds;
     
     /// <summary>
     /// Returns the TeamColorConfig for the specified team.

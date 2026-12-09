@@ -1383,7 +1383,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 786243931}
-  m_VersionIndex: 776
+  m_VersionIndex: 809
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -2982,7 +2982,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 61546114}
-  m_VersionIndex: 776
+  m_VersionIndex: 809
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -5341,7 +5341,7 @@ PrefabInstance:
       objectReference: {fileID: 1203866700}
     - target: {fileID: 1078030753675539475, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: m_VersionIndex
-      value: 776
+      value: 809
       objectReference: {fileID: 0}
     - target: {fileID: 1284669750559115281, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -5457,7 +5457,7 @@ PrefabInstance:
       objectReference: {fileID: 1803295842}
     - target: {fileID: 5057887093954639706, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: m_VersionIndex
-      value: 8521
+      value: 8554
       objectReference: {fileID: 0}
     - target: {fileID: 5074982825191129804, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -5481,7 +5481,7 @@ PrefabInstance:
       objectReference: {fileID: 883346430}
     - target: {fileID: 5342714338907856082, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: m_VersionIndex
-      value: 8521
+      value: 8554
       objectReference: {fileID: 0}
     - target: {fileID: 5798751586683860455, guid: 395b62908db6a0e479c67844f14873bc, type: 3}
       propertyPath: m_Mesh
@@ -6574,7 +6574,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2130195200296432696, guid: df9cc3d88953dd049ae9a3dc3377b4cc, type: 3}
       propertyPath: startingAnimals.Array.size
-      value: 6
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 2130195200296432696, guid: df9cc3d88953dd049ae9a3dc3377b4cc, type: 3}
       propertyPath: 'startingAnimals.Array.data[0]'
@@ -7937,30 +7937,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Main_SFX_Source
       objectReference: {fileID: 0}
-    - target: {fileID: 2628628761612064679, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
-      propertyPath: defaultUnlockedMutations.Array.size
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 2628628761612064679, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
-      propertyPath: 'defaultUnlockedMutations.Array.data[0]'
-      value: 
-      objectReference: {fileID: 11400000, guid: 641fb6d78ec57694b8329c7a16a0a1e6, type: 2}
-    - target: {fileID: 2628628761612064679, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
-      propertyPath: 'defaultUnlockedMutations.Array.data[1]'
-      value: 
-      objectReference: {fileID: 11400000, guid: ed6ed41f8168ec342ae8e012a8262beb, type: 2}
-    - target: {fileID: 2628628761612064679, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
-      propertyPath: 'defaultUnlockedMutations.Array.data[2]'
-      value: 
-      objectReference: {fileID: 11400000, guid: e1c062f48e897b44abb8c46cc79a7cd1, type: 2}
-    - target: {fileID: 2628628761612064679, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
-      propertyPath: 'defaultUnlockedMutations.Array.data[3]'
-      value: 
-      objectReference: {fileID: 11400000, guid: d072a8806c873c449a05b6d3f15b93a7, type: 2}
-    - target: {fileID: 2628628761612064679, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
-      propertyPath: 'defaultUnlockedMutations.Array.data[4]'
-      value: 
-      objectReference: {fileID: 11400000, guid: 10abea103baa71d4cb93c95f1db9f833, type: 2}
     - target: {fileID: 3207968566740923356, guid: 59ba79a8fc03547d5999c44065bd285a, type: 3}
       propertyPath: OutputAudioMixerGroup
       value: 

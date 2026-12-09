@@ -34,8 +34,8 @@ MonoBehaviour:
   hiddenOutlineWidth: 3
   litOutlineWidth: 5
   baseFarmerStats:
-    speed: 10
-    maxHealth: 100
+    speed: 15
+    maxHealth: 500
     attackSpeed: 1
     team: 0
   baseAnimalStats:
@@ -46,22 +46,25 @@ MonoBehaviour:
   baseBreedingCost: 5
   baseHealCost: 10
   baseAlienStats:
-    speed: 5
+    speed: 3
     maxHealth: 50
     attackSpeed: 1
     team: 1
   MaxNumberOfBuildings: 100
   baseBuildingStats:
-    maxHealth: 100
+    maxHealth: 500
     buildingCost: 10
     resourceType: 0
-  maxAnimalsInPen: 5
+  maxAnimalsInPen: 6
   baseAnimalPenStats:
-    maxHealth: 100
-    buildingCost: 10
+    maxHealth: 500
+    buildingCost: 50
     resourceType: 0
   baseWheatFieldStats:
-    maxHealth: 100
-    buildingCost: 5
+    maxHealth: 500
+    buildingCost: 25
     resourceType: 0
+  wheatPerHarvest: 5
+  treeWoodAmount: 5
+  treeRegrowSeconds: 30
   defaultSprite: {fileID: 8520217413990361559, guid: b91736b96387c4d4ab44ad2fd62ca7a8, type: 3}

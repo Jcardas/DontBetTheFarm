@@ -149,6 +149,7 @@ public class PenUIController : MonoBehaviour
 
     private void ShowBreedingTab()
     {
+        _animalsTab.ClearPreviewHighlight();
         _animalsView.style.display = DisplayStyle.None;
         _breedingView.style.display = DisplayStyle.Flex;
         _breedingTabBtn.AddToClassList("active");

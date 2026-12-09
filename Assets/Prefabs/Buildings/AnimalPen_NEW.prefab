@@ -51,12 +51,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AnimalPen
   buildableName: Animal Pen
-  maxHealth: 100
-  buildingCost: 10
+  maxHealth: 1000
+  buildingCost: 25
   resourceType: 0
   canBeRemoved: 1
   removeRefundRatio: 0.5
-  repairWoodCost: 10
   startsBroken: 0
   repairedVisual: {fileID: 1812767030430000979}
   brokenVisual: {fileID: 5285555361507221328}
@@ -66,7 +65,7 @@ MonoBehaviour:
   repairSound: {fileID: 11400000, guid: d9b03f8ac3fe89e4092fca95576e30bb, type: 2}
   isStartingPen: 0
   startingAnimals: []
-  MaxAnimals: 8
+  MaxAnimals: 6
   animalsInPen: []
   breedIcon: {fileID: 0}
   healIcon: {fileID: 0}

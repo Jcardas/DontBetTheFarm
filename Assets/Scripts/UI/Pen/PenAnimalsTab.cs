@@ -22,6 +22,7 @@ public class PenAnimalsTab
     private readonly Dictionary<SlotType, Sprite> _defaultSlotSprites = new();
 
     private int _index;
+    private Animal _highlightedAnimal;
 
     // Drag-and-drop state
     private Image _dragGhost;
@@ -220,6 +221,7 @@ public class PenAnimalsTab
     public void ResetState()
     {
         CancelDrag();
+        SetSceneHighlightedAnimal(null);
         _index = 0;
         _staged.Clear();
         _stagedByAnimal.Clear();
@@ -277,6 +279,7 @@ public class PenAnimalsTab
 
         if (!hasAnimals)
         {
+            SetSceneHighlightedAnimal(null);
             if (_countLbl != null) _countLbl.text = $"0/{_ui.Capacity}";
             if (_nameLbl != null) _nameLbl.text = "No Animals in Pen";
             PenUIController.SetButtonAvailability(_healBtn, false);
@@ -292,9 +295,10 @@ public class PenAnimalsTab
         _index = Mathf.Clamp(_index, 0, _ui.Animals.Count - 1);
         Animal animal = _ui.Animals[_index];
         animal.TryGetComponent<CreatureMutator>(out var mutator);
+        SetSceneHighlightedAnimal(animal);
 
         if (_countLbl != null) _countLbl.text = $"{_index + 1}/{_ui.Capacity}";
-        if (_nameLbl != null) _nameLbl.text = animal.GetCreatureName();
+        if (_nameLbl != null) _nameLbl.text = GetPenDisplayName(animal);
 
         // Health
         UpdateHealthUI(animal);
@@ -412,6 +416,48 @@ public class PenAnimalsTab
         var defaultPreview = Slots.Select(s => Effective(mutator, s)).FirstOrDefault(m => m != null);
         ShowDetails(defaultPreview);
         _booth?.ShowLive(animal, s => Effective(mutator, s));
+    }
+
+    private string GetPenDisplayName(Animal animal)
+    {
+        string name = animal.GetCreatureName();
+        if (string.IsNullOrWhiteSpace(name))
+            name = animal.CreatureName;
+
+        int sameSpeciesBefore = 0;
+        foreach (Animal penAnimal in _ui.Animals)
+        {
+            if (penAnimal == null) continue;
+
+            string penAnimalSpecies = penAnimal.GetCreatureName();
+            if (string.IsNullOrWhiteSpace(penAnimalSpecies))
+                penAnimalSpecies = penAnimal.CreatureName;
+            if (penAnimalSpecies != name) continue;
+
+            if (penAnimal == animal)
+                return sameSpeciesBefore == 0 ? name : $"{name} {sameSpeciesBefore}";
+
+            sameSpeciesBefore++;
+        }
+
+        return name;
+    }
+
+    public void ClearPreviewHighlight() => SetSceneHighlightedAnimal(null);
+
+    private void SetSceneHighlightedAnimal(Animal animal)
+    {
+        if (_highlightedAnimal != null && _highlightedAnimal != animal &&
+            _highlightedAnimal.TryGetComponent(out Highlight previousHighlight))
+        {
+            bool actuallySelected = _highlightedAnimal.TryGetComponent(out Selectable previousSelectable) &&
+                                    previousSelectable.Selected;
+            previousHighlight.Selected = actuallySelected;
+        }
+
+        _highlightedAnimal = animal;
+        if (_highlightedAnimal != null && _highlightedAnimal.TryGetComponent(out Highlight highlight))
+            highlight.Selected = true;
     }
 
     // Dragging FROM the unlocked mutations bar

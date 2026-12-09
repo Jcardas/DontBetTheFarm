@@ -12,6 +12,7 @@ public class TimeManager : MonoBehaviour
     public const int DAY_START_TIME = 6;    // 6am
     public const int NIGHT_START_TIME = 18; // 6pm
     public const int DAY_LENGTH = HOURS_IN_DAY + HOURS_IN_NIGHT;
+    private const float NightTimeSpeedMultiplier = 3f;
 
     public bool timePaused =    false;      // Is time paused?
     public int currentDay =     1;          // Current day count
@@ -143,7 +144,10 @@ public class TimeManager : MonoBehaviour
             RotateCelestialBodies();
         }
 
-        currentTime += Time.deltaTime / lengthOfHour;
+        float timeSpeed = currentTime >= DAY_START_TIME && currentTime < NIGHT_START_TIME
+            ? 1f
+            : NightTimeSpeedMultiplier;
+        currentTime += Time.deltaTime / lengthOfHour * timeSpeed;
         currentTime %= DAY_LENGTH; // Wrap around to 0 after 24 hours
 
         timePassed += Time.deltaTime;

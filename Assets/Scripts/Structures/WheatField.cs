@@ -21,10 +21,8 @@ public class WheatField : Buildable
     private float growthTimer;
     private Renderer[] wheatRenderers;
 
-    public override (ResourceType, int) CostAndResource =>
-        GameConstants.Instance != null
-            ? (GameConstants.Instance.BaseWheatField.ResourceType, GameConstants.Instance.BaseWheatField.BuildingCost)
-            : base.CostAndResource;
+    protected override GameConstants.BuildingStats ConfiguredStats =>
+        GameConstants.Instance.BaseWheatField;
 
     protected override void Reset()
     {
@@ -39,6 +37,7 @@ public class WheatField : Buildable
     private void Start()
     {
         buildableName = "Wheat Field";
+        wheatPerHarvest = GameConstants.Instance.WheatPerHarvest;
 
         if (wheatVisual == null)
         {

@@ -29,6 +29,8 @@ public class ResourceNode : MonoBehaviour
 
     void Awake()
     {
+        amount = GameConstants.Instance.TreeWoodAmount;
+        regrowSeconds = GameConstants.Instance.TreeRegrowSeconds;
         left = amount;
         fullScale = transform.localScale;
         Body = GetComponentInChildren<Collider>();

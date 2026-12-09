@@ -33,6 +33,7 @@ public abstract class Buildable : MonoBehaviour, IDamageable
 
     private NavMeshObstacle obstacle;
 
+    protected virtual GameConstants.BuildingStats ConfiguredStats => GameConstants.Instance.BaseBuilding;
     public virtual (ResourceType, int) CostAndResource => (resourceType, buildingCost);
     public string BuildableName => string.IsNullOrWhiteSpace(buildableName) ? gameObject.name : buildableName;
     public int MaxHealth => maxHealth;
@@ -44,7 +45,17 @@ public abstract class Buildable : MonoBehaviour, IDamageable
 
     public bool IsBroken { get; private set; }
     public bool NeedsRepair => IsBroken || CurrentHealth < maxHealth;
-    public int RepairWoodCost => Mathf.Max(1, Mathf.CeilToInt((maxHealth - CurrentHealth) / 10f));
+    public int RepairWoodCost
+    {
+        get
+        {
+            if (!NeedsRepair || maxHealth <= 0) return 0;
+
+            int maxRepairCost = Mathf.FloorToInt(buildingCost * 0.5f);
+            float missingHealthFraction = (maxHealth - CurrentHealth) / (float)maxHealth;
+            return Mathf.Min(maxRepairCost, Mathf.Max(1, Mathf.CeilToInt(missingHealthFraction * maxRepairCost)));
+        }
+    }
     public virtual bool CanBeRemoved => canBeRemoved;
     public float RemoveRefundRatio => removeRefundRatio;
     public GameObject BrokenVisual => brokenVisual;
@@ -73,16 +84,16 @@ public abstract class Buildable : MonoBehaviour, IDamageable
         if (!Body) Body = GetComponentInChildren<Collider>();
         if (!Body) Debug.LogWarning($"{name} needs a collider for repair movement.", this);
 
-        Reset();
         CurrentHealth = IsBroken ? 0 : maxHealth;
     }
 
     protected virtual void Reset()
     {
-        maxHealth = GameConstants.Instance.BaseBuilding.MaxHealth;
+        GameConstants.BuildingStats stats = ConfiguredStats;
+        maxHealth = stats.MaxHealth;
         CurrentHealth = maxHealth;
-        buildingCost = GameConstants.Instance.BaseBuilding.BuildingCost;
-        resourceType = GameConstants.Instance.BaseBuilding.ResourceType;
+        buildingCost = stats.BuildingCost;
+        resourceType = stats.ResourceType;
     }
 
     public virtual void Build()

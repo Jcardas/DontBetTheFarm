@@ -1799,13 +1799,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e7087975648574865828f31e21b76618, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WheatField
-  buildableName: Wheat Fields
-  maxHealth: 100
-  buildingCost: 10
+  buildableName: Wheat Field
+  maxHealth: 1000
+  buildingCost: 15
   resourceType: 0
   canBeRemoved: 1
   removeRefundRatio: 0.5
-  repairWoodCost: 10
   startsBroken: 0
   repairedVisual: {fileID: 6737113038101431076}
   brokenVisual: {fileID: 6311533599245464431}
