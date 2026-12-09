@@ -33,7 +33,8 @@ public class PenAnimalsTab
     private readonly Label _countLbl, _nameLbl, _hpLbl, _healTextLbl, _healCostLbl, _hayCostLbl, _techCostLbl;
     private readonly Label _lvlLbl, _hpStatLbl, _spdLbl, _meleeLbl, _rangedLbl;
     private readonly VisualElement _hpFill, _slotsBox, _gridContainer, _selectedCard;
-    private readonly Button _healBtn, _cancelBtn, _mutateBtn;
+    private readonly Button _healBtn, _releaseBtn, _cancelBtn, _mutateBtn;
+    private readonly Label _unsavedLbl, _mutationStatusLbl;
     private readonly Dictionary<SlotType, (Label name, Label desc)> _slotText = new();
 
     private readonly VisualElement _rightPaneContent;
@@ -66,6 +67,7 @@ public class PenAnimalsTab
         _hpLbl = root.Q<Label>("HPValueLabel");
         _hpFill = root.Q("HPFillBar");
         _healBtn = root.Q<Button>("HealButton");
+        _releaseBtn = root.Q<Button>("ReleaseAnimalButton");
         _healCostLbl = root.Q<Label>("HealCostLabel");
         _healTextLbl = root.Q<Label>("HealTextLabel");
         _slotsBox = root.Q("EquippedSlotsContainer");
@@ -73,6 +75,8 @@ public class PenAnimalsTab
         _techCostLbl = root.Q<Label>("MutationTechCost");
         _cancelBtn = root.Q<Button>("CancelMutateButton");
         _mutateBtn = root.Q<Button>("ConfirmMutateButton");
+        _unsavedLbl = root.Q<Label>("MutationUnsavedLabel");
+        _mutationStatusLbl = root.Q<Label>("MutationStatusLabel");
         _selectedCard = root.Q("SelectedMutationCard");
 
         var scroll = root.Q<ScrollView>("UnlockedMutationsScroll");
@@ -101,6 +105,7 @@ public class PenAnimalsTab
 
                 SetupSlotHandlers(box, s);
             }
+
         }
 
         // Floating drag ghost
@@ -119,10 +124,20 @@ public class PenAnimalsTab
         _root.Add(_dragGhost);
 
         if (_healBtn != null) _healBtn.clicked += Heal;
+        if (_releaseBtn != null) _releaseBtn.clicked += ReleaseCurrentAnimal;
         if (_cancelBtn != null) _cancelBtn.clicked += () => { _staged.Clear(); Refresh(); };
         if (_mutateBtn != null) _mutateBtn.clicked += ApplyMutations;
         
         _root.schedule.Execute(UpdateLiveHealth).Every(100);
+    }
+
+    private static void SetProjectedStat(Label label, string value, bool changed)
+    {
+        if (label == null) return;
+        label.text = value;
+        label.style.color = changed
+            ? new Color(0.43f, 0.86f, 0.51f)
+            : Color.white;
     }
 
     private bool _lastKnownDown;
@@ -158,6 +173,22 @@ public class PenAnimalsTab
         if (_healTextLbl != null) _healTextLbl.text = animal.Down ? "Revive: " : "Heal: ";
         if (_healCostLbl != null) _healCostLbl.text = healCost.ToString();
         _healBtn?.SetEnabled(curHp < maxHp && ResourceManager.Count(ResourceType.Hay) >= healCost);
+        _releaseBtn?.SetEnabled(_ui.ActivePen != null);
+    }
+
+    private void ReleaseCurrentAnimal()
+    {
+        if (_ui.ActivePen == null || _ui.Animals.Count == 0) return;
+
+        Animal animal = _ui.Animals[_index];
+        if (!_ui.ActivePen.AnimalsInPen.Contains(animal)) return;
+        _ui.ActivePen.RemoveAnimal(animal);
+        _stagedByAnimal.Remove(animal);
+        _staged.Clear();
+        _booth?.InvalidatePortrait(animal);
+        _ui.SyncAnimals();
+        _index = Mathf.Clamp(_index, 0, _ui.Animals.Count - 1);
+        Refresh();
     }
 
     public void ResetState()
@@ -222,6 +253,9 @@ public class PenAnimalsTab
         {
             if (_countLbl != null) _countLbl.text = $"0/{_ui.Capacity}";
             if (_nameLbl != null) _nameLbl.text = "No Animals in Pen";
+            _releaseBtn?.SetEnabled(false);
+            if (_unsavedLbl != null) _unsavedLbl.style.display = DisplayStyle.None;
+            if (_mutationStatusLbl != null) _mutationStatusLbl.text = "Add an animal to the pen to view its mutations.";
             _booth?.ClearLive();
             return;
         }
@@ -273,6 +307,8 @@ public class PenAnimalsTab
 
                     bool canEquipAnywhere = Slots.Any(s => CanEquipInSlot(m, s, mutator));
                     item.style.opacity = canEquipAnywhere ? 1f : 0.45f;
+                    if (!canEquipAnywhere)
+                        item.tooltip = $"{m.mutationName} cannot fit any available slot on this animal.";
 
                     item.RegisterCallback<PointerEnterEvent>(_ => { if (!_isDragging) ShowDetails(m); });
                     SetupInventoryDragHandlers(item, m, mutator);
@@ -302,10 +338,16 @@ public class PenAnimalsTab
         }
 
         if (_lvlLbl != null) _lvlLbl.text = "1";
-        if (_hpStatLbl != null) _hpStatLbl.text = Mathf.RoundToInt(animal.MaxHealth + bonusHp).ToString();
-        if (_spdLbl != null) _spdLbl.text = (animal.CalculatedMoveSpeed + bonusSpd).ToString("0.#");
-        if (_meleeLbl != null) _meleeLbl.text = Mathf.RoundToInt(animal.CalculatedAttackDamage + bonusDmg).ToString();
-        if (_rangedLbl != null) _rangedLbl.text = "0";
+        int projectedHealth = Mathf.RoundToInt(animal.MaxHealth + bonusHp);
+        float projectedSpeed = animal.MoveSpeed + bonusSpd;
+        int projectedDamage = Mathf.RoundToInt(animal.AttackDamage + bonusDmg);
+        SetProjectedStat(_hpStatLbl, projectedHealth.ToString(),
+            projectedHealth != animal.CalculatedMaxHealth);
+        SetProjectedStat(_spdLbl, projectedSpeed.ToString("0.#"),
+            !Mathf.Approximately(projectedSpeed, animal.CalculatedMoveSpeed));
+        SetProjectedStat(_meleeLbl, projectedDamage.ToString(),
+            projectedDamage != animal.CalculatedAttackDamage);
+        SetProjectedStat(_rangedLbl, "0", false);
 
         // Cost Box & 3D Preview
         var addedMutations = _staged.Values.Where(m => m != null).ToList();
@@ -319,12 +361,20 @@ public class PenAnimalsTab
         int hayShort = hay - ResourceManager.Count(ResourceType.Hay);
         int techShort = tech - ResourceManager.Count(ResourceType.Technology);
         _mutateBtn?.SetEnabled(_staged.Count > 0);
-        // Say why Mutate is greyed out instead of leaving players guessing
-        if (_mutateBtn != null)
-            _mutateBtn.text = _staged.Count == 0 ? "Mutate"
-                : hayShort > 0 ? $"Need {hayShort} Hay"
-                : techShort > 0 ? $"Need {techShort} Tech"
-                : "Mutate";
+        if (_unsavedLbl != null)
+            _unsavedLbl.style.display = _staged.Count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+        if (_mutationStatusLbl != null)
+        {
+            _mutationStatusLbl.text = _staged.Count == 0 ? "Select a mutation and slot to stage changes."
+                : animal.Down ? "A knocked-out animal cannot be mutated."
+                : mutator == null ? "This animal cannot be mutated."
+                : hayShort > 0 ? $"Need {hayShort} Hay to apply these changes."
+                : techShort > 0 ? $"Need {techShort} Technology to apply these changes."
+                : "Changes are unsaved. Apply them to keep the new stats.";
+            _mutationStatusLbl.style.color = _staged.Count > 0 && hayShort <= 0 && techShort <= 0
+                ? new Color(0.43f, 0.86f, 0.51f)
+                : new Color(0.86f, 0.86f, 0.86f);
+        }
 
         var defaultPreview = Slots.Select(s => Effective(mutator, s)).FirstOrDefault(m => m != null);
         ShowDetails(defaultPreview);

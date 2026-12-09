@@ -19,7 +19,7 @@ public class PenBreedingTab
     private readonly VisualTreeAsset _cardTemplate;
     private readonly VisualElement _slotA, _slotB;
     private readonly Button _breedBtn;
-    private readonly Label _costLbl, _countLbl;
+    private readonly Label _breedMessageLbl, _costLbl, _countLbl;
     private readonly ScrollView _rosterScroll;
 
     private Animal _parentA, _parentB;
@@ -41,6 +41,7 @@ public class PenBreedingTab
         _slotA = root.Q("ParentSlotA");
         _slotB = root.Q("ParentSlotB");
         _breedBtn = root.Q<Button>("BreedButton");
+        _breedMessageLbl = root.Q<Label>("BreedButtonMessage");
         _costLbl = root.Q<Label>("BreedCostLabel");
         _countLbl = root.Q<Label>("PenRosterCountLabel");
         _rosterScroll = root.Q<ScrollView>("AnimalsInPenScrollbar");
@@ -100,11 +101,17 @@ public class PenBreedingTab
         
         int actualCost = displayCost;
         bool parentsAlive = _parentA != null && _parentB != null && !_parentA.Down && !_parentB.Down;
+        bool penFull = _ui.Animals.Count >= _ui.Capacity;
         bool canBreed = parentsAlive
                         && _ui.ActivePen != null
                         && _ui.ActivePen.CanBreedPair(_parentA, _parentB, out actualCost);
 
+        if (_breedMessageLbl != null)
+            _breedMessageLbl.text = penFull ? "Pen Full"
+                : !parentsAlive ? "Select 2 Animals"
+                : "Breed: ";
         _costLbl.text = (canBreed ? actualCost : displayCost).ToString();
+        _costLbl.style.display = penFull || !parentsAlive ? DisplayStyle.None : DisplayStyle.Flex;
         _breedBtn.SetEnabled(canBreed);
 
         FillParentSlot(_slotA, _parentA, slotIndex: 0);
