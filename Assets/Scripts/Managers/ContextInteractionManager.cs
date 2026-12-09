@@ -224,6 +224,8 @@ public class ContextInteractionManager : MonoBehaviour
                         {
                             if (hasWood)
                                 repairer.Command(Order.ForRepair(buildable));
+                            else
+                                SoundManager.Instance?.PlayUIInvalid();
                             ContextMenuEventBus.RequestClose();
                         },
                         textColor: hasWood ? Color.white : new Color(0.75f, 0.75f, 0.75f, 1f),

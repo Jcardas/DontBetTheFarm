@@ -33,7 +33,7 @@ public abstract class Buildable : MonoBehaviour, IDamageable
 
     private NavMeshObstacle obstacle;
 
-    public virtual (ResourceType, int) CostAndResource { get; private set; }
+    public virtual (ResourceType, int) CostAndResource => (resourceType, buildingCost);
     public string BuildableName => string.IsNullOrWhiteSpace(buildableName) ? gameObject.name : buildableName;
     public int MaxHealth => maxHealth;
     public int CurrentHealth { get; private set; }
@@ -83,7 +83,6 @@ public abstract class Buildable : MonoBehaviour, IDamageable
         CurrentHealth = maxHealth;
         buildingCost = GameConstants.Instance.BaseBuilding.BuildingCost;
         resourceType = GameConstants.Instance.BaseBuilding.ResourceType;
-        CostAndResource = (resourceType, buildingCost);
     }
 
     public virtual void Build()

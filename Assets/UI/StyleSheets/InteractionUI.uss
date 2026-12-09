@@ -112,6 +112,10 @@
     color: rgb(255, 255, 255);
 }
 
+.button.action-disabled {
+    opacity: 0.55;
+}
+
 #UI_PANE {
     width: 100%;
     height: 100%;

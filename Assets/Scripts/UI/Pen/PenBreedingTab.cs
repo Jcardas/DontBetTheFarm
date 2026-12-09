@@ -20,6 +20,7 @@ public class PenBreedingTab
     private readonly VisualElement _slotA, _slotB;
     private readonly Button _breedBtn;
     private readonly Label _breedMessageLbl, _costLbl, _countLbl;
+    private readonly Image _breedHayIcon;
     private readonly ScrollView _rosterScroll;
 
     private Animal _parentA, _parentB;
@@ -43,6 +44,8 @@ public class PenBreedingTab
         _breedBtn = root.Q<Button>("BreedButton");
         _breedMessageLbl = root.Q<Label>("BreedButtonMessage");
         _costLbl = root.Q<Label>("BreedCostLabel");
+        _breedHayIcon = root.Q<Image>("BreedHayIcon");
+        if (_breedHayIcon != null) _breedHayIcon.sprite = ResourceManager.GetResourceIcon(ResourceType.Hay);
         _countLbl = root.Q<Label>("PenRosterCountLabel");
         _rosterScroll = root.Q<ScrollView>("AnimalsInPenScrollbar");
 
@@ -70,11 +73,19 @@ public class PenBreedingTab
 
         _breedBtn.clicked += () =>
         {
-            if (_ui.ActivePen?.BreedPair(_parentA, _parentB) != null)
+            if (_ui.ActivePen == null || !_ui.ActivePen.CanBreedPair(_parentA, _parentB, out _))
+            {
+                SoundManager.Instance?.PlayUIInvalid();
+                return;
+            }
+
+            if (_ui.ActivePen.BreedPair(_parentA, _parentB) != null)
             {
                 ResetState();
                 Refresh();
             }
+            else
+                SoundManager.Instance?.PlayUIInvalid();
         };
     }
 
@@ -112,7 +123,9 @@ public class PenBreedingTab
                 : "Breed: ";
         _costLbl.text = (canBreed ? actualCost : displayCost).ToString();
         _costLbl.style.display = penFull || !parentsAlive ? DisplayStyle.None : DisplayStyle.Flex;
-        _breedBtn.SetEnabled(canBreed);
+        if (_breedHayIcon != null)
+            _breedHayIcon.style.display = penFull || !parentsAlive ? DisplayStyle.None : DisplayStyle.Flex;
+        PenUIController.SetButtonAvailability(_breedBtn, canBreed);
 
         FillParentSlot(_slotA, _parentA, slotIndex: 0);
         FillParentSlot(_slotB, _parentB, slotIndex: 1);

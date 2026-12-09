@@ -104,6 +104,8 @@ public class Animal : Creature, IContextInteractable
                 {
                     if (hasHay)
                         farmerSelectable.Command(Order.ForRevive(this));
+                    else
+                        SoundManager.Instance?.PlayUIInvalid();
                 },
                 textColor: hasHay ? Color.white : new Color(0.75f, 0.75f, 0.75f, 1f),
                 buttonTint: hasHay ? new Color(0.18f, 0.28f, 0.20f, 1f) : new Color(0.25f, 0.25f, 0.25f, 0.7f)

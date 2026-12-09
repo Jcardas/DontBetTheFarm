@@ -32,6 +32,13 @@ public class PenUIController : MonoBehaviour
     public SoundObject MutationEquipSound => mutationEquipSound;
     public SoundObject MutationRemoveSound => mutationRemoveSound;
     public SoundObject MutationApplySound => mutationApplySound;
+
+    public static void SetButtonAvailability(Button button, bool available)
+    {
+        if (button == null) return;
+        button.SetEnabled(true);
+        button.EnableInClassList("action-disabled", !available);
+    }
     
 
     public void OpenMenu() => OpenMenu(_activePen);

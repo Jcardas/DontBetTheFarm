@@ -35,6 +35,7 @@ public class PenAnimalsTab
     private readonly VisualElement _hpFill, _slotsBox, _gridContainer, _selectedCard;
     private readonly Button _healBtn, _releaseBtn, _cancelBtn, _mutateBtn;
     private readonly Label _unsavedLbl, _mutationStatusLbl;
+    private readonly Image _healIcon, _mutationHayIcon, _mutationTechIcon;
     private readonly Dictionary<SlotType, (Label name, Label desc)> _slotText = new();
 
     private readonly VisualElement _rightPaneContent;
@@ -69,15 +70,21 @@ public class PenAnimalsTab
         _healBtn = root.Q<Button>("HealButton");
         _releaseBtn = root.Q<Button>("ReleaseAnimalButton");
         _healCostLbl = root.Q<Label>("HealCostLabel");
+        _healIcon = root.Q<Image>("HealResourceIcon");
         _healTextLbl = root.Q<Label>("HealTextLabel");
         _slotsBox = root.Q("EquippedSlotsContainer");
         _hayCostLbl = root.Q<Label>("MutationHayCost");
         _techCostLbl = root.Q<Label>("MutationTechCost");
+        _mutationHayIcon = root.Q<Image>("MutationHayIcon");
+        _mutationTechIcon = root.Q<Image>("MutationTechIcon");
         _cancelBtn = root.Q<Button>("CancelMutateButton");
         _mutateBtn = root.Q<Button>("ConfirmMutateButton");
         _unsavedLbl = root.Q<Label>("MutationUnsavedLabel");
         _mutationStatusLbl = root.Q<Label>("MutationStatusLabel");
         _selectedCard = root.Q("SelectedMutationCard");
+        if (_healIcon != null) _healIcon.sprite = ResourceManager.GetResourceIcon(ResourceType.Hay);
+        if (_mutationHayIcon != null) _mutationHayIcon.sprite = ResourceManager.GetResourceIcon(ResourceType.Hay);
+        if (_mutationTechIcon != null) _mutationTechIcon.sprite = ResourceManager.GetResourceIcon(ResourceType.Technology);
 
         var scroll = root.Q<ScrollView>("UnlockedMutationsScroll");
         _gridContainer = root.Q("UnlockedMutationsGrid") ?? scroll?.contentContainer;
@@ -125,7 +132,17 @@ public class PenAnimalsTab
 
         if (_healBtn != null) _healBtn.clicked += Heal;
         if (_releaseBtn != null) _releaseBtn.clicked += ReleaseCurrentAnimal;
-        if (_cancelBtn != null) _cancelBtn.clicked += () => { _staged.Clear(); Refresh(); };
+        if (_cancelBtn != null) _cancelBtn.clicked += () =>
+        {
+            if (_staged.Count == 0)
+            {
+                SoundManager.Instance?.PlayUIInvalid();
+                return;
+            }
+
+            _staged.Clear();
+            Refresh();
+        };
         if (_mutateBtn != null) _mutateBtn.clicked += ApplyMutations;
         
         _root.schedule.Execute(UpdateLiveHealth).Every(100);
@@ -172,16 +189,25 @@ public class PenAnimalsTab
         int healCost = animal.HealCost > 0 ? animal.HealCost : HealFallbackCost;
         if (_healTextLbl != null) _healTextLbl.text = animal.Down ? "Revive: " : "Heal: ";
         if (_healCostLbl != null) _healCostLbl.text = healCost.ToString();
-        _healBtn?.SetEnabled(curHp < maxHp && ResourceManager.Count(ResourceType.Hay) >= healCost);
-        _releaseBtn?.SetEnabled(_ui.ActivePen != null);
+        PenUIController.SetButtonAvailability(_healBtn,
+            curHp < maxHp && ResourceManager.Count(ResourceType.Hay) >= healCost);
+        PenUIController.SetButtonAvailability(_releaseBtn, _ui.ActivePen != null);
     }
 
     private void ReleaseCurrentAnimal()
     {
-        if (_ui.ActivePen == null || _ui.Animals.Count == 0) return;
+        if (_ui.ActivePen == null || _ui.Animals.Count == 0)
+        {
+            SoundManager.Instance?.PlayUIInvalid();
+            return;
+        }
 
         Animal animal = _ui.Animals[_index];
-        if (!_ui.ActivePen.AnimalsInPen.Contains(animal)) return;
+        if (!_ui.ActivePen.AnimalsInPen.Contains(animal))
+        {
+            SoundManager.Instance?.PlayUIInvalid();
+            return;
+        }
         _ui.ActivePen.RemoveAnimal(animal);
         _stagedByAnimal.Remove(animal);
         _staged.Clear();
@@ -253,7 +279,10 @@ public class PenAnimalsTab
         {
             if (_countLbl != null) _countLbl.text = $"0/{_ui.Capacity}";
             if (_nameLbl != null) _nameLbl.text = "No Animals in Pen";
-            _releaseBtn?.SetEnabled(false);
+            PenUIController.SetButtonAvailability(_healBtn, false);
+            PenUIController.SetButtonAvailability(_releaseBtn, false);
+            PenUIController.SetButtonAvailability(_cancelBtn, false);
+            PenUIController.SetButtonAvailability(_mutateBtn, false);
             if (_unsavedLbl != null) _unsavedLbl.style.display = DisplayStyle.None;
             if (_mutationStatusLbl != null) _mutationStatusLbl.text = "Add an animal to the pen to view its mutations.";
             _booth?.ClearLive();
@@ -357,17 +386,21 @@ public class PenAnimalsTab
 
         if (_hayCostLbl != null) _hayCostLbl.text = hay.ToString();
         if (_techCostLbl != null) _techCostLbl.text = tech.ToString();
-        _cancelBtn?.SetEnabled(_staged.Count > 0);
+        PenUIController.SetButtonAvailability(_cancelBtn, _staged.Count > 0);
         int hayShort = hay - ResourceManager.Count(ResourceType.Hay);
         int techShort = tech - ResourceManager.Count(ResourceType.Technology);
-        _mutateBtn?.SetEnabled(_staged.Count > 0);
+        bool canMutate = _staged.Count > 0 && !animal.Down && mutator != null && hayShort <= 0 && techShort <= 0;
+        PenUIController.SetButtonAvailability(_mutateBtn, canMutate);
         if (_unsavedLbl != null)
             _unsavedLbl.style.display = _staged.Count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
         if (_mutationStatusLbl != null)
         {
-            _mutationStatusLbl.text = _staged.Count == 0 ? "Select a mutation and slot to stage changes."
-                : animal.Down ? "A knocked-out animal cannot be mutated."
+            _mutationStatusLbl.text = animal.Down ? "A knocked-out animal cannot be mutated."
                 : mutator == null ? "This animal cannot be mutated."
+                : MutationUnlockManager.Instance == null ? "Mutation research is unavailable."
+                : MutationUnlockManager.Instance.UnlockedMutations.Count == 0
+                    ? "Unlock a mutation at the Barn before mutating animals."
+                : _staged.Count == 0 ? "Select a mutation and slot to stage changes."
                 : hayShort > 0 ? $"Need {hayShort} Hay to apply these changes."
                 : techShort > 0 ? $"Need {techShort} Technology to apply these changes."
                 : "Changes are unsaved. Apply them to keep the new stats.";
@@ -701,10 +734,24 @@ public class PenAnimalsTab
 
     private void ApplyMutations()
     {
-        if (_ui.Animals.Count == 0 || _staged.Count == 0) return;
+        if (_ui.Animals.Count == 0 || _staged.Count == 0)
+        {
+            SoundManager.Instance?.PlayUIInvalid();
+            return;
+        }
 
         var animal = _ui.Animals[_index];
+        if (animal.Down)
+        {
+            SoundManager.Instance?.PlayUIInvalid();
+            return;
+        }
         animal.TryGetComponent<CreatureMutator>(out var mut);
+        if (mut == null)
+        {
+            SoundManager.Instance?.PlayUIInvalid();
+            return;
+        }
 
         var (hay, tech) = CalculateMutationApplyCost(animal, mut);
         if (ResourceManager.Count(ResourceType.Hay) < hay || ResourceManager.Count(ResourceType.Technology) < tech)

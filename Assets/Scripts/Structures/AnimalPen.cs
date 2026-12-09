@@ -39,7 +39,9 @@ public class AnimalPen : Buildable, IContextInteractable
     [SerializeField] private PenUIController penMenuController;
 
     public override (ResourceType, int) CostAndResource =>
-        (GameConstants.Instance.BaseAnimalPen.ResourceType, GameConstants.Instance.BaseAnimalPen.BuildingCost);
+        GameConstants.Instance != null
+            ? (GameConstants.Instance.BaseAnimalPen.ResourceType, GameConstants.Instance.BaseAnimalPen.BuildingCost)
+            : base.CostAndResource;
 
     protected override void Reset()
     {

@@ -24,6 +24,7 @@ public class ContextButtonUI : MonoBehaviour
         //Text Content & Color
         if (labelText != null)
         {
+            labelText.spriteAsset = ResourceManager.ResourceIconAsset;
             // Override text only if data provides a non-empty string; otherwise keep prefab's default text
             if (data != null && !string.IsNullOrWhiteSpace(data.label))
             {

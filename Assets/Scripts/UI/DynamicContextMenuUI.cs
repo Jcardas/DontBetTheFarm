@@ -121,13 +121,17 @@ public class DynamicContextMenuUI : MonoBehaviour
             var callback = actionData.onExecute;
             bool isEnabled = callback != null;
 
-            newButton.Setup(actionData.label, isEnabled
-                ? () =>
+            newButton.Setup(actionData.label, () =>
+            {
+                if (!isEnabled)
                 {
-                    callback.Invoke();
-                    CloseMenu();
+                    SoundManager.Instance?.PlayUIInvalid();
+                    return;
                 }
-                : null);
+
+                callback.Invoke();
+                CloseMenu();
+            });
 
             if (!isEnabled)
             {
@@ -142,7 +146,7 @@ public class DynamicContextMenuUI : MonoBehaviour
 
         if (actionButton.TryGetComponent(out Button btn))
         {
-            btn.interactable = false;
+            btn.interactable = true;
             var colors = btn.colors;
             colors.disabledColor = disabledBackgroundColor;
             btn.colors = colors;

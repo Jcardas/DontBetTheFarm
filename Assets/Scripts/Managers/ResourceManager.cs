@@ -20,6 +20,26 @@ public class ResourceManager : MonoBehaviour
     static readonly List<ResourceManager> all = new();
     static readonly Dictionary<ResourceType, int> totals = new();
     public static event Action<ResourceType, int> OnResourceDeposited;
+    private static TMP_SpriteAsset resourceIconAsset;
+
+    public static TMP_SpriteAsset ResourceIconAsset
+    {
+        get
+        {
+            if (resourceIconAsset == null)
+                resourceIconAsset = Resources.Load<TMP_SpriteAsset>("Sprite Assets/ResourceIcons");
+            return resourceIconAsset;
+        }
+    }
+
+    public static Sprite GetResourceIcon(ResourceType type)
+    {
+        TMP_SpriteAsset asset = ResourceIconAsset;
+        if (asset == null) return null;
+
+        TMP_SpriteCharacter character = asset.spriteCharacterTable.FirstOrDefault(sprite => sprite.name == type.ToString());
+        return character?.glyph is TMP_SpriteGlyph glyph ? glyph.sprite : null;
+    }
 
     private void Awake()
     {
@@ -138,9 +158,16 @@ public class ResourceManager : MonoBehaviour
     
     void UpdateResourceHUD()
     {
-        if (woodValue != null) woodValue.text = Count(ResourceType.Wood).ToString();
-        if (hayValue != null) hayValue.text = Count(ResourceType.Hay).ToString();
-        if (technologyValue != null) technologyValue.text = Count(ResourceType.Technology).ToString();
+        UpdateResourceText(woodValue, ResourceType.Wood);
+        UpdateResourceText(hayValue, ResourceType.Hay);
+        UpdateResourceText(technologyValue, ResourceType.Technology);
+    }
+
+    private static void UpdateResourceText(TMP_Text text, ResourceType type)
+    {
+        if (text == null) return;
+        text.spriteAsset = ResourceIconAsset;
+        text.text = $"<sprite name=\"{type}\"> {Count(type)}";
     }
 
     public static int GetResourceAmount(ResourceType type)

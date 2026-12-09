@@ -22,8 +22,9 @@ public class WheatField : Buildable
     private Renderer[] wheatRenderers;
 
     public override (ResourceType, int) CostAndResource =>
-        (GameConstants.Instance.BaseWheatField.ResourceType,
-         GameConstants.Instance.BaseWheatField.BuildingCost);
+        GameConstants.Instance != null
+            ? (GameConstants.Instance.BaseWheatField.ResourceType, GameConstants.Instance.BaseWheatField.BuildingCost)
+            : base.CostAndResource;
 
     protected override void Reset()
     {

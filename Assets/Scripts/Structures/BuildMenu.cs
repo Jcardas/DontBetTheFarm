@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -49,6 +50,7 @@ public class BuildMenu : MonoBehaviour
             buildButtonText.text = "+ Build";
 
         UpdateDemolishButtonLabel(false);
+        UpdateBuildCostLabels();
     }
 
     private void Update()
@@ -122,6 +124,26 @@ public class BuildMenu : MonoBehaviour
             demolishButton.onClick.RemoveAllListeners();
             demolishButton.onClick.AddListener(OnDemolishClicked);
         }
+
+    }
+
+    private void UpdateBuildCostLabels()
+    {
+        SetBuildCostLabel(buildFieldButton, fieldPrefab);
+        SetBuildCostLabel(buildPenButton, penPrefab);
+    }
+
+    private static void SetBuildCostLabel(Button button, Buildable prefab)
+    {
+        if (button == null || prefab == null) return;
+
+        TMP_Text costText = button.GetComponentsInChildren<TMP_Text>(true)
+            .FirstOrDefault(text => text.gameObject.name == "CostText");
+        if (costText == null) return;
+
+        var (resource, amount) = prefab.CostAndResource;
+        costText.spriteAsset = ResourceManager.ResourceIconAsset;
+        costText.text = $"{amount} <sprite=\"ResourceIcons\" name=\"{resource}\">";
     }
 
     public void OnDemolishClicked()
