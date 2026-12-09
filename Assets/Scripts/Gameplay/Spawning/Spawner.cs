@@ -8,11 +8,30 @@ public class Spawner : MonoBehaviour
     public GameObject beamEffectPrefab;
     public float flightHeight = 5f; 
     public bool isCloaked =     true;
+    public float timeToCloak = 2.0f;
 
     private WaveManager waveManager;
     private Wave currentWave;
     private bool isSpawning = false;
     private float waitTimeIfOverEnemies = 0.1f;
+
+    private Renderer[] cachedRenderers;
+    private MaterialPropertyBlock propBlock;
+    private Coroutine nightCoroutine;
+    private Coroutine cloakCoroutine;
+    private float currentCloakAmount;
+
+    private static readonly int CloakAmountID = Shader.PropertyToID("_CloakAmount");
+
+    private void Awake()
+    {
+        cachedRenderers = GetComponentsInChildren<Renderer>();
+        propBlock = new MaterialPropertyBlock();
+
+        currentCloakAmount = isCloaked ? 1.05f : 0f;
+        ApplyCloakShaderValue(currentCloakAmount);
+        SetRenderersEnabled(!isCloaked);
+    }
 
     public void StartNightRoutine(Wave wave, WaveManager manager)
     {
@@ -26,7 +45,7 @@ public class Spawner : MonoBehaviour
         waveManager = manager;
         isSpawning = true;
 
-        StartCoroutine(NightRoutine());
+        nightCoroutine = StartCoroutine(NightRoutine());
     }
 
     private SpawnPlatform GetNextActivePlatform(ref int currentIndex)
@@ -49,31 +68,84 @@ public class Spawner : MonoBehaviour
     public void StopSpawning()
     {
         isSpawning = false;
-        StopAllCoroutines();
+        if (nightCoroutine != null)
+        {
+            StopCoroutine(nightCoroutine);
+            nightCoroutine = null;
+        }
     }
 
     public void SetCloak(bool cloak)
     {
+        if (isCloaked == cloak) return;
         isCloaked = cloak;
-        if(isCloaked)
-        {   
-            // Hide the mothership visually
-            Renderer[] renderers = GetComponentsInChildren<Renderer>();
-            foreach (Renderer renderer in renderers)
-            {
-                renderer.enabled = false;
-            }
-        }
-        else
+
+        if (cloakCoroutine != null)
         {
-            // Show the mothership visually
-            Renderer[] renderers = GetComponentsInChildren<Renderer>();
-            foreach (Renderer renderer in renderers)
+            StopCoroutine(cloakCoroutine);
+        }
+
+        float targetValue = isCloaked ? 1.05f : 0f;
+        cloakCoroutine = StartCoroutine(AnimateCloak(targetValue, disableRenderersOnComplete: isCloaked));
+    }
+    private IEnumerator AnimateCloak(float targetValue, bool disableRenderersOnComplete)
+    {
+        // Make sure renderers are visible before uncloaking (or while dissolving out)
+        SetRenderersEnabled(true);
+
+        float startValue = currentCloakAmount;
+        float elapsed = 0f;
+
+        // Scale duration proportionally if interrupted mid-transition
+        float remainingFraction = Mathf.Abs(targetValue - startValue) / 1.05f;
+        float duration = timeToCloak * remainingFraction;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = duration > 0f ? Mathf.Clamp01(elapsed / duration) : 1f;
+            currentCloakAmount = Mathf.SmoothStep(startValue, targetValue, t);
+            ApplyCloakShaderValue(currentCloakAmount);
+            yield return null;
+        }
+
+        currentCloakAmount = targetValue;
+        ApplyCloakShaderValue(currentCloakAmount);
+
+        if (disableRenderersOnComplete)
+        {
+            SetRenderersEnabled(false);
+        }
+
+        cloakCoroutine = null;
+    }
+
+    private void SetRenderersEnabled(bool state)
+    {
+        if (cachedRenderers == null) return;
+
+        foreach (Renderer rend in cachedRenderers)
+        {
+            if (rend != null)
             {
-                renderer.enabled = true;
+                rend.enabled = state;
             }
         }
     }
+
+    private void ApplyCloakShaderValue(float value)
+    {
+        if (cachedRenderers == null) return;
+
+        foreach (Renderer rend in cachedRenderers)
+        {
+            if (rend == null) continue;
+            rend.GetPropertyBlock(propBlock);
+            propBlock.SetFloat(CloakAmountID, value);
+            rend.SetPropertyBlock(propBlock);
+        }
+    }
+
 
     private IEnumerator NightRoutine()
     {
