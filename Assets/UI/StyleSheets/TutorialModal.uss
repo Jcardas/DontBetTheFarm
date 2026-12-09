@@ -120,3 +120,7 @@
     background-color: rgb(26, 46, 35);
     color: rgb(122, 143, 130);
 }
+
+#btn-play-tutorial {
+    margin-right: auto;
+}

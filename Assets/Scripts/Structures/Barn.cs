@@ -86,6 +86,7 @@ public class Barn : Buildable, IContextInteractable
         if (barnResearchUIController != null)
         {
             barnResearchUIController.OpenMenu();
+            TutorialManager.NotifyBarnOpened();
         }
         else
         {
@@ -97,6 +98,9 @@ public class Barn : Buildable, IContextInteractable
 
     public IReadOnlyList<ContextActionData> GetContextActions()
     {
+        if (!TutorialManager.CanInteractWithBarn)
+            return System.Array.Empty<ContextActionData>();
+
         var actions = new List<ContextActionData>
         {
             new ContextActionData("Open Barn", OpenMenu)

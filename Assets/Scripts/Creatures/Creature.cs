@@ -331,7 +331,9 @@ public abstract class Creature : MonoBehaviour, IDamageable
         if (target == null || target.Down) return;
 
         TriggerAttackVisual();
-        target.TakeDamage(CalculatedAttackDamage);
+
+        int damage = (Team == GameConstants.Team.Alien && TutorialManager.ZeroAlienDamage) ? 0 : CalculatedAttackDamage;
+        target.TakeDamage(damage);
 
         if (creatureMutator != null && target is Creature targetCreature)
         {

@@ -650,7 +650,7 @@ public class PenAnimalsTab
         _booth?.InvalidatePortrait(animal);
         _staged.Clear();
         Refresh();
-
+        TutorialManager.NotifyAnimalMutated();
         // Confirm it worked, then put the label back
         if (_mutateBtn != null)
         {

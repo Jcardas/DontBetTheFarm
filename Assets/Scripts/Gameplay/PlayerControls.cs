@@ -437,6 +437,12 @@ public class PlayerControls : MonoBehaviour
         if (marker) Instantiate(marker, order.point, Quaternion.identity).Show(order.kind);
         var spots = Spots(order.point, group.Count, SpacingFor(group));
         foreach (var (unit, spot) in Pair(group, spots)) unit.Command(order.Offset(spot - order.point));
+
+        if (order.kind == OrderKind.Move)
+        {
+            if (group.Any(s => s.Creature is Farmer)) TutorialManager.NotifyFarmerMoved();
+            if (group.Any(s => s.Creature is Animal)) TutorialManager.NotifyAnimalMoved();
+        }
     }
 
     // Centre to centre, room for the widest picked unit plus a little gap.

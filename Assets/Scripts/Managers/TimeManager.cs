@@ -198,4 +198,16 @@ public class TimeManager : MonoBehaviour
     {
         return isDayTimeFlag;
     }
+
+    public void ForceNight()
+    {
+        currentTime = NIGHT_START_TIME;
+        setNightTime();
+    }
+
+    public void ForceDay()
+    {
+        currentTime = DAY_START_TIME;
+        setDayTime();
+    }
 }

@@ -19,6 +19,7 @@ public class ResourceManager : MonoBehaviour
     
     static readonly List<ResourceManager> all = new();
     static readonly Dictionary<ResourceType, int> totals = new();
+    public static event Action<ResourceType, int> OnResourceDeposited;
 
     private void Awake()
     {
@@ -107,7 +108,11 @@ public class ResourceManager : MonoBehaviour
 
     public static int Count(ResourceType type) => totals.TryGetValue(type, out int n) ? n : 0;
 
-    public void Deposit(ResourceType type, int amount) => totals[type] = Count(type) + amount;
+    public void Deposit(ResourceType type, int amount)
+    {
+        totals[type] = Count(type) + amount;
+        OnResourceDeposited?.Invoke(type, amount);
+    }
 
     public static ResourceManager Nearest(Vector3 from) =>
         all.Where(s => s != null)

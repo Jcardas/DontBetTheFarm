@@ -315,6 +315,7 @@ public class AnimalPen : Buildable, IContextInteractable
                         childMutator.EquipMutation(inherited, slot);
                 }
             }
+            TutorialManager.NotifyAnimalBred();
 
             return offspring;
         }
@@ -474,6 +475,7 @@ public class AnimalPen : Buildable, IContextInteractable
 
     public void OpenPenMenu()
     {
+        if (!TutorialManager.CanOpenViewPen) return;
         ContextMenuEventBus.RequestClose();
 
         if (penMenuController == null)
@@ -482,6 +484,7 @@ public class AnimalPen : Buildable, IContextInteractable
         if (penMenuController != null)
         {
             penMenuController.OpenMenu(this);
+            TutorialManager.NotifyPenOpened();
         }
         else
         {
@@ -510,12 +513,15 @@ public class AnimalPen : Buildable, IContextInteractable
                 unit.Command(Order.ForPen(this));
             }
         }
+        TutorialManager.NotifyAssignedToPen();
     }
 
     #region IContextInteractable Implementation
 
     public IReadOnlyList<ContextActionData> GetContextActions()
     {
+        if (!TutorialManager.CanInteractWithPen) return Array.Empty<ContextActionData>();
+
         PruneGoneAnimals();
 
         var selectedAnimals = Selectable.All

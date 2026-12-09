@@ -108,6 +108,8 @@ public class BarnResearchUIController : MonoBehaviour
         {
             RefreshMenuContents();
         }
+
+        TutorialManager.NotifyBarnOpened();
     }
 
     private void OnEnable()
@@ -983,6 +985,7 @@ public class BarnResearchUIController : MonoBehaviour
         }
 
         _selectedSlotsToUnlock.Clear();
+        TutorialManager.NotifyPartUnlocked();
 
         // Purge ALL captured aliens in the barn that now have zero unresearched mutations remaining
         PruneAliensWithNoNewMutations();
