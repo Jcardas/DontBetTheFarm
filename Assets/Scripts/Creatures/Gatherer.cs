@@ -8,7 +8,7 @@ public class Gatherer : MonoBehaviour
 {
     private static readonly Color WorkTint = new(0.8f, 1f, 0.7f);
 
-    public enum State { Idle, GatheringNode, HarvestingField, RepairingBuilding, RevivingAnimal, PettingAnimal }
+    public enum State { Idle, GatheringNode, HarvestingField, RepairingBuilding, RevivingAnimal, PettingAnimal, RevivingFarmer }
 
     [Header("Work Settings")]
     public float reach = 1.2f;
@@ -30,6 +30,7 @@ public class Gatherer : MonoBehaviour
     private Buildable building;
     private Animal reviveTarget;
     private Animal petTarget;
+    private Farmer farmerReviveTarget;
     private Collider targetCollider;
     private Collider heading;
     private Collider flewTo; // work site a flier has already been sent flying to
@@ -134,6 +135,24 @@ public class Gatherer : MonoBehaviour
         petTarget = target;
     }
 
+    public void ReviveFarmer(Farmer target)
+    {
+        if (creature is not Animal animal || animal.Team != GameConstants.Team.Farm ||
+            creature.Down || target == null || !target.Down)
+            return;
+        if (ResourceManager.Count(ResourceType.Hay) < Farmer.ReviveHayCost)
+        {
+            SoundManager.Instance?.PlayUIInvalid();
+            return;
+        }
+
+        Collider col = target.Body != null ? target.Body : target.GetComponentInChildren<Collider>();
+        if (col == null) return;
+
+        BeginTask(State.RevivingFarmer, target.transform.position, col);
+        farmerReviveTarget = target;
+    }
+
     private void BeginTask(State newState, Vector3 sitePosition, Collider col)
     {
         if (state != State.Idle) AbortWork();
@@ -142,6 +161,7 @@ public class Gatherer : MonoBehaviour
         building = null;
         reviveTarget = null;
         petTarget = null;
+        farmerReviveTarget = null;
         heading = null;
         flewTo = null;
         targetCollider = col;
@@ -160,6 +180,7 @@ public class Gatherer : MonoBehaviour
         building = null;
         reviveTarget = null;
         petTarget = null;
+        farmerReviveTarget = null;
         targetCollider = null;
         heading = null;
         flewTo = null;
@@ -187,6 +208,7 @@ public class Gatherer : MonoBehaviour
             case State.RepairingBuilding: UpdateRepair(); break;
             case State.RevivingAnimal: UpdateRevive(); break;
             case State.PettingAnimal: UpdatePet(); break;
+            case State.RevivingFarmer: UpdateFarmerRevive(); break;
         }
     }
 
@@ -341,6 +363,26 @@ public class Gatherer : MonoBehaviour
         if (!DoWorkTick(0.35f)) return;
 
         petTarget.TriggerInteractVisual();
+        AbortWork();
+    }
+
+    private void UpdateFarmerRevive()
+    {
+        if (creature is not Animal animal || animal.Team != GameConstants.Team.Farm || animal.Down ||
+            farmerReviveTarget == null || !farmerReviveTarget.Down || targetCollider == null)
+        {
+            AbortWork();
+            return;
+        }
+
+        if (!Arrive(targetCollider) || !DoWorkTick(secondsPerRepair)) return;
+        if (farmerReviveTarget.Down)
+        {
+            if (ResourceManager.Spend(ResourceType.Hay, Farmer.ReviveHayCost))
+                farmerReviveTarget.HealToFull();
+            else
+                SoundManager.Instance?.PlayUIInvalid();
+        }
         AbortWork();
     }
 

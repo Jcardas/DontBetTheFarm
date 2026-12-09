@@ -173,16 +173,16 @@ public class ContextInteractionManager : MonoBehaviour
         Component menuTarget = null;
         Transform anchorTransform = null;
 
-        // 1. Prioritize knocked-out animals first so downed animals inside a pen's bounds are always selectable over the pen
-        Animal knockedOutAnimal = FindKnockedOutAnimalAt(ray);
-        if (knockedOutAnimal != null)
+        // Prioritize knocked-out units so they remain clickable inside other buildings.
+        Creature knockedOutCreature = MouseTarget.FindKnockedOutCreatureAt(ray);
+        if (knockedOutCreature != null)
         {
-            menuTarget = knockedOutAnimal;
-            anchorTransform = knockedOutAnimal.transform;
+            menuTarget = knockedOutCreature;
+            anchorTransform = knockedOutCreature.transform;
         }
         else
         {
-            // 2. Check renderer bounds for broken buildings whose colliders are disabled
+            // Check renderer bounds for broken buildings whose colliders are disabled.
             Buildable brokenTarget = Order.BrokenAt(ray);
             if (brokenTarget != null)
             {
@@ -248,6 +248,16 @@ public class ContextInteractionManager : MonoBehaviour
                 }
             }
 
+            if (menuTarget is Farmer downedFarmer && downedFarmer.Down)
+            {
+                IReadOnlyList<ContextActionData> farmerActions = downedFarmer.GetContextActions();
+                if (farmerActions.Count > 0)
+                {
+                    ContextMenuEventBus.RequestOpen(farmerActions, anchorTransform, menuTitle, "Knocked Out");
+                    return;
+                }
+            }
+
             if (menuTarget is IContextInteractable interactable)
             {
                 IReadOnlyList<ContextActionData> actions = interactable.GetContextActions();
@@ -268,37 +278,6 @@ public class ContextInteractionManager : MonoBehaviour
         }
 
         ContextMenuEventBus.RequestClose();
-    }
-
-    private Animal FindKnockedOutAnimalAt(Ray ray)
-    {
-        Animal closest = null;
-        float closestDistance = float.MaxValue;
-
-        foreach (Animal candidate in FindObjectsByType<Animal>(FindObjectsSortMode.None))
-        {
-            if (candidate == null || !candidate.Down || !candidate.isActiveAndEnabled) continue;
-
-            if (candidate.Body != null && candidate.Body.enabled &&
-                candidate.Body.bounds.IntersectRay(ray, out float colDist) && colDist < closestDistance)
-            {
-                closestDistance = colDist;
-                closest = candidate;
-                continue;
-            }
-
-            foreach (Renderer r in candidate.GetComponentsInChildren<Renderer>())
-            {
-                if (!r.enabled || !r.gameObject.activeInHierarchy) continue;
-                if (r is not MeshRenderer && r is not SkinnedMeshRenderer) continue;
-                if (!r.bounds.IntersectRay(ray, out float rendDist) || rendDist >= closestDistance) continue;
-
-                closestDistance = rendDist;
-                closest = candidate;
-            }
-        }
-
-        return closest;
     }
 
     private static bool IsPointerOverUIElement(Vector2 screenPosition)

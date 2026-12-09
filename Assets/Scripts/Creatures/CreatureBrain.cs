@@ -95,6 +95,15 @@ public class CreatureBrain : MonoBehaviour
             return;
         }
 
+        if (order.kind == OrderKind.ReviveFarmer && creature is Animal animalReviver &&
+            animalReviver.Team == GameConstants.Team.Farm && order.farmerToRevive != null &&
+            order.farmerToRevive.Down && activeGatherer != null)
+        {
+            ClearCombatAndObey();
+            activeGatherer.ReviveFarmer(order.farmerToRevive);
+            return;
+        }
+
         if (activeGatherer != null)
         {
             if (order.kind == OrderKind.Work && activeGatherer.CanWork(order.node))
@@ -151,6 +160,9 @@ public class CreatureBrain : MonoBehaviour
             OrderKind.Revive => creature is Farmer && order.animalToRevive != null && order.animalToRevive.Down,
             OrderKind.Pet => creature is Farmer && order.animalToPet != null &&
                              !order.animalToPet.Down && order.animalToPet.Team == GameConstants.Team.Farm,
+            OrderKind.ReviveFarmer => creature is Animal animal && animal.Team == GameConstants.Team.Farm &&
+                                      order.farmerToRevive != null && order.farmerToRevive.Down &&
+                                      activeGatherer != null,
             _ => true,
         };
     }

@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 
 // What the mouse is over, the same answer for every script that asks. A creature wins, even one behind a building
-// or a fence (including knocked-out animals inside a pen), so a unit is never hidden from the mouse;
+// or a fence (including knocked-out units inside a pen), so a unit is never hidden from the mouse;
 // then a building by its whole outline; otherwise it is whatever the ray hits first.
 public static class MouseTarget
 {
@@ -11,7 +11,7 @@ public static class MouseTarget
     static readonly List<Collider> colliders = new();
     static readonly List<MeshRenderer> parts = new();
 
-    // Knocked-out animals inside a pen or standing creatures win over buildings; otherwise the Barn keeps priority
+    // Knocked-out units inside a pen or standing creatures win over buildings; otherwise the Barn keeps priority
     // over creatures behind it so it can still be hovered and right-clicked.
     public static bool Find(Ray ray, out RaycastHit hit, float maxDistance = Mathf.Infinity, int layers = Physics.DefaultRaycastLayers)
     {
@@ -19,8 +19,9 @@ public static class MouseTarget
 
         if (Physics.Raycast(ray, out RaycastHit creature, maxDistance, Creatures & layers, QueryTriggerInteraction.Ignore))
         {
-            var downedAnimal = creature.collider.GetComponentInParent<Animal>();
-            if (downedAnimal != null && downedAnimal.Down)
+            var downedCreature = creature.collider.GetComponentInParent<Creature>();
+            if (downedCreature != null && downedCreature.Down &&
+                (downedCreature is Animal || downedCreature is Farmer))
             {
                 hit = creature;
                 return true;
@@ -45,6 +46,42 @@ public static class MouseTarget
         }
 
         return any;
+    }
+
+    public static Creature FindKnockedOutCreatureAt(Ray ray)
+    {
+        Creature closest = null;
+        float closestDistance = float.MaxValue;
+
+        foreach (Creature candidate in Object.FindObjectsByType<Creature>(FindObjectsSortMode.None))
+        {
+            if (candidate == null || !candidate.Down || !candidate.isActiveAndEnabled ||
+                candidate is not Animal && candidate is not Farmer)
+                continue;
+
+            if (candidate.Body != null && candidate.Body.enabled &&
+                candidate.Body.bounds.IntersectRay(ray, out float colliderDistance) &&
+                colliderDistance < closestDistance)
+            {
+                closestDistance = colliderDistance;
+                closest = candidate;
+                continue;
+            }
+
+            foreach (Renderer renderer in candidate.GetComponentsInChildren<Renderer>())
+            {
+                if (!renderer.enabled || !renderer.gameObject.activeInHierarchy) continue;
+                if (renderer is not MeshRenderer && renderer is not SkinnedMeshRenderer) continue;
+                if (!renderer.bounds.IntersectRay(ray, out float rendererDistance) ||
+                    rendererDistance >= closestDistance)
+                    continue;
+
+                closestDistance = rendererDistance;
+                closest = candidate;
+            }
+        }
+
+        return closest;
     }
 
     static Animal FindDownedAnimalByBounds(Ray ray, float maxDistance)

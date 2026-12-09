@@ -248,8 +248,8 @@ public class PlayerControls : MonoBehaviour
         if (broken != null) return broken;
         if (!overSomething) return null;
 
-        var knockedOut = hit.collider.GetComponentInParent<Animal>();
-        if (knockedOut != null && knockedOut.Down) return knockedOut;
+        var knockedOut = hit.collider.GetComponentInParent<Creature>();
+        if (knockedOut != null && knockedOut.Down && (knockedOut is Animal || knockedOut is Farmer)) return knockedOut;
 
         var order = Order.From(ray, hit);
         if (AnyPickedCan(order))
@@ -284,8 +284,8 @@ public class PlayerControls : MonoBehaviour
     // when a picked unit can carry it out: with just cows picked, a tree shows the walk-here cursor, since they walk there.
     static CursorType CursorFor(Ray ray, RaycastHit hit, Selectable unit)
     {
-        var knockedOut = hit.collider.GetComponentInParent<Animal>();
-        if (knockedOut != null && knockedOut.Down)
+        var knockedOut = hit.collider.GetComponentInParent<Creature>();
+        if (knockedOut != null && knockedOut.Down && (knockedOut is Animal || knockedOut is Farmer))
             return CursorType.Interact;
 
         var order = Order.From(ray, hit);
@@ -381,11 +381,10 @@ public class PlayerControls : MonoBehaviour
     }
 
     // Yields to ContextInteractionManager whenever clicking on or inside an intact building (including AnimalPen interior)
-    // or on a knocked-out animal so its context menu opens instead of auto-executing.
+    // or on a knocked-out unit so its context menu opens instead of auto-executing.
     void Command(Ray ray, RaycastHit hit)
     {
-        var clickedAnimal = hit.collider.GetComponentInParent<Animal>();
-        if (clickedAnimal != null && clickedAnimal.Down)
+        if (MouseTarget.FindKnockedOutCreatureAt(ray) != null)
         {
             Gatherer.DismissRepairUI();
             return;

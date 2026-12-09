@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum OrderKind { Move, Work, Harvest, Attack, Repair, Pen, Barn, Revive, Pet }
+public enum OrderKind { Move, Work, Harvest, Attack, Repair, Pen, Barn, Revive, Pet, ReviveFarmer }
 
 // One player order, read once from what was clicked so every picked unit gets the same order.
 // Each unit's Selectable decides what it means for that unit: a cow can't attack, so it walks there instead.
@@ -14,6 +14,7 @@ public readonly struct Order
     public readonly IDamageable enemy;
     public readonly Animal animalToRevive;
     public readonly Animal animalToPet;
+    public readonly Farmer farmerToRevive;
 
     private Order(
         OrderKind kind,
@@ -23,7 +24,8 @@ public readonly struct Order
         Buildable building = null,
         IDamageable enemy = null,
         Animal animalToRevive = null,
-        Animal animalToPet = null)
+        Animal animalToPet = null,
+        Farmer farmerToRevive = null)
     {
         this.kind = kind;
         this.point = point;
@@ -33,6 +35,7 @@ public readonly struct Order
         this.enemy = enemy;
         this.animalToRevive = animalToRevive;
         this.animalToPet = animalToPet;
+        this.farmerToRevive = farmerToRevive;
     }
 
     public static Order ForRepair(Buildable target) =>
@@ -46,6 +49,9 @@ public readonly struct Order
 
     public static Order ForPet(Animal target) =>
         new(OrderKind.Pet, target.transform.position, animalToPet: target);
+
+    public static Order ForReviveFarmer(Farmer target) =>
+        new(OrderKind.ReviveFarmer, target.transform.position, farmerToRevive: target);
 
     // `ray` finds a pen or the barn by its whole outline, so a gap in a pen's fence still counts as the pen.
     public static Order From(Ray ray, RaycastHit hit)
@@ -69,6 +75,9 @@ public readonly struct Order
                     creature.transform.position,
                     enemy: creature);
             }
+
+            if (creature is Farmer downedFarmer && downedFarmer.Down)
+                return ForReviveFarmer(downedFarmer);
 
             if (creature is Animal knockedOutAnimal && knockedOutAnimal.Down)
             {
@@ -135,5 +144,5 @@ public readonly struct Order
     }
 
     public Order Offset(Vector3 by) =>
-        new(kind, point + by, node, field, building, enemy, animalToRevive, animalToPet);
+        new(kind, point + by, node, field, building, enemy, animalToRevive, animalToPet, farmerToRevive);
 }
