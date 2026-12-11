@@ -115,13 +115,13 @@ public class PlayerSaucer : UFO
                     break;
                 }
 
-                // 1. Grab any downed aliens within sweepPullRadius underneath the saucer simultaneously
+                // Grab any downed aliens within sweepPullRadius underneath the saucer simultaneously
                 AcquireNearbyDownedAliens();
 
-                // 2. Continuously pull all currently beamed aliens toward the saucer
+                // Continuously pull all currently beamed aliens toward the saucer
                 UpdateActivePickups();
 
-                // 3. Move quickly between targets, drift slowly if another target remains, or stop completely on the final pickup
+                // Move quickly between targets, drift slowly if another target remains, or stop completely on the final pickup
                 Creature next = NearestDownedAlien();
                 if (next != null)
                 {
@@ -291,7 +291,7 @@ public class PlayerSaucer : UFO
             }
         }
 
-        // 1. Check live equipped mutations on the collected alien
+        // Check live equipped mutations on the collected alien
         bool foundAnyEquipped = false;
         foreach (SlotType slot in AllSlots)
         {
@@ -304,7 +304,7 @@ public class PlayerSaucer : UFO
                 return true;
         }
 
-        // 2. Fallback if CreatureMutator.Start() hasn't populated equippedMutations yet
+        // Fallback if CreatureMutator.Start() hasn't populated equippedMutations yet
         if (!foundAnyEquipped)
         {
             foreach (MutationData mutation in mutator.GetConfiguredStartingMutations())

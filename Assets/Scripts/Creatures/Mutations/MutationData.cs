@@ -56,7 +56,7 @@ public class MutationData : ScriptableObject
     {
         var effects = new System.Collections.Generic.List<string>();
 
-        // 1. Stat Modifiers
+        // Stat Modifiers
         if (bonusMaxHealth != 0)
             effects.Add($"{bonusMaxHealth:+#;-#} Max Health");
 
@@ -78,7 +78,7 @@ public class MutationData : ScriptableObject
         if (bonusViewRadius != 0f)
             effects.Add($"{bonusViewRadius:+#.##;-#.##} Vision Radius");
 
-        // 2. Granted Capabilities (Flags enum)
+        // Granted Capabilities (Flags enum)
         if (grantedCapabilities != 0)
         {
             foreach (CreatureCapabilities cap in System.Enum.GetValues(typeof(CreatureCapabilities)))
@@ -92,7 +92,7 @@ public class MutationData : ScriptableObject
             }
         }
 
-        // 3. Attack Replacement & Extra Description
+        // Attack Replacement & Extra Description
         if (overridesAttack)
             effects.Add("Replaces Basic Attack");
 

@@ -134,7 +134,7 @@ public class BarnResearchUIController : MonoBehaviour
         _root.Focus();
         _root.RegisterCallback<KeyDownEvent>(OnRootKeyDown, TrickleDown.TrickleDown);
 
-        // 1. Bind RenderTexture to #Creature3DRender
+        // Bind RenderTexture to #Creature3DRender
         _creaturePreviewContainer = _root.Q<VisualElement>("CreaturePreview");
         _creature3DRender = _root.Q<VisualElement>("Creature3DRender");
         if (_creature3DRender != null)
@@ -147,7 +147,7 @@ public class BarnResearchUIController : MonoBehaviour
             SetupViewportOrbit(_creature3DRender);
         }
 
-        // 2. Query UI Elements
+        // Query UI Elements
         _alienHeaderLabel = _root.Q<Label>("AlienHeader");
         _aliensInBarnCountLabel = _root.Q<Label>("AliensInBarnCount");
         _mutationsList = _root.Q<VisualElement>("MutationsList");
@@ -184,13 +184,13 @@ public class BarnResearchUIController : MonoBehaviour
             _unlockButton?.RegisterCallback<ClickEvent>(OnUnlockButtonClicked);
         }
 
-        // 3. Create floating drag ghost (matching PenAnimalsTab)
+        // Create floating drag ghost (matching PenAnimalsTab)
         EnsureDragGhost();
 
-        // 4. Bind slot containers and register drag-and-drop handlers once
+        // Bind slot containers and register drag-and-drop handlers once
         BindSlotContainers();
 
-        // 5. Populate initial alien or show empty barn state
+        // Populate initial alien or show empty barn state
         RefreshMenuContents();
     }
 

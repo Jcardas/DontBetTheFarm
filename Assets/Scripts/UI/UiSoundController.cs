@@ -39,13 +39,13 @@ public class UISoundController : MonoBehaviour
 
     public void BindAllInScene()
     {
-        // 1. Bind all UI Toolkit UIDocuments (Pen, Barn, MainMenu, GameOver, Options, Tutorial)
+        // Bind all UI Toolkit UIDocuments (Pen, Barn, MainMenu, GameOver, Options, Tutorial)
         foreach (var doc in FindObjectsByType<UIDocument>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             BindUIDocument(doc);
         }
 
-        // 2. Bind all uGUI Buttons (BuildMenu, HUD buttons)
+        // Bind all uGUI Buttons (BuildMenu, HUD buttons)
         foreach (var btn in FindObjectsByType<uGUIButton>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             BindUGUIButton(btn);

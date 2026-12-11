@@ -39,7 +39,7 @@ public class IsometricAudioListener : MonoBehaviour
             if (_targetCamera == null) return;
         }
 
-        // 1. Find the world point on the ground at the center of the screen
+        // Find the world point on the ground at the center of the screen
         Ray centerRay = _targetCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         Vector3 groundFocusPoint;
 
@@ -57,7 +57,7 @@ public class IsometricAudioListener : MonoBehaviour
                 groundFocusPoint = new Vector3(_targetCamera.transform.position.x, _lastValidGroundY, _targetCamera.transform.position.z);
         }
 
-        // 2. Pull min/max ortho size dynamically from CameraController
+        // Pull min/max ortho size dynamically from CameraController
         float minOrtho = cameraController != null ? cameraController.MinOrthoSize : 4f;
         float maxOrtho = cameraController != null ? cameraController.MaxOrthoSize : 25f;
 
@@ -66,7 +66,7 @@ public class IsometricAudioListener : MonoBehaviour
 
         Vector3 desiredPos = groundFocusPoint + Vector3.up * heightOffset;
 
-        // 3. Smoothly position and align stereo panning yaw with the camera
+        // Smoothly position and align stereo panning yaw with the camera
         transform.position = Vector3.SmoothDamp(transform.position, desiredPos, ref _velocity, followSmoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
 
         Vector3 flatForward = Vector3.ProjectOnPlane(_targetCamera.transform.forward, Vector3.up);

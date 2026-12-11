@@ -8,10 +8,10 @@ public class MutationSlotController
 {
     private VisualElement _root;
     private VisualElement _iconElement;
-    private VisualTreeAsset _filledMutationUxml; // Your friend's UXML
-    private VisualElement _instantiatedFilledUI; // The spawned clone of your friend's UXML
+    private VisualTreeAsset _filledMutationUxml; // Your UXML template
+    private VisualElement _instantiatedFilledUI; // The cloned UXML
 
-    // We now pass your friend's UXML template into the constructor
+    // We now pass the UXML template into the constructor
     public MutationSlotController(VisualElement root, VisualTreeAsset filledMutationUxml)
     {
         _root = root;
@@ -32,19 +32,19 @@ public class MutationSlotController
 
         if (state == MutationSlotState.Filled)
         {
-            // 1. Hide the placeholder background image
+            // Hide the placeholder background image
             _iconElement.style.backgroundImage = null;
 
-            // 2. Spawn your friend's UXML
+            // Spawn the UXML
             if (_filledMutationUxml != null)
             {
                 _instantiatedFilledUI = _filledMutationUxml.Instantiate();
 
-                // Optional: Ensure it fills the slot space
+                // Ensure it fills the slot space
                 _instantiatedFilledUI.style.width = Length.Percent(100);
                 _instantiatedFilledUI.style.height = Length.Percent(100);
 
-                // 3. Add it as a child to your mutation-icon container
+                // Add it as a child to your mutation-icon container
                 _iconElement.Add(_instantiatedFilledUI);
             }
         }

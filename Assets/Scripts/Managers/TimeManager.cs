@@ -93,14 +93,14 @@ public class TimeManager : MonoBehaviour
     {
         if (SoundManager.Instance == null) return;
 
-        // 1. Wait until the current long ambient track finishes completely
+        // Wait until the current long ambient track finishes completely
         if (SoundManager.Instance.IsAmbientPlaying)
         {
             wasAmbientPlaying = true;
             return;
         }
 
-        // 2. The track just ended — start the quiet gap timer now
+        // The track just ended — start the quiet gap timer now
         if (wasAmbientPlaying)
         {
             wasAmbientPlaying = false;
@@ -108,7 +108,7 @@ public class TimeManager : MonoBehaviour
             return;
         }
 
-        // 3. Wait for the gap timer to finish, then start the next track
+        // Wait for the gap timer to finish, then start the next track
         if (Time.time < nextAmbientTime) return;
 
         List<SoundObject> sounds = isDayTimeFlag ? dayAmbientSounds : nightAmbientSounds;

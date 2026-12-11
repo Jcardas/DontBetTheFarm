@@ -11,14 +11,14 @@ public class ContextActionButton : MonoBehaviour
 
     public void Setup(string textToDisplay, UnityAction onClickAction)
     {
-        // 1. Set the dynamic text (supports TMP sprite tags for your resource icons)
+        // Set the dynamic text (supports TMP sprite tags for your resource icons)
         buttonText.text = textToDisplay;
         buttonText.spriteAsset = ResourceManager.ResourceIconAsset;
 
-        // 2. Clear old listeners to prevent double-firing if the button is reused
+        // Clear old listeners to prevent double-firing if the button is reused
         buttonComponent.onClick.RemoveAllListeners();
 
-        // 3. Bind the new action from your Barn/Pen/Repair logic
+        // Bind the new action from your Barn/Pen/Repair logic
         if (onClickAction != null)
         {
             buttonComponent.onClick.AddListener(onClickAction);

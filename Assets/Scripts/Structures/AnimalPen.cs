@@ -293,7 +293,7 @@ public class AnimalPen : Buildable, IContextInteractable
 
         string species = GetSpeciesKey(source);
 
-        // 1. Check startingAnimals on this pen and all other pens
+        // Check startingAnimals on this pen and all other pens
         foreach (var pen in FindObjectsByType<AnimalPen>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             if (pen.startingAnimals == null) continue;
@@ -304,14 +304,14 @@ public class AnimalPen : Buildable, IContextInteractable
             }
         }
 
-        // 2. Check all loaded Animal prefab assets in memory (e.g., referenced by GameConstants, spawners, etc.)
+        // Check all loaded Animal prefab assets in memory (e.g., referenced by GameConstants, spawners, etc.)
         foreach (var candidate in Resources.FindObjectsOfTypeAll<Animal>())
         {
             if (candidate != null && !candidate.gameObject.scene.IsValid() && GetSpeciesKey(candidate) == species)
                 return candidate;
         }
 
-        // 3. Fallback to the live parent instance (safe now that Highlight.Show() null-guards outline)
+        // Fallback to the live parent instance (safe now that Highlight.Show() null-guards outline)
         return source;
     }
 

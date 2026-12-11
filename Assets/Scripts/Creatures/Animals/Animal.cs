@@ -120,12 +120,6 @@ public class Animal : Creature, IContextInteractable
     {
     }
 
-    public override void HealToFull()
-    {
-        base.HealToFull();
-        // Additional logic for farm animals when healed, if needed
-    }
-
     public IReadOnlyList<ContextActionData> GetContextActions()
     {
         if (!Down) return Array.Empty<ContextActionData>();

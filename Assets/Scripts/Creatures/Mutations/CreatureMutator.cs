@@ -60,10 +60,10 @@ public class CreatureMutator : MonoBehaviour
         if (isInitialized) return;
         isInitialized = true;
 
-        // 1. Spawn all base visual defaults for every slot (e.g., normal cow legs, head, tail)
+        // Spawn all base visual defaults for every slot (e.g., normal cow legs, head, tail)
         RestoreAllDefaults();
 
-        // 2. Apply any starting mutations configured in the Inspector (overwrites defaults for that slot)
+        // Apply any starting mutations configured in the Inspector (overwrites defaults for that slot)
         foreach (var entry in defaultMutations)
         {
             if (entry.mutation == null) continue;

@@ -24,16 +24,6 @@ public class WheatField : Buildable
     protected override GameConstants.BuildingStats ConfiguredStats =>
         GameConstants.Instance.BaseWheatField;
 
-    protected override void Reset()
-    {
-        base.Reset();
-    }
-
-    protected override void HandleDestroyed()
-    {
-        base.HandleDestroyed();
-    }
-
     private void Start()
     {
         buildableName = "Wheat Field";

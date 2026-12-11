@@ -188,7 +188,7 @@ public class CreatureFlight : MonoBehaviour
         if (state == FlightState.Grounded || state == FlightState.Landing)
             BeginTakeoff();
 
-        // 1. Air-to-Air Combat: meet the target at its own height (Update climbs or drops to it).
+        // Air-to-Air Combat: meet the target at its own height (Update climbs or drops to it).
         if (targetIsAirborne)
         {
             swoopRun = passing = false;
@@ -213,7 +213,7 @@ public class CreatureFlight : MonoBehaviour
 
         airFightAltitude = -1f;
 
-        // 2. Ranged Air-to-Ground Combat: shoots from cruise altitude, never swoops.
+        // Ranged Air-to-Ground Combat: shoots from cruise altitude, never swoops.
         if (creature.IsRanged)
         {
             swoopRun = passing = false;
@@ -232,7 +232,7 @@ public class CreatureFlight : MonoBehaviour
             return true;
         }
 
-        // 3. Melee Air-to-Ground Combat: a swoop run. Dive at the target, strike at the bottom, keep flying forward
+        // Melee Air-to-Ground Combat: a swoop run. Dive at the target, strike at the bottom, keep flying forward
         // while climbing back to flight height, then turn around and dive again (Update flies the run).
         // A strike shows up as the attack cooldown jumping back up since the last call.
         bool justStruck = attackCooldownRemaining > lastCooldownSeen + 0.01f;

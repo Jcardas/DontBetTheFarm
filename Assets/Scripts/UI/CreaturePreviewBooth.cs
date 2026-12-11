@@ -225,13 +225,13 @@ public class CreaturePreviewBooth : MonoBehaviour
             ? animal.SourcePrefab.gameObject
             : source.gameObject;
 
-        // 1. Create a completely clean root GameObject with NO gameplay/AI/physics components
+        // Create a completely clean root GameObject with NO gameplay/AI/physics components
         var previewRoot = new GameObject($"{source.CreatureName}_Preview");
         previewRoot.transform.SetParent(spawnPoint, false);
         previewRoot.transform.SetPositionAndRotation(spawnPoint.position, rot);
         previewRoot.transform.localScale = template.transform.localScale;
 
-        // 2. Copy only the visual child hierarchy (meshes, armature, socket transforms)
+        // Copy only the visual child hierarchy (meshes, armature, socket transforms)
         foreach (Transform child in template.transform)
         {
             if (child.name.IndexOf("Selection", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
@@ -259,8 +259,8 @@ public class CreaturePreviewBooth : MonoBehaviour
             foreach (var rb in childCopy.GetComponentsInChildren<Rigidbody>(true))
                 if (rb != null) DestroyImmediate(rb);
         }
-
-        // 3. Reset Animator to neutral bind pose
+        
+        // Reset Animator to neutral bind pose
         foreach (var anim in previewRoot.GetComponentsInChildren<Animator>(true))
         {
             if (anim == null) continue;
@@ -269,7 +269,7 @@ public class CreaturePreviewBooth : MonoBehaviour
             anim.enabled = false;
         }
 
-        // 4. Strip QuickOutline / Highlight injected materials & rendering layer masks
+        // Strip QuickOutline / Highlight injected materials & rendering layer masks
         foreach (var r in previewRoot.GetComponentsInChildren<Renderer>(true))
         {
             if (r == null) continue;
@@ -291,7 +291,7 @@ public class CreaturePreviewBooth : MonoBehaviour
             }
         }
 
-        // 5. Attach CreatureMutator, purge any live-cloned socket attachments, and apply current/staged mutations
+        // Attach CreatureMutator, purge any live-cloned socket attachments, and apply current/staged mutations
         if (template.TryGetComponent<CreatureMutator>(out var templateMut))
         {
             var previewMut = previewRoot.AddComponent<CreatureMutator>();

@@ -118,7 +118,7 @@ public class PenUIController : MonoBehaviour
             return;
         }
 
-        // 1. If the active pen was destroyed or broken while open, close immediately
+        // If the active pen was destroyed or broken while open, close immediately
         if (_activePen != null && (!_activePen || _activePen.IsBroken || !_activePen.gameObject.activeInHierarchy))
         {
             _activePen = null;
@@ -126,7 +126,7 @@ public class PenUIController : MonoBehaviour
             return;
         }
 
-        // 2. Live-sync animal roster (removes abducted animals immediately while open)
+        // Live-sync animal roster (removes abducted animals immediately while open)
         SyncAnimals();
         if (_animals.Count != _lastSyncedCount)
         {
