@@ -4,19 +4,24 @@ using UnityEngine;
 using UnityEngine.Events;
 
 /// <summary>
-/// Data payload consumed directly by ContextButtonUI.
-/// Must remain a class to satisfy the reference null-checks in ContextButtonUI.
+/// Payload that describes a single context-menu action, including its label, optional visuals, and runtime callback.
+/// The UI treats it as a reference so a null payload can be detected when buttons are initialized.
 /// </summary>
 [Serializable]
 public class ContextActionData
 {
     [Header("Content")]
+    [Tooltip("Text shown on the context action button; supports TextMeshPro sprite tags.")]
     public string label = "Action";
+    [Tooltip("Optional icon shown beside the action label.")]
     public Sprite icon;
 
     [Header("Styling")]
+    [Tooltip("Text color override; a fully transparent color leaves the button prefab's color unchanged.")]
     public Color textColor = Color.white;
+    [Tooltip("Optional background sprite override for the button.")]
     public Sprite customBackground;
+    [Tooltip("Button background tint override; a fully transparent color leaves the prefab tint unchanged.")]
     public Color buttonTint = Color.white;
 
     /// <summary>
@@ -45,7 +50,8 @@ public class ContextActionData
 }
 
 /// <summary>
-/// Implement on any world collider in the isometric scene that supports a context menu.
+/// Contract for world objects that can provide context-menu actions for their current state.
+/// ContextInteractionManager queries it after resolving a pointer target and displays the returned action data.
 /// </summary>
 public interface IContextInteractable
 {
@@ -57,17 +63,18 @@ public interface IContextInteractable
 }
 
 /// <summary>
-/// Zero-dependency static event bus decoupling 3D isometric raycasters from the UI Canvas.
+/// Static event bus that separates world-space interaction queries from context-menu UI presentation.
+/// ContextInteractionManager publishes open/close requests and the UI controllers subscribe to them.
 /// </summary>
 public static class ContextMenuEventBus
 {
-    public static event Action<IReadOnlyList<ContextActionData>, Vector2> OnRequestOpen;
+    // Changed Vector2 to Transform
+    public static event Action<IReadOnlyList<ContextActionData>, Transform, string, string> OnRequestOpen;
     public static event Action OnRequestClose;
 
-    public static void RequestOpen(IReadOnlyList<ContextActionData> actions, Vector2 screenPosition)
+    public static void RequestOpen(IReadOnlyList<ContextActionData> actions, Transform targetTransform, string title, string subtitle)
     {
-        if (actions == null || actions.Count == 0) return;
-        OnRequestOpen?.Invoke(actions, screenPosition);
+        OnRequestOpen?.Invoke(actions, targetTransform, title, subtitle);
     }
 
     public static void RequestClose() => OnRequestClose?.Invoke();

@@ -3,13 +3,21 @@ using UnityEngine.UI;
 using UnityEngine.Events;
 using TMPro;
 
+/// <summary>
+/// Binds one pooled uGUI context-action button to a ContextActionData payload.
+/// Assign its Button and optional background, icon, and label references on the menu button prefab.
+/// </summary>
 [RequireComponent(typeof(Button))]
 public class ContextButtonUI : MonoBehaviour
 {
     [Header("UI References")]
+    [Tooltip("Button component whose click listener is replaced when the action is initialized.")]
     [SerializeField] private Button button;
+    [Tooltip("Optional background Image used for the action's custom sprite or tint.")]
     [SerializeField] private Image backgroundImage;
+    [Tooltip("Optional Image used for the action's icon.")]
     [SerializeField] private Image iconImage;
+    [Tooltip("Optional TextMeshPro label for the action name and resource tags.")]
     [SerializeField] private TextMeshProUGUI labelText;
 
     private void Reset()
@@ -24,6 +32,7 @@ public class ContextButtonUI : MonoBehaviour
         //Text Content & Color
         if (labelText != null)
         {
+            labelText.spriteAsset = ResourceManager.ResourceIconAsset;
             // Override text only if data provides a non-empty string; otherwise keep prefab's default text
             if (data != null && !string.IsNullOrWhiteSpace(data.label))
             {

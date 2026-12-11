@@ -1,6 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Maintains team-indexed creature lookups and the list of aliens captured for barn research.
+/// Creature registers with it during its lifecycle, while Alien target searches and the player saucer query its collections.
+/// </summary>
 public class CreatureManager : MonoBehaviour
 {
     public static CreatureManager Instance { get; private set; }
@@ -8,9 +12,9 @@ public class CreatureManager : MonoBehaviour
     // Bucket by team to eliminate checking friendly units entirely
     private readonly Dictionary<GameConstants.Team, List<Creature>> creaturesByTeam = new();
     
-    // Maintain a list of FarmAnimals and which Pens they are in, so that when a Pen is destroyed, the animals become
-    // unassigned and must be reassigned to a new Pem before they can be healed, etc.
-    // private readonly Dictionary<FarmAnimal, Pen> animalsInPens = new();
+    private List<Creature> capturedAliens = new();
+    
+    public static Transform AnimalContainer { get; private set; }
 
     private void Awake()
     {
@@ -55,10 +59,19 @@ public class CreatureManager : MonoBehaviour
         }
     }
 
+    // Every creature hostile to `myTeam`, standing or not.
+    public IEnumerable<Creature> GetEnemies(GameConstants.Team myTeam)
+    {
+        foreach (var pair in creaturesByTeam)
+            if (GameConstants.IsHostile(myTeam, pair.Key))
+                foreach (var creature in pair.Value)
+                    yield return creature;
+    }
+
     /// <summary>
     /// Finds the closest standing enemy to `fromPos` within `radius` of `guardPost`.
     /// </summary>
-    public Creature GetNearestEnemy(GameConstants.Team myTeam, Vector3 fromPos, Vector3 guardPost, float radius)
+    public Creature GetNearestEnemy(GameConstants.Team myTeam, Vector3 fromPos, Vector3 guardPost, float radius, bool canTargetAirborne = true)
     {
         Creature best = null;
         float bestDistance = float.MaxValue;
@@ -74,6 +87,7 @@ public class CreatureManager : MonoBehaviour
             {
                 var enemy = enemies[i];
                 if (enemy == null || enemy.Down || enemy.Body == null) continue;
+                if (!canTargetAirborne && enemy.IsAirborne) continue;
 
                 if (Reach.Gap(guardPost, enemy.Body) > radius) continue;
 
@@ -87,5 +101,21 @@ public class CreatureManager : MonoBehaviour
         }
 
         return best;
+    }
+    
+    public void RegisterCapturedAlien(Creature alien)
+    {
+        if (!capturedAliens.Contains(alien))
+            capturedAliens.Add(alien);
+    }
+    
+    public void UnregisterCapturedAlien(Creature alien)
+    {
+        capturedAliens.Remove(alien);
+    }
+    
+    public List<Creature> GetCapturedAliens()
+    {
+        return new List<Creature>(capturedAliens);
     }
 }

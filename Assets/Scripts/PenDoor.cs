@@ -1,119 +1,180 @@
 
-
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
+/// <summary>
+/// Opens and closes a pen's sliding gates when a standing farm animal approaches the doorway.
+/// Add it to an AnimalPen prefab and assign the gate transforms, center point, and opening range to match its fence model.
+/// </summary>
+[DisallowMultipleComponent]
+[RequireComponent(typeof(AnimalPen))]
 public class PenDoor : MonoBehaviour
 {
-    [Header("Door Settings")]
-    [SerializeField] private float openAngle = 90f;
-    [SerializeField] private float speed = 240f;
-    [SerializeField] private float closeDelay = 2f;
+    [Header("Existing Gate Models")]
+    [Tooltip("Left gate transform; resolved by its expected name when not assigned.")]
+    [SerializeField] private Transform leftGate;
+    [Tooltip("Right gate transform; resolved by its expected name when not assigned.")]
+    [SerializeField] private Transform rightGate;
+    [Tooltip("Optional doorway center used for proximity checks; otherwise the gate midpoint is used.")]
+    [SerializeField] private Transform gateCenter;
 
-    [Header("Detection")]
-    [SerializeField] private Vector3 detectionCenter = Vector3.zero;
-    [SerializeField] private Vector3 detectionSize = new Vector3(4f, 3f, 8f);
+    [Header("Sliding Animation")]
+    [Tooltip("Distance each gate panel slides outward from its closed position, in metres.")]
+    [SerializeField] private float slideDistance = 1.6f;
+    [Tooltip("Seconds required for a gate to move between fully closed and fully open.")]
+    [SerializeField] private float secondsToOpen = 0.5f;
+    [Tooltip("Horizontal distance from the doorway that triggers the gates to open for a farm animal.")]
+    [SerializeField] private float openWhenAnimalWithin = 3f;
 
-    private Quaternion closedRotation;
-    private Quaternion openRotation;
+    [Header("Animal Proximity Scan")]
+    [Tooltip("Seconds between searches for farm animal agents and gate proximity updates.")]
+    [SerializeField] private float scanEverySeconds = 0.6f;
 
-    private bool isOpen;
-    private float closeTimer;
+    private Vector3 leftClosedPosition;
+    private Vector3 rightClosedPosition;
+    private Vector3 doorwayPosition;
+    private bool hasGates;
+    private float openness;
+    private float nextScan;
+    private int gateAreaBit;
+
+    private readonly List<Animal> animals = new();
 
     private void Start()
     {
-        closedRotation = transform.localRotation;
-        openRotation = closedRotation *
-            Quaternion.Euler(0f, openAngle, 0f);
+        if (!leftGate) leftGate = FindNamedGate("fencegatel");
+        if (!rightGate) rightGate = FindNamedGate("fencegater");
+
+        hasGates = leftGate && rightGate;
+
+        if (!hasGates)
+        {
+            Debug.LogWarning("Assign FenceGate L and FenceGate R.", this);
+        }
+        else
+        {
+            leftClosedPosition =
+                transform.InverseTransformPoint(leftGate.position);
+
+            rightClosedPosition =
+                transform.InverseTransformPoint(rightGate.position);
+
+            doorwayPosition = gateCenter
+                ? transform.InverseTransformPoint(gateCenter.position)
+                : (leftClosedPosition + rightClosedPosition) * 0.5f;
+        }
+
+        
+
+        RefreshAnimalsAndAreaMasks();
     }
 
     private void Update()
     {
-        bool animalApproaching = false;
-        Vector3 center =
-    transform.position +
-    transform.parent.TransformVector(detectionCenter);
+        if (Time.time >= nextScan)
+            RefreshAnimalsAndAreaMasks();
 
-        Collider[] nearby = Physics.OverlapBox(
-            center,
-            detectionSize * 0.5f,
-            transform.parent.rotation
-        );
+        if (!hasGates) return;
 
-        foreach (Collider col in nearby)
-        {
-            NavMeshAgent agent =
-                col.GetComponentInParent<NavMeshAgent>();
-            
+        float target = IsAnimalNearDoor() ? 1f : 0f;
 
-            if (agent == null || !agent.isOnNavMesh)
-                continue;
+        openness = Mathf.MoveTowards(
+            openness,
+            target,
+            Time.deltaTime / Mathf.Max(0.05f, secondsToOpen));
 
-            if (agent == null || !agent.isOnNavMesh)
-                continue;
-            
-            if (agent.GetComponent<FarmAnimal>() == null)
-                continue;
+        float distance = Mathf.SmoothStep(0f, slideDistance, openness);
 
-            bool moving =
-                agent.pathPending ||
-                (agent.hasPath &&
-                 !agent.isStopped &&
-                 agent.remainingDistance >
-                 agent.stoppingDistance + 0.1f);
+        leftGate.position = transform.TransformPoint(
+            leftClosedPosition + Vector3.left * distance);
 
-            if (moving)
-            {
-                animalApproaching = true;
-                break;
-            }
-        }
-
-        if (animalApproaching)
-        {
-            isOpen = true;
-            closeTimer = closeDelay;
-        }
-        else if (isOpen)
-        {
-            closeTimer -= Time.deltaTime;
-
-            if (closeTimer <= 0f)
-                isOpen = false;
-        }
-
-        Quaternion targetRotation =
-            isOpen ? openRotation : closedRotation;
-
-        transform.localRotation = Quaternion.RotateTowards(
-            transform.localRotation,
-            targetRotation,
-            speed * Time.deltaTime
-        );
+        rightGate.position = transform.TransformPoint(
+            rightClosedPosition + Vector3.right * distance);
     }
 
-   
-private void OnDrawGizmosSelected()
-{
-    if (transform.parent == null) return;
+    private void RefreshAnimalsAndAreaMasks()
+    {
+        nextScan = Time.time + Mathf.Max(0.15f, scanEverySeconds);
+        animals.Clear();
 
-    Gizmos.color = Color.yellow;
+        foreach (NavMeshAgent agent in
+            FindObjectsByType<NavMeshAgent>(FindObjectsSortMode.None))
+        {
+            if (!agent) continue;
 
-    Vector3 center =
-        transform.position +
-        transform.parent.TransformVector(detectionCenter);
+            Animal animal = agent.GetComponentInParent<Animal>();
+            bool isAnimal = animal != null && animal.Team == GameConstants.Team.Farm;
 
-    Matrix4x4 oldMatrix = Gizmos.matrix;
+            if (gateAreaBit != 0)
+            {
+                int wanted = isAnimal
+                    ? agent.areaMask | gateAreaBit
+                    : agent.areaMask & ~gateAreaBit;
 
-    Gizmos.matrix = Matrix4x4.TRS(
-        center,
-        transform.parent.rotation,
-        Vector3.one
-    );
+                if (agent.areaMask != wanted)
+                    agent.areaMask = wanted;
+            }
 
-    Gizmos.DrawWireCube(Vector3.zero, detectionSize);
+            if (isAnimal && !animals.Contains(animal))
+                animals.Add(animal);
+        }
+    }
 
-    Gizmos.matrix = oldMatrix;
-}
+    private bool IsAnimalNearDoor()
+    {
+        Vector3 door = transform.TransformPoint(doorwayPosition);
+        float maxDistanceSquared =
+            openWhenAnimalWithin * openWhenAnimalWithin;
 
+        foreach (Animal animal in animals)
+        {
+            if (!animal ||
+                !animal.gameObject.activeInHierarchy ||
+                animal.Down ||
+                animal.Team != GameConstants.Team.Farm)
+                continue;
+
+            Vector3 difference = animal.transform.position - door;
+            difference.y = 0f;
+
+            if (difference.sqrMagnitude <= maxDistanceSquared)
+                return true;
+        }
+
+        return false;
+    }
+
+    private Transform FindNamedGate(string normalizedName)
+    {
+        foreach (Transform part in
+            GetComponentsInChildren<Transform>(true))
+        {
+            string key = part.name
+                .Replace(" ", "")
+                .Replace("_", "")
+                .Replace("-", "")
+                .ToLowerInvariant();
+
+            if (key == normalizedName)
+                return part;
+        }
+
+        return null;
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Vector3 center;
+
+        if (gateCenter)
+            center = gateCenter.position;
+        else if (leftGate && rightGate)
+            center = (leftGate.position + rightGate.position) * 0.5f;
+        else
+            return;
+
+        Gizmos.color = Color.cyan;
+        Gizmos.DrawWireSphere(center, openWhenAnimalWithin);
+    }
 }

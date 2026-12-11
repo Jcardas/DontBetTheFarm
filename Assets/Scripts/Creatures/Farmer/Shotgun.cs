@@ -1,12 +1,12 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-// The farmer's own attack, on Space (PlayerControls): a double-barrel that sprays a flat fan of pellets toward the cursor.
-// Two shells, then a reload. It works whether or not he is selected, but a knocked-out farmer can't fire.
-// His automatic melee (Fighter) keeps running alongside it.
-[RequireComponent(typeof(Creature), typeof(AudioSource))]
+/// <summary>
+/// Fires a level and raised pellet spread so ground and airborne targets can be hit, sharing a two-shell reload between automatic and cursor-aimed shots.
+/// Attach it to the Farmer prefab; Farmer.PerformAttack and PlayerControls share its attack, tracer, sound, and reload feedback.
+/// </summary>
+[RequireComponent(typeof(Creature))]
 public class Shotgun : MonoBehaviour
 {
     const int MaxShells = 2;
@@ -14,16 +14,18 @@ public class Shotgun : MonoBehaviour
 
     enum State { Ready, Reloading }
 
-    [Tooltip("Pellets per shot, spread evenly across the cone.")]
-    public int pellets = 6;
+    [Tooltip("Pellets in the level fan, spread evenly across the cone.")]
+    public int pellets = 7;
     [Tooltip("Width of the pellet fan, in degrees.")]
     public float coneDegrees = 30f;
+    [Tooltip("Extra pellets angled upward, spread across the same cone, so a shot can hit flying enemies and UFOs.")]
+    public int raisedPellets = 3;
+    [Tooltip("How far the raised pellets angle up, in degrees.")]
+    public float raisedDegrees = 15f;
     [Tooltip("How far a pellet flies, from the muzzle.")]
-    public float range = 8f;
+    public float range = 12f;
     [Tooltip("Damage each pellet does to the first enemy it hits.")]
-    public int pelletDamage = 6;
-    [Tooltip("Metres each pellet pushes the enemy it hits, along the pellet's flight.")]
-    public float knockback = 1.5f;
+    public int pelletDamage = 5;
     [Tooltip("Seconds from one shot until the next is allowed, while shells are left.")]
     public float shotCooldown = 0.3f;
     [Tooltip("Seconds to reload both shells once they are spent.")]
@@ -34,16 +36,21 @@ public class Shotgun : MonoBehaviour
     public float tracerSeconds = 0.06f;
     [Tooltip("Material for the pellet streaks.")]
     public Material tracer;
+    [Tooltip("AudioSource on the farmer that plays the shot sound.")]
+    public AudioSource audioSource;
     [Tooltip("Played on every shot that fires.")]
-    public AudioClip shot;
+    public SoundObject shot;
+    [Tooltip("Where the reload ring floats while he reloads: metres to the right of him on screen, and up.")]
+    public Vector2 reloadRingOffset = new Vector2(0.9f, 1.3f);
+    [Tooltip("Color used for the farmer's reload progress ring.")]
+    public Color reloadTint = new Color(1f, 0.75f, 0.2f);
 
     Creature self;
     ToyBob toy;
-    AudioSource audioSource;
     State state;
     int shells = MaxShells;
     float nextShot, reloadedAt;
-    readonly HashSet<Creature> pushed = new();
+    ProgressRing reloadRing;
 
     public int Shells => shells;
     public bool Reloading => state == State.Reloading;
@@ -53,11 +60,31 @@ public class Shotgun : MonoBehaviour
     {
         self = GetComponent<Creature>();
         toy = GetComponentInChildren<ToyBob>();
-        audioSource = GetComponent<AudioSource>();
+    }
+
+    // The reload shows on a copy of his work ring beside him, so the cursor stays free for orders.
+    void Start()
+    {
+        var work = GetComponent<ProgressRing>();
+        if (work == null || work.fill == null) return;
+        var holder = new GameObject("ReloadRing");
+        holder.SetActive(false); // the copy's Awake waits until its fill is set
+        holder.transform.SetParent(transform, false);
+        var view = Instantiate(work.fill.transform.parent.gameObject, holder.transform);
+        reloadRing = holder.AddComponent<ProgressRing>();
+        reloadRing.fill = view.transform.Find(work.fill.name).GetComponent<UnityEngine.UI.Image>();
+        holder.SetActive(true);
     }
 
     void Update()
     {
+        if (reloadRing && Reloading && !self.Down)
+        {
+            reloadRing.Set(ReloadProgress, reloadTint);
+            if (Camera.main) reloadRing.fill.transform.parent.position = transform.position
+                + Camera.main.transform.right * reloadRingOffset.x + Vector3.up * reloadRingOffset.y;
+        }
+
         if (state != State.Reloading || Time.time < reloadedAt) return;
         shells = MaxShells;
         state = State.Ready;
@@ -71,25 +98,42 @@ public class Shotgun : MonoBehaviour
         aim.y = 0f;
         if (aim.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(aim);
         Vector3 from = muzzle ? muzzle.position : transform.position + Vector3.up * ChestHeight;
-        pushed.Clear();
-        for (int i = 0; i < pellets; i++)
-        {
-            float angle = pellets == 1 ? 0f : Mathf.Lerp(-coneDegrees / 2f, coneDegrees / 2f, i / (pellets - 1f));
-            Vector3 direction = Quaternion.AngleAxis(angle, Vector3.up) * transform.forward;
-            Streak(from, Pellet(from, direction));
-        }
 
-        if (toy) toy.Bump();
-        if (shot) audioSource.PlayOneShot(shot);
+        Vector3 toAim = aimPoint - from;
+        Vector3 flatToAim = new Vector3(toAim.x, 0f, toAim.z);
+        Vector3 forward = flatToAim.sqrMagnitude > 0.25f && Vector3.Dot(flatToAim, transform.forward) > 0f
+            ? flatToAim.normalized
+            : transform.forward;
+
+        float targetPitch = flatToAim.sqrMagnitude > 0.01f
+            ? Mathf.Clamp(Mathf.Atan2(toAim.y, flatToAim.magnitude) * Mathf.Rad2Deg, -35f, 70f)
+            : 0f;
+
+        Spray(from, forward, pellets, targetPitch);
+        Spray(from, forward, raisedPellets, Mathf.Clamp(targetPitch + raisedDegrees, -35f, 75f));
+
+        if (toy) toy.Bump(SoundManager.Instance != null ? SoundManager.Instance.DefaultAttackSound : null);
+        if (shot) SoundManager.Instance?.PlaySFX(shot, audioSource);
         nextShot = Time.time + shotCooldown;
         if (--shells > 0) return;
         state = State.Reloading;
         reloadedAt = Time.time + reloadSeconds;
     }
 
-    // Flies through the farmer, his own animals and anyone already down; the first standing enemy takes the hit,
-    // and anything else solid (tree, barn, any building) stops the pellet. Returns where it ended.
-    // Damage stacks per pellet, but an enemy is pushed only once per shot, or point-blank it would fly pellets x knockback.
+    // One row of `count` pellets across the cone around `forward`, tilted `upDegrees` above level.
+    void Spray(Vector3 from, Vector3 forward, int count, float upDegrees)
+    {
+        Vector3 tilted = Quaternion.AngleAxis(-upDegrees, Vector3.Cross(Vector3.up, forward)) * forward;
+        for (int i = 0; i < count; i++)
+        {
+            float angle = count == 1 ? 0f : Mathf.Lerp(-coneDegrees / 2f, coneDegrees / 2f, i / (count - 1f));
+            Vector3 direction = Quaternion.AngleAxis(angle, Vector3.up) * tilted;
+            Streak(from, Pellet(from, direction));
+        }
+    }
+
+    // Flies through the farmer, his own animals and anyone already down; the first standing enemy (or enemy UFO)
+    // takes the hit, and anything else solid (tree, barn, any building) stops the pellet. Returns where it ended.
     Vector3 Pellet(Vector3 from, Vector3 direction)
     {
         var hits = Physics.RaycastAll(from, direction, range, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
@@ -97,6 +141,14 @@ public class Shotgun : MonoBehaviour
         foreach (var hit in hits)
         {
             if (hit.collider.transform.IsChildOf(transform)) continue;
+
+            var ufo = hit.collider.GetComponentInParent<UFO>();
+            if (ufo != null && ufo.CanBeShotDown && !ufo.Down)
+            {
+                ufo.TakeDamage(pelletDamage);
+                return hit.point;
+            }
+
             var target = hit.collider.GetComponentInParent<Creature>();
             if (target == null) return hit.point;
             if (target.Team == self.Team || target.Down)
@@ -105,7 +157,6 @@ public class Shotgun : MonoBehaviour
                 return hit.point;
             }
             target.TakeDamage(pelletDamage);
-            if (pushed.Add(target) && target.TryGetComponent(out NavMeshAgent agent) && agent.enabled && agent.isOnNavMesh) agent.Move(direction * knockback);
             return hit.point;
         }
         return from + direction * range;

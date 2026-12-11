@@ -1,30 +1,58 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+/// <summary>
+/// Pans and zooms the isometric camera from keyboard, edge-scroll, drag, and wheel input.
+/// Attach it to the camera rig and assign the view camera Transform; UIBlocker prevents world controls from stealing UI input.
+/// </summary>
 public class CameraController : MonoBehaviour
 {
     [Header("Pan Settings")] [SerializeField]
+    [Tooltip("Base camera-rig pan speed in world units per second.")]
     private float panSpeed = 25f;
 
-    // Multiplier for the drag panning speed. Adjust this value to make dragging faster or slower.
+    [Tooltip("Multiplier applied to the distance moved by middle-mouse dragging.")]
     [SerializeField] private float dragPanMultiplier = 1f;
 
+    [Tooltip("Base pan speed used while the pointer is at a screen edge.")]
     [SerializeField] private float edgePanSpeed = 20f;
+    [Tooltip("Width in screen pixels of the edge-scroll activation bands.")]
     [SerializeField] private float edgeBorderThickness = 15f;
+    [Tooltip("Fallback edge-scroll setting when the Options menu has not supplied a preference.")]
     [SerializeField] private bool useEdgeScrolling = false;
 
-    // Damping factor for smoothing the camera's panning movement.
-    // Higher values result in faster response to input.
+    [Tooltip("Exponential smoothing response for camera panning; higher values follow the target more quickly.")]
     [SerializeField] private float panDamping = 10f;
 
     [Header("Orthographic Zoom Settings")] [SerializeField]
+    [Tooltip("Orthographic size change for each mouse-wheel scroll tick.")]
     private float zoomStep = 2f;
 
+    [Tooltip("Smallest allowed orthographic size (closest zoom).")]
     [SerializeField] private float minOrthoSize = 4f;
+    [Tooltip("Largest allowed orthographic size (furthest zoom).")]
     [SerializeField] private float maxOrthoSize = 25f;
+    [Tooltip("Exponential smoothing response for zoom; higher values reach the target size more quickly.")]
     [SerializeField] private float zoomDamping = 10f;
 
+    [Tooltip("Minimum world X coordinate for the camera rig.")]
+    [SerializeField] private float minX = -10f;
+    [Tooltip("Maximum world X coordinate for the camera rig.")]
+    [SerializeField] private float maxX = 10f;
+    [Tooltip("Minimum world Z coordinate for the camera rig (named Y for historical Inspector compatibility).")]
+    [SerializeField] private float minY = -10f;
+    [Tooltip("Maximum world Z coordinate for the camera rig (named Y for historical Inspector compatibility).")]
+    [SerializeField] private float maxY = 10f;
+    
+    public float MinOrthoSize => minOrthoSize;
+    public float MaxOrthoSize => maxOrthoSize;
+    public float CurrentOrthoSize => _cam != null ? _cam.orthographicSize : minOrthoSize;
+    public Camera Camera => _cam;
+
+
+
     [Header("Camera Reference")] [SerializeField]
+    [Tooltip("Transform carrying the view Camera. If empty, Camera.main is used when available.")]
     private Transform cameraTransform;
 
     /// <summary>
@@ -147,11 +175,20 @@ public class CameraController : MonoBehaviour
     private void OnPanPerformed(InputAction.CallbackContext ctx) => _moveInput = ctx.ReadValue<Vector2>();
     private void OnPanCanceled(InputAction.CallbackContext ctx) => _moveInput = Vector2.zero;
 
-    private void OnZoomPerformed(InputAction.CallbackContext ctx) => _zoomAccumulator += ctx.ReadValue<float>();
-    private void OnZoomCanceled(InputAction.CallbackContext ctx) => _zoomAccumulator = 0f;
+    private void OnZoomPerformed(InputAction.CallbackContext ctx)
+    {
+        if (UIBlocker.IsPointerOverUI())
+        {
+            _zoomAccumulator = 0f;
+            return;
+        }
+
+        _zoomAccumulator += ctx.ReadValue<float>();
+    }    private void OnZoomCanceled(InputAction.CallbackContext ctx) => _zoomAccumulator = 0f;
 
     private void OnDragStarted(InputAction.CallbackContext ctx)
     {
+        if (UIBlocker.IsPointerOverUI()) return;
         StartDragging();
     }
 
@@ -165,6 +202,18 @@ public class CameraController : MonoBehaviour
     /// </summary>
     private void Update()
     {
+        if (UIBlocker.IsModalUIOpen)
+        {
+            _zoomAccumulator = 0f;
+            _isEdgeScrolling = false;
+            return;
+        }
+
+        if (UIBlocker.IsPointerOverUI())
+        {
+            _zoomAccumulator = 0f;
+        }
+
         if (_isDragging)
         {
             HandleDragPan();
@@ -175,6 +224,7 @@ public class CameraController : MonoBehaviour
         }
 
         HandleZoomToCursor();
+        ClampCameraPosition();
         ApplyMovement();
     }
 
@@ -197,7 +247,10 @@ public class CameraController : MonoBehaviour
         // If the camera is being dragged, we don't want to allow edge scrolling or keyboard panning to interfere.
         _isPanning = direction != Vector3.zero;
         _isEdgeScrolling = false;
-        if (useEdgeScrolling && !_isDragging && Mouse.current != null)
+        bool edgeScrollingEnabled = OptionsMenuController.Instance != null
+            ? OptionsMenuController.EdgeScrollEnabled
+            : useEdgeScrolling;
+        if (edgeScrollingEnabled && !_isDragging && Mouse.current != null)
         {
             Vector2 mousePos = Mouse.current.position.ReadValue();
             Vector3 edgeDir = Vector3.zero;
@@ -246,7 +299,8 @@ public class CameraController : MonoBehaviour
             }
         }
 
-        _targetPosition += direction * (panSpeed * Time.deltaTime);
+        float speedMultiplier = OptionsMenuController.CameraSpeedMultiplier;
+        _targetPosition += direction * (panSpeed * speedMultiplier * Time.deltaTime);
     }
 
     private void SetEdgePanCursor(int horizontalEdge, int verticalEdge)
@@ -326,9 +380,18 @@ public class CameraController : MonoBehaviour
         // Scale vertical mouse delta by verticalCorrectionFactor so 1 pixel of vertical drag 
         // tracks 1:1 with the ground under the cursor
         Vector3 dragMovement = (-right * mouseDelta.x + -forward * (mouseDelta.y * verticalCorrectionFactor))
-                               * unitsPerPixel * dragPanMultiplier;
+                               * unitsPerPixel * dragPanMultiplier * OptionsMenuController.CameraSpeedMultiplier;
 
         _targetPosition += dragMovement;
+    }
+
+    /// <summary>
+    /// Restricts the target position to the defined min and max bounds.
+    /// </summary>
+    private void ClampCameraPosition()
+    {
+        _targetPosition.x = Mathf.Clamp(_targetPosition.x, minX, maxX);
+        _targetPosition.z = Mathf.Clamp(_targetPosition.z, minY, maxY);
     }
 
     /// <summary>

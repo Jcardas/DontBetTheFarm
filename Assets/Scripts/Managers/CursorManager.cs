@@ -25,34 +25,40 @@ public enum CursorType
     Reload25,
     Reload50,
     Reload75,
-    Reload100
+    Reload100,
+    MoveTo,
+    OpenMenu,
+    AssignToPen,
+    EnterBarn,
+    Repair
 }
 
 /// <summary>
-/// Manages the cursor appearance and behavior in the game.
-/// This class allows for changing the cursor texture based on different game contexts,
-/// such as when hovering over interactive objects or during specific actions.
-/// It uses a singleton pattern to ensure only one instance exists and provides a public method to set the cursor type.
-/// 
+/// Maps gameplay cursor types to textures and hotspots, exposing the active cursor through a scene singleton.
+/// Add it to the gameplay scene and configure one CursorData entry for each cursor used by player controls and menus.
 /// </summary>
 public class CursorManager : MonoBehaviour
 {
     public static CursorManager Instance { get; private set; }
 
     /// <summary>
-    /// Struct to hold data for each cursor type, including the texture and hotspot position.
+    /// Maps a gameplay cursor type to its texture and pointer hotspot.
+    /// CursorManager reads these entries to display the appropriate cursor for interactions and navigation.
     /// </summary>
     [System.Serializable]
     public struct CursorData
     {
+        [Tooltip("Gameplay context that selects this cursor texture.")]
         public CursorType type;
+        [Tooltip("Texture displayed for this cursor type; an empty texture restores the system cursor.")]
         public Texture2D texture;
         
-        // The hotspot is the point within the cursor texture that will be used as the click point
+        [Tooltip("Pixel position within the texture used as the cursor's click point.")]
         public Vector2 hotspot;
     }
 
     // List of cursor data that can be set in the Unity Inspector
+    [Tooltip("Texture and hotspot mapping for the cursor types used by gameplay and menus.")]
     [SerializeField] private List<CursorData> cursorList;
     private Dictionary<CursorType, CursorData> _cursorDict;
     

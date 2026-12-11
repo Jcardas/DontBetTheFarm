@@ -29,8 +29,7 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 7417608769186464321}
+  m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1195607888028234962
@@ -46,37 +45,73 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaveManager
   waves:
-  - {fileID: 0}
-  spawnPoints:
-  - {fileID: 0}
---- !u!1 &7552948161487304703
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7417608769186464321}
-  m_Layer: 0
-  m_Name: WavesList
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7417608769186464321
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7552948161487304703}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -6.13802, y: 0, z: 41.02407}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 616755438231457464}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  - waveName: Level 1
+    specialEnemyPool: []
+    mutationPool: []
+    difficultyRating: 1
+    enemyPool:
+    - enemyPrefab: {fileID: 0}
+      weight: 0
+    spawnDelay: 0.5
+    batchSize: 1
+    flightTime: 5
+    maxOnScreenEnemies: 5
+  - waveName: Level 2
+    specialEnemyPool: []
+    mutationPool:
+    - mutation: {fileID: 11400000, guid: d072a8806c873c449a05b6d3f15b93a7, type: 2}
+      weight: 2
+    - mutation: {fileID: 11400000, guid: f730b7380f49e134c8aa7347bc062467, type: 2}
+      weight: 1
+    difficultyRating: 3
+    enemyPool: []
+    spawnDelay: 0.5
+    batchSize: 2
+    flightTime: 5
+    maxOnScreenEnemies: 5
+  - waveName: Level 3
+    specialEnemyPool:
+    - enemyPrefab: {fileID: 7615479752316722467, guid: 0d443a67776d340a491e531ff4d71df4, type: 3}
+      number: 1
+    mutationPool:
+    - mutation: {fileID: 11400000, guid: d072a8806c873c449a05b6d3f15b93a7, type: 2}
+      weight: 2
+    - mutation: {fileID: 11400000, guid: f730b7380f49e134c8aa7347bc062467, type: 2}
+      weight: 1
+    - mutation: {fileID: 11400000, guid: 10abea103baa71d4cb93c95f1db9f833, type: 2}
+      weight: 1
+    - mutation: {fileID: 11400000, guid: e1c062f48e897b44abb8c46cc79a7cd1, type: 2}
+      weight: 1
+    - mutation: {fileID: 11400000, guid: 641fb6d78ec57694b8329c7a16a0a1e6, type: 2}
+      weight: 1
+    difficultyRating: 5
+    enemyPool: []
+    spawnDelay: 0.5
+    batchSize: 3
+    flightTime: 5
+    maxOnScreenEnemies: 20
+  - waveName: Final Boss
+    specialEnemyPool:
+    - enemyPrefab: {fileID: 8930047177322382128, guid: 3261f4b11d8a8f24f85140676a23c299, type: 3}
+      number: 1
+    mutationPool:
+    - mutation: {fileID: 11400000, guid: d072a8806c873c449a05b6d3f15b93a7, type: 2}
+      weight: 2
+    - mutation: {fileID: 11400000, guid: f730b7380f49e134c8aa7347bc062467, type: 2}
+      weight: 1
+    - mutation: {fileID: 11400000, guid: 10abea103baa71d4cb93c95f1db9f833, type: 2}
+      weight: 1
+    - mutation: {fileID: 11400000, guid: e1c062f48e897b44abb8c46cc79a7cd1, type: 2}
+      weight: 1
+    - mutation: {fileID: 11400000, guid: 641fb6d78ec57694b8329c7a16a0a1e6, type: 2}
+      weight: 1
+    - mutation: {fileID: 11400000, guid: ed6ed41f8168ec342ae8e012a8262beb, type: 2}
+      weight: 1
+    difficultyRating: 8
+    enemyPool: []
+    spawnDelay: 0.5
+    batchSize: 1
+    flightTime: 5
+    maxOnScreenEnemies: 1
+  motherships: []
+  baseAlienPrefab: {fileID: 1989022934381298033, guid: 1e975b6e0486f9f49bdf3afa6ebe0588, type: 3}

@@ -47,10 +47,21 @@ MonoBehaviour:
   timePaused: 0
   currentDay: 0
   lengthOfHour: 10
+  currentTime: 0
   timePassed: 0
   starEmissionRate: 1000
   celestialRig: {fileID: 0}
   sunLight: {fileID: 0}
   moonLight: {fileID: 0}
   starSystem: {fileID: 0}
-  waveManager: {fileID: 0}
+  dayStartSound: {fileID: 11400000, guid: 3874d554359cc0b4a8a9fc8c3a2b3299, type: 2}
+  nightStartSound: {fileID: 11400000, guid: 25e303711d33d9e46b631724c4ef3356, type: 2}
+  dayMusic: {fileID: 11400000, guid: abfa62aa1746dc94abbed98318635710, type: 2}
+  nightMusic: {fileID: 11400000, guid: fff29a0c2ceced841932e11bc6173f0a, type: 2}
+  dayAmbientSounds:
+  - {fileID: 11400000, guid: ac69c8d439b0448f7a5f84eb5099d7dc, type: 2}
+  nightAmbientSounds:
+  - {fileID: 11400000, guid: 0d6f27f4b82ea4956911aefb382f9b42, type: 2}
+  transitionAmbientDelay: 5
+  minAmbientInterval: 5
+  maxAmbientInterval: 20

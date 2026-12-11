@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 648ab8f84157c384ba07347834213586, type: 3}
+  m_Name: Antenna
+  m_EditorClassIdentifier: Assembly-CSharp::MutationData
+  mutationName: Antenna
+  mutationCost: 5
+  difficultyRating: 1
+  allowedSlots: -1
+  pairedPrefab: 0
+  prefab: {fileID: 5324089482644020415, guid: 9747bf84f89b44f4aaee63513981e154, type: 3}
+  prefabSprite: {fileID: -3892537948950645436, guid: 1c0fbe938f6a93f45a4592f3dfaf1cf6, type: 3}
+  localScale: 0.1
+  grantedCapabilities: 0
+  bonusMaxHealth: 10
+  damageResistance: 0
+  bonusMoveSpeed: 0
+  bonusAttackDamage: 0
+  bonusAttackRange: 2
+  bonusAttackSpeed: 0
+  bonusViewRadius: 2
+  overridesAttack: 0
+  extraDescription: 
