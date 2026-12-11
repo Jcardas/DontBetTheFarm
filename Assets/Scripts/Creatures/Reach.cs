@@ -3,6 +3,10 @@ using UnityEngine.AI;
 
 // Shared "walk up to that thing" helpers. Targets are measured to the nearest face of their collider,
 // so a big barn and a small alien both count as reached when you are standing next to them.
+/// <summary>
+/// Shared collider-distance and NavMesh approach helpers for creature movement and combat.
+/// CreatureBrain and Gatherer use these methods to reach collider surfaces instead of unreachable object centres.
+/// </summary>
 public static class Reach
 {
     // Flat distance from a point to the nearest face of `target`. 0 when the point is inside it.

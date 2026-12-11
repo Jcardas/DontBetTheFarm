@@ -4,32 +4,54 @@ using UnityEngine.Audio;
 using UnityEngine.Rendering;
 using UnityEngine.Serialization;
 
+/// <summary>
+/// Provides shared music, SFX, ambient playback, mixer volume controls, and default sound assets.
+/// Add one to the gameplay scene and assign its mixer, source channels, and SoundObject defaults used by creatures and UI.
+/// </summary>
 public class SoundManager : MonoBehaviour
 {
     public static SoundManager Instance { get; private set; }
     
+    [Tooltip("Mixer whose exposed Master, Music, SFX, and Ambient volume parameters are controlled by this manager.")]
     [SerializeField] private AudioMixer mainAudioMixer;
 
+    [Tooltip("AudioSource used for general sound effects and fallback creature sounds.")]
     [FormerlySerializedAs("sfxSource")] [SerializeField] private AudioSource mainSfxSource;
+    [Tooltip("AudioSource used for looping background music.")]
     [FormerlySerializedAs("musicSource")] [SerializeField] private AudioSource mainMusicSource;
+    [Tooltip("AudioSource used for one-shot environment ambience.")]
     [SerializeField] private AudioSource ambientSource;
 
+    [Tooltip("Initial music volume from 0 (silent) to 1 (full); applied to the exposed mixer parameter on startup.")]
     [SerializeField] private float musicVolume = 0.50f;
+    [Tooltip("Initial sound-effect volume from 0 (silent) to 1 (full); applied to the exposed mixer parameter on startup.")]
     [SerializeField] private float sfxVolume = 0.50f;
+    [Tooltip("Initial ambient volume from 0 (silent) to 1 (full); applied to the exposed mixer parameter on startup.")]
     [SerializeField] private float ambientVolume = 0.50f;
     private float uiVolume = 1f;
     
     [Header("Default Sound Effects")]
+    [Tooltip("Fallback footstep sound used when a creature has no footstep SoundObject assigned.")]
     [SerializeField] private SoundObject defaultFootstepSound;
+    [Tooltip("Fallback attack sound used when a creature has no attack SoundObject assigned.")]
     [SerializeField] private SoundObject defaultAttackSound;
+    [Tooltip("Fallback interaction sound used when a creature has no interaction SoundObject assigned.")]
     [SerializeField] private SoundObject defaultInteractSound;
+    [Tooltip("Sound played when a creature is selected without its own selection sound.")]
     [SerializeField] private SoundObject defaultSelectedSound;
+    [Tooltip("Fallback sound played when a creature is beamed down.")]
     [SerializeField] private SoundObject defaultBeamDownSound;
+    [Tooltip("Fallback sound played when a creature is beamed up.")]
     [SerializeField] private SoundObject defaultBeamUpSound;
+    [Tooltip("Sound played while chopping wood.")]
     [SerializeField] private SoundObject chopWoodSound;
+    [Tooltip("Sound played for a llama's spit attack.")]
     [SerializeField] private SoundObject llamaSpitSound;
+    [Tooltip("Sound played when a UI action is invalid or unaffordable.")]
     [SerializeField] private SoundObject uiInvalidSound;
+    [Tooltip("Sound played when Technology is deposited.")]
     [SerializeField] private SoundObject technologySound;
+    [Tooltip("Sound played when a newly researched mutation is brought to the barn.")]
     [SerializeField] private SoundObject newMutationSound;
     
     public SoundObject DefaultFootstepSound => defaultFootstepSound;
@@ -42,9 +64,13 @@ public class SoundManager : MonoBehaviour
     public SoundObject LlamaSpitSound => llamaSpitSound;
     
     [Header("UI Sound Effects")]
+    [Tooltip("Default click sound used by UI sound controllers.")]
     [SerializeField] private SoundObject defaultUIClickSound;
+    [Tooltip("Default hover sound used by UI sound controllers.")]
     [SerializeField] private SoundObject defaultUIHoverSound;
+    [Tooltip("Default sound played when a UI panel opens.")]
     [SerializeField] private SoundObject defaultUIOpenSound;
+    [Tooltip("Default sound played when a UI panel closes.")]
     [SerializeField] private SoundObject defaultUICloseSound;
     
     public SoundObject DefaultUIClickSound => defaultUIClickSound;

@@ -5,6 +5,10 @@ using UnityEngine.UI;
 // A small ring over a unit's head that fills while it works (chopping, harvesting).
 // The work calls Set every frame it runs, and a frame with no call hides the ring, so work that is cut short
 // (new order, a fight, knocked out) can't leave it showing. The farmer's reload shows on a copy beside him (Shotgun).
+/// <summary>
+/// Shows a world-space fill ring while a work or reload task reports progress.
+/// Assign its fill Image under a world-space canvas; Gatherer and Shotgun update the ring through Set.
+/// </summary>
 public class ProgressRing : MonoBehaviour
 {
     [Tooltip("The filled ring. Its parent is the world-space canvas that is shown or hidden.")]

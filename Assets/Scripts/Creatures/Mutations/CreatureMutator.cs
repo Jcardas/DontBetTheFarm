@@ -3,8 +3,16 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using UnityEngine;
 
+/// <summary>
+/// Replaces a creature's default socket visuals with mutation prefabs and registers any attached mutation behaviors.
+/// Add it to creature prefabs and configure socket bindings/default parts; Creature recalculates stats when mutations change.
+/// </summary>
 public class CreatureMutator : MonoBehaviour
 {
+    /// <summary>
+    /// Describes one attachment Transform and the optional original visual restored when its slot is empty.
+    /// Configure entries on the creature prefab so mutation parts and base meshes share the same socket locations.
+    /// </summary>
     [Serializable]
     public struct SocketSlot
     {
@@ -14,26 +22,40 @@ public class CreatureMutator : MonoBehaviour
         public GameObject defaultVisualPrefab;
     }
 
+    /// <summary>
+    /// Associates one mutation slot with all of its individual attachment sockets.
+    /// CreatureMutator uses the mapping to validate and instantiate parts on each compatible location.
+    /// </summary>
     [Serializable]
     public struct SocketBinding
     {
+        [Tooltip("Mutation slot represented by these sockets.")]
         public SlotType slotType;
         [Tooltip("List of individual sockets belonging to this slot, each with its own default visual.")]
         public List<SocketSlot> sockets;
     }
 
+    /// <summary>
+    /// Defines a mutation asset and slot combination applied when the creature initializes.
+    /// CreatureMutator expands flag combinations to equip the starting part in each selected slot.
+    /// </summary>
     [Serializable]
     public struct StartingMutation
     {
+        [Tooltip("Mutation asset equipped when this creature initializes.")]
         public MutationData mutation;
+        [Tooltip("Slot or slots to receive the starting mutation; flag combinations equip it in each selected slot.")]
         public SlotType slot;
     }
 
     [Header("Sockets Configuration")]
+    [Tooltip("Mappings from mutation slots to the creature's attachment points and their default visuals.")]
     [SerializeField] private List<SocketBinding> socketBindings = new List<SocketBinding>();
+    [Tooltip("Scale multiplier applied to mutation visuals attached to this creature's sockets.")]
     [SerializeField] private float socketScaleFactor = 1f;
 
     [Header("Default Loadout")]
+    [Tooltip("Mutations equipped automatically after default socket visuals are restored.")]
     [SerializeField] private List<StartingMutation> defaultMutations = new List<StartingMutation>();
 
     // Track active mutations and instances: Slot -> Data, Slot -> List of active GameObjects

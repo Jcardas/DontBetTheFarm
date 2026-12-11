@@ -4,6 +4,10 @@ using UnityEngine.UIElements;
 public enum MutationSlotType { Head, Back, Limbs, Tail }
 public enum MutationSlotState { Locked, Empty, Filled }
 
+/// <summary>
+/// Updates one UI Toolkit mutation slot between locked, empty, and filled visual states.
+/// MutationMenuManager constructs it from a slot element and supplies the filled-mutation UXML template.
+/// </summary>
 public class MutationSlotController
 {
     private VisualElement _root;

@@ -1,6 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Maintains team-indexed creature lookups and the list of aliens captured for barn research.
+/// Creature registers with it during its lifecycle, while Alien target searches and the player saucer query its collections.
+/// </summary>
 public class CreatureManager : MonoBehaviour
 {
     public static CreatureManager Instance { get; private set; }

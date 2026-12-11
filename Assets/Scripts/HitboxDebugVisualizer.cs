@@ -3,6 +3,10 @@ using UnityEngine;
 
 // Draws the building's active physics colliders alongside the renderer bounds used by MouseTarget and Order.BrokenAt,
 // so you can see in both Scene and Game view (with Gizmos enabled) which volume the mouse is actually hitting.
+/// <summary>
+/// Draws collider and renderer-bound gizmos used by mouse targeting and broken-building selection.
+/// Add it temporarily to a building while debugging pointer hit areas; its Inspector toggles control each wireframe set.
+/// </summary>
 public class HitboxDebugVisualizer : MonoBehaviour
 {
     [Tooltip("Draws green wireframes for every active Collider on this object and its children.")]

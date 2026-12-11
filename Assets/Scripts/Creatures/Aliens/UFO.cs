@@ -6,17 +6,24 @@ using UnityEngine.SceneManagement;
 // The abduction saucer. It flies to a knocked-out farm creature, beams it up and carries it off the map edge.
 // It flies in a straight line above everything by moving its transform, so it needs no NavMesh.
 // Implements IDamageable so the farmer's shotgun and ranged defenders can shoot it down before it escapes.
+/// <summary>
+/// Enemy saucer that abducts downed farm creatures and can be shot down by ranged defenders.
+/// Place it on a saucer prefab; AbductionManager dispatches it and CreatureBrain/Shotgun can target it through IDamageable.
+/// </summary>
 public class UFO : MonoBehaviour, IDamageable
 {
     protected enum State { Idle, Approach, Beam, Carry, Leave }
 
     [Header("Health & Combat")]
+    [Tooltip("Health remaining before the saucer is shot down.")]
     [SerializeField] protected int maxHealth = 40;
     [Tooltip("Optional explosion prefab. If left empty, a built-in particle burst spawns automatically.")]
     [SerializeField] protected GameObject destroyedEffectPrefab;
 
     [Header("Flight")]
+    [Tooltip("Movement speed while approaching targets or leaving the map.")]
     [SerializeField] protected float flySpeed = 2f;
+    [Tooltip("Height above a ground waypoint maintained during flight.")]
     [SerializeField] protected float hoverHeight = 3.5f;
 
     [Header("Beam")]
@@ -26,13 +33,19 @@ public class UFO : MonoBehaviour, IDamageable
     [SerializeField] protected float liftTime = 5f;
     [Tooltip("Where a body rides under the hull, and how much it shrinks to fit.")]
     [SerializeField] protected Vector3 storedOffset = new(0f, -0.4f, 0f);
+    [Tooltip("Scale multiplier applied to the abducted creature while it is carried.")]
     [SerializeField] protected float storedScale = 0.5f;
 
     [Header("Flight Audio")]
+    [Tooltip("Looping engine sound played while the saucer is moving.")]
     [SerializeField] private SoundObject engineLoopSound;
+    [Tooltip("Looping sound played while a creature is being lifted by the beam.")]
     [SerializeField] private SoundObject abductionLoopSound;
+    [Tooltip("One-shot sound played when the saucer is destroyed.")]
     [SerializeField] private SoundObject explodeSound;
+    [Tooltip("Optional AudioSource for the engine loop; a suitable source is created when empty.")]
     [SerializeField] private AudioSource engineAudioSource;
+    [Tooltip("Optional AudioSource for the abduction loop; a suitable source is created when empty.")]
     [SerializeField] private AudioSource abductionAudioSource;
 
     // Creatures enemy saucers took off the map, oldest first.

@@ -1,5 +1,9 @@
 using UnityEditor;
 
+/// <summary>
+/// Customizes the AnimalPen Inspector by showing starting-animal assignments only for starting pens.
+/// All other serialized pen settings remain editable through Unity's default property fields.
+/// </summary>
 [CustomEditor(typeof(AnimalPen))]
 public class AnimalPenEditor : Editor
 {

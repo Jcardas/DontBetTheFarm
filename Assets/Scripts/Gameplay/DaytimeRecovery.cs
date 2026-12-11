@@ -4,6 +4,10 @@ using UnityEngine.SceneManagement;
 // Daytime recovery from playtest feedback: at daybreak every downed farm animal gets back up with 1 HP, and while
 // it is day every standing farm unit slowly heals. Reads TimeManager only (it is being reworked; don't depend on more).
 // Spawns itself in any scene that has a TimeManager, so no scene or prefab edit is needed.
+/// <summary>
+/// Applies the daytime recovery rules to active farm units and revives downed animals at dawn.
+/// It creates itself when a scene with TimeManager loads and uses Selectable, Creature, and UFO abduction state to find eligible units.
+/// </summary>
 public class DaytimeRecovery : MonoBehaviour
 {
     public const float SecondsPerHealthPoint = 2f; // daytime regen: 1 HP every 2 s

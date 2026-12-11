@@ -1,11 +1,18 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
+/// <summary>
+/// Builds the main-menu mutation slot view from UI Toolkit templates.
+/// Assign the menu UIDocument and both slot templates; each created slot is wired to a MutationSlotController.
+/// </summary>
 public class MutationMenuManager : MonoBehaviour
 {
     [Header("UI References")]
+    [Tooltip("UI Toolkit document containing the slot-container element.")]
     [SerializeField] private UIDocument menuDocument;
+    [Tooltip("UXML template instantiated once for each mutation slot.")]
     [SerializeField] private VisualTreeAsset slotTemplate;
+    [Tooltip("UXML template used to display a mutation equipped in a slot.")]
     [SerializeField] private VisualTreeAsset filledMutationTemplate;
 
     private void Start()

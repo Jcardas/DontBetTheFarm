@@ -1,12 +1,20 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+/// <summary>
+/// Fades the intact barn visual when it occludes a creature beneath the pointer and ignores its colliders during raycasts.
+/// Add it to the barn root and assign the intact visual, transparent material, and game camera used for pointer tests.
+/// </summary>
 public class BarnHoverReveal : MonoBehaviour
 {
+    [Tooltip("Intact barn visual whose renderers are swapped while it occludes a creature.")]
     [SerializeField] private GameObject intactVisual;
+    [Tooltip("Transparent material assigned to intact renderers while a creature is hidden behind the barn.")]
     [SerializeField] private Material transparentMaterial;
+    [Tooltip("Camera used to raycast from the pointer and test creature occlusion; defaults to Camera.main.")]
     [SerializeField] private Camera gameCamera;
 
+    [Tooltip("Seconds between refreshes of the active Creature list used for occlusion checks.")]
     [SerializeField, Min(0.1f)]
     private float creatureRefreshInterval = 0.5f;
 

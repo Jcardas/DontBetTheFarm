@@ -4,6 +4,10 @@ using UnityEngine.AI;
 using UnityEngine.UIElements;
 using UnityEngine.InputSystem;
 
+/// <summary>
+/// Presents captured aliens and lets the player inspect and unlock their mutation assets in the barn.
+/// Assign its UI Toolkit document, preview stage, and templates; CreatureManager supplies captured creatures and MutationUnlockManager records discoveries.
+/// </summary>
 public class BarnResearchUIController : MonoBehaviour
 {
     private const float DragThreshold = 8f;
@@ -11,16 +15,23 @@ public class BarnResearchUIController : MonoBehaviour
     public bool IsMenuOpen => gameObject.activeSelf;
 
     [Header("UI & Sub-Templates")]
+    [Tooltip("UI Toolkit document containing the captured-alien research interface.")]
     [SerializeField] private UIDocument barnUIDocument;
+    [Tooltip("UXML template used to display a mutation icon in a slot or inventory list.")]
     [SerializeField] private VisualTreeAsset mutationIconTemplate;          // MutationIcon.uxml
+    [Tooltip("UXML template used for selected mutation cards in the research checkout.")]
     [SerializeField] private VisualTreeAsset selectedMutationCardTemplate;  // SelectedMutationContainer.uxml
 
     [Header("3D Preview Stage")]
+    [Tooltip("Transform where the inspected alien preview is instantiated and rotated.")]
     [SerializeField] private Transform previewSpawnPoint;
+    [Tooltip("Camera used to render the inspected alien into the preview texture.")]
     [SerializeField] private Camera previewCamera;
+    [Tooltip("RenderTexture displayed in the captured-alien preview viewport.")]
     [SerializeField] private RenderTexture previewRenderTexture;
 
     [Header("Captured Aliens in Barn")]
+    [Tooltip("Local UI cache of the creatures currently registered as captured by CreatureManager.")]
     [SerializeField] private List<Creature> capturedAliens = new();
 
     [Header("Play Mode Testing")]

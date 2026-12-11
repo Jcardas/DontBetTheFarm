@@ -3,6 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
+/// <summary>
+/// Player's primary farm unit, combining creature AI, work/revival orders, and the shotgun's ranged attack.
+/// Its prefab requires Selectable, Gatherer, and Shotgun components so player orders and combat can be handled together.
+/// </summary>
 [RequireComponent(typeof(Selectable), typeof(Gatherer), typeof(Shotgun))]
 public class Farmer : Creature, IContextInteractable
 {

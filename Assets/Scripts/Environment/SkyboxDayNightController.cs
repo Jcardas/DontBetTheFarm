@@ -1,17 +1,27 @@
 using UnityEngine;
 
+/// <summary>
+/// Updates the camera background, ambient light, fog, and sun/moon lighting from the in-game clock.
+/// Add it to the environment lighting controller and assign the scene lights and day-cycle gradients/curves.
+/// </summary>
 public class SkyboxDayNightController : MonoBehaviour
 {
     [Header("Lights")]
+    [Tooltip("Directional light driven by the sun intensity and color curves.")]
     [SerializeField] private Light sunLight;
+    [Tooltip("Directional light driven by the moon intensity curve.")]
     [SerializeField] private Light moonLight;
 
     [Header("Day / Night Gradients (0 = Midnight, 0.25 = 6AM, 0.5 = Noon, 0.75 = 6PM)")]
+    [Tooltip("Camera background color over the normalized 24-hour cycle.")]
     [SerializeField] private Gradient skyBackgroundColor;
+    [Tooltip("Flat ambient scene color over the normalized 24-hour cycle.")]
     [SerializeField] private Gradient ambientLightColor;
+    [Tooltip("Sun light color over the normalized 24-hour cycle.")]
     [SerializeField] private Gradient sunLightColor;
 
     [Header("Light Intensity Curves")]
+    [Tooltip("Sun brightness over the normalized 24-hour cycle; key times use the same fractions as the gradients above.")]
     [SerializeField] private AnimationCurve sunIntensity = new AnimationCurve(
         new Keyframe(0.00f, 0.00f),
         new Keyframe(0.23f, 0.00f),
@@ -21,6 +31,7 @@ public class SkyboxDayNightController : MonoBehaviour
         new Keyframe(1.00f, 0.00f)
     );
 
+    [Tooltip("Moon brightness over the normalized 24-hour cycle; key times use the same fractions as the gradients above.")]
     [SerializeField] private AnimationCurve moonIntensity = new AnimationCurve(
         new Keyframe(0.00f, 0.40f),
         new Keyframe(0.22f, 0.40f),

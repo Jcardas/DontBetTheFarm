@@ -3,6 +3,10 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
+/// <summary>
+/// Wires main-menu buttons to gameplay, options, tutorial, and application exit actions.
+/// Add it beside the menu UIDocument and assign the optional overlays and turntable preview root.
+/// </summary>
 [RequireComponent(typeof(UIDocument))]
 public class MainMenuController : MonoBehaviour
 {
@@ -11,12 +15,15 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private string playButtonSceneToRedirectTo = "Farm";
 
     [Header("Optional Overlay Panels")]
+    [Tooltip("Optional UI Toolkit options document toggled when no OptionsMenuController singleton is present.")]
     [SerializeField] private UIDocument optionsModalDocument;
+    [Tooltip("Tutorial slides modal opened by the menu's tutorial button.")]
     [SerializeField] private TutorialModalController tutorialModalController;
 
     [Header("3D Animal Preview Turntable (Optional)")]
     [Tooltip("Root Transform of the creature displayed by MenuPreviewRenderTexture.")]
     [SerializeField] private Transform previewCreatureRoot;
+    [Tooltip("Unscaled degrees per second used to rotate the menu creature preview.")]
     [SerializeField] private float turntableSpeed = 20f;
 
     private UIDocument menuDocument;

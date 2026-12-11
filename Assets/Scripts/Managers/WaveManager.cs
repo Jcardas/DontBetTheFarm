@@ -4,6 +4,10 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
+/// <summary>
+/// Selects wave configurations, tracks active enemies, and directs motherships to spawn each night's enemies.
+/// Add it to the gameplay scene and assign Wave entries, Spawner instances, and the standard alien prefab.
+/// </summary>
 public class WaveManager : MonoBehaviour
 {
     public static WaveManager Instance { get; private set; }

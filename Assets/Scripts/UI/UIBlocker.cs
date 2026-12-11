@@ -4,6 +4,10 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
+/// <summary>
+/// Shared pointer and modal-state checks for uGUI and UI Toolkit overlays.
+/// Camera, building, and interaction controllers use it to prevent world input from passing through menus.
+/// </summary>
 public static class UIBlocker
 {
     private static readonly List<RaycastResult> s_UguiResults = new(16);

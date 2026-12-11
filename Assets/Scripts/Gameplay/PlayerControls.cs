@@ -5,15 +5,11 @@ using UnityEngine.AI;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// The player's mouse and keyboard. Nothing is picked at the start. Left-click only selects: click a unit to pick just it,
-// click a picked unit to drop it from the selection, double-click to pick every unit of its type on screen, or drag a box
-// around several (Shift-click toggles one unit, Shift-drag adds, Ctrl-click and Ctrl-drag drop). Left-clicking anything
-// that isn't a unit, or pressing Escape, drops everyone. Right-click the ground, a resource, an alien,
-// (for animals) a pen or (for the farmer) the barn to order the picked units there; with nobody picked (or on a broken
-// building), right-click opens its context menu (ContextInteractionManager). Ctrl+1..3 saves the picked units as a group,
-// 1..3 picks the group again (Shift+1..3 adds it). J toggles the Barn Research menu.
-// Space fires the farmer's shotgun toward the cursor.
-// The cursor shows what a right-click would do on whatever the mouse is over.
+/// <summary>
+/// Handles unit selection, grouped orders, hover/cursor feedback, and the farmer's manual shotgun input.
+/// Left-click selects or box-selects, Shift/Ctrl modify selection, right-click issues context-sensitive orders, Escape clears selection, Space fires, Ctrl+1-3/1-3 save and restore groups, and J opens barn research.
+/// It coordinates with Selectable, MouseTarget, UIBlocker, BuildingManager, and context menus.
+/// </summary>
 public class PlayerControls : MonoBehaviour
 {
     const float DragPixels = 8f;

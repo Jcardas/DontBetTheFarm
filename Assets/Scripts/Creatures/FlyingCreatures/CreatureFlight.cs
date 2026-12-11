@@ -1,6 +1,10 @@
 ﻿using UnityEngine;
 using UnityEngine.AI;
 
+/// <summary>
+/// Handles takeoff, airborne navigation, terrain clearance, landing, and combat swoops for a flying creature.
+/// It is added to Creature prefabs with the CanFly capability and coordinates movement with CreatureBrain and NavMeshAgent.
+/// </summary>
 [RequireComponent(typeof(Creature))]
 public class CreatureFlight : MonoBehaviour
 {
@@ -48,6 +52,7 @@ public class CreatureFlight : MonoBehaviour
     [SerializeField] private LayerMask groundMask = ~0;
 
     [Header("Ground Attack Swoop")]
+    [Tooltip("Flight pattern used when a melee flier attacks ground targets.")]
     [SerializeField] private GroundCombatStyle groundCombatStyle = GroundCombatStyle.SwoopAndClimbBetweenAttacks;
     [Tooltip("Height above ground when swooping down to attack a ground target.")]
     [SerializeField] private float swoopAttackHeight = 0.15f;

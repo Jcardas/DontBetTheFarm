@@ -3,6 +3,10 @@ using UnityEngine;
 
 // A farm unit the player can pick and order (farmer, cows, horses). Units with no orders keep running their own AI;
 // orders only override where they stand, what they work on or whom they fight. A knocked-out unit cannot stay selected.
+/// <summary>
+/// Tracks hover/selection state for a creature and forwards player orders to its CreatureBrain.
+/// Add it to selectable unit prefabs and assign the optional ring visuals used by the world-space highlight.
+/// </summary>
 [RequireComponent(typeof(Creature))]
 public class Selectable : MonoBehaviour
 {

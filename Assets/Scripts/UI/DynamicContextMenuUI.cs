@@ -4,23 +4,36 @@ using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using TMPro;
 
+/// <summary>
+/// Builds a world-anchored context menu from ContextMenuEventBus requests and follows the selected target on screen.
+/// Assign its panel, button container, action prefab, and text elements; ContextInteractionManager supplies the content.
+/// </summary>
 public class DynamicContextMenuUI : MonoBehaviour
 {
     [Header("UI References")]
+    [Tooltip("Root panel shown while the context menu is open.")]
     [SerializeField] private GameObject panelRoot;
+    [Tooltip("Transform parented by newly instantiated action buttons.")]
     [SerializeField] private Transform buttonContainer;
+    [Tooltip("Prefab used to render each context action.")]
     [SerializeField] private ContextActionButton buttonPrefab;
 
     [Header("Dynamic Text")]
+    [Tooltip("Optional label populated with the target's display name.")]
     [SerializeField] private TMP_Text titleText;
+    [Tooltip("Optional label populated with the target's current status.")]
     [SerializeField] private TMP_Text subtitleText;
 
     [Header("Disabled Button Styling")]
+    [Tooltip("Background tint applied when an action has no callback and cannot be performed.")]
     [SerializeField] private Color disabledBackgroundColor = new(0.28f, 0.28f, 0.28f, 0.85f);
+    [Tooltip("Text color applied when an action has no callback and cannot be performed.")]
     [SerializeField] private Color disabledTextColor = new(0.65f, 0.65f, 0.65f, 1f);
 
     [Header("Sizing & 3D Tracking")]
+    [Tooltip("Uniform scale applied to the menu panel.")]
     [SerializeField] private float menuScale = 1.35f;
+    [Tooltip("World-space offset from the target transform used to position the menu on screen.")]
     [SerializeField] private Vector3 worldOffset = new Vector3(0, 3f, 0);
 
     private Transform currentTarget;

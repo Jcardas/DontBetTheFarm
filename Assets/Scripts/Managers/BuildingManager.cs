@@ -8,23 +8,35 @@ using UnityEngine.AI;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
+/// <summary>
+/// Owns building placement, demolition, scene registration, and NavMesh refreshes.
+/// Add it to the gameplay scene, assign buildable prefabs and the ground raycast layer, and connect BuildMenu to this manager.
+/// </summary>
 public class BuildingManager : MonoBehaviour
 {
     [Header("Building Prefabs")]
+    [Tooltip("Buildable prefabs available to placement requests from the build menu.")]
     [SerializeField] private Buildable[] buildingPrefabs;
 
     [Header("References")]
+    [Tooltip("Camera used to raycast the pointer onto the building placement surface; defaults to Camera.main.")]
     [SerializeField] private Camera mainCamera;
+    [Tooltip("Only layers in this mask can receive placement and slope-check raycasts; include the walkable ground.")]
     [SerializeField] private LayerMask groundLayer;
     
     [Header("Placement Settings")]
+    [Tooltip("Minimum horizontal gap required between the bounds of two buildings, in metres.")]
     [SerializeField] private float minBuildingSpacing = 1f;
+    [Tooltip("Maximum distance for pointer raycasts while placing buildings.")]
     [SerializeField] private float maxRayDistance = 250f;
 
     [Header("Preview Colors")]
+    [Tooltip("Tint applied to the placement preview when the current position passes placement checks.")]
     [SerializeField] private Color validColor = new Color(0f, 1f, 0f, 0.5f);
+    [Tooltip("Tint applied to the placement preview when the current position is invalid.")]
     [SerializeField] private Color invalidColor = new Color(1f, 0f, 0f, 0.5f);
 
+    [Tooltip("NavMeshSurface rebuilt after placing or repairing a building.")]
     [SerializeField] private NavMeshSurface navMeshSurface;
 
     // List of all buildings in the scene, used for checking spacing between buildings

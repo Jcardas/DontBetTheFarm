@@ -2,13 +2,17 @@ using UnityEngine;
 
 // Holds the saucer's interior parking spot and exterior doorway threshold on the barn root, and forwards door
 // commands to whichever barn visual state is currently active.
+/// <summary>
+/// Defines the barn's saucer bay, door threshold, and elevated cruise waypoint, and forwards door commands.
+/// Add it to the barn root and assign its waypoint Transforms; PlayerSaucer uses these positions for its flight route.
+/// </summary>
 public class BarnHangar : MonoBehaviour
 {
     [Tooltip("Inside the barn where the saucer parks.")]
     [SerializeField] Transform bayPoint;
     [Tooltip("Directly in front of the barn doors at bay height.")]
     [SerializeField] Transform thresholdPoint;
-    [Tooltip("Height above the threshold where the saucer cruises above the barn roof.")]
+    [Tooltip("Vertical distance in metres from the threshold to the saucer's cruise waypoint above the barn roof.")]
     [SerializeField] float cruiseHeight = 5f;
 
     public Vector3 BayPosition => bayPoint ? bayPoint.position : transform.position;

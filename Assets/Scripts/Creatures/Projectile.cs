@@ -2,6 +2,10 @@ using UnityEngine;
 
 // A shot that flies to one target and hurts it on arrival, like the llama's spit. It homes in, so a moving target
 // can't dodge it, and it fizzles if the target is knocked out before it lands.
+/// <summary>
+/// Homes toward one IDamageable target, applies its launch damage on contact, and expires after a short timeout.
+/// Attach it to projectile prefabs instantiated by ranged creatures such as RangedAnimal.
+/// </summary>
 public class Projectile : MonoBehaviour
 {
     [Tooltip("Metres per second.")]

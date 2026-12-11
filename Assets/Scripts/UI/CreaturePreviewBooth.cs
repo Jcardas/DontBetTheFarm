@@ -2,11 +2,19 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
+/// <summary>
+/// Builds clean 3D creature previews and portraits for the pen's animal and breeding tabs.
+/// Assign its spawn point, preview camera, and RenderTexture; PenUIController and its tabs request live views and cached portraits.
+/// </summary>
 public class CreaturePreviewBooth : MonoBehaviour
 {
+    [Tooltip("Transform that anchors the temporary creature model in the preview scene.")]
     [SerializeField] private Transform spawnPoint;
+    [Tooltip("Camera used to render the live model and portrait captures.")]
     [SerializeField] private Camera previewCamera;
+    [Tooltip("RenderTexture displayed in the pen's creature preview viewport.")]
     [SerializeField] private RenderTexture liveRenderTexture;
+    [Tooltip("Degrees of model rotation per horizontal pointer pixel while dragging the preview.")]
     [SerializeField] private float dragSpinSpeed = 0.5f;
 
     private readonly SlotType[] _slots = { SlotType.Head, SlotType.Back, SlotType.Limbs, SlotType.Tail };

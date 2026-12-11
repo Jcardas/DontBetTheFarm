@@ -9,11 +9,18 @@ using UnityEditor;
 
 public enum ResourceType { Wood, Hay, Technology }
 
+/// <summary>
+/// Stores the shared Wood, Hay, and Technology totals and updates their TextMeshPro HUD labels.
+/// Add one to the gameplay scene and assign the three value labels, or use the expected HUD object names for automatic binding.
+/// </summary>
 [ExecuteAlways]
 public class ResourceManager : MonoBehaviour
 {
+    [Tooltip("TextMeshPro label showing the current Wood total; can be discovered by its HUD object name when empty.")]
     [SerializeField] private TMP_Text woodValue;
+    [Tooltip("TextMeshPro label showing the current Hay total; can be discovered by its HUD object name when empty.")]
     [SerializeField] private TMP_Text hayValue;
+    [Tooltip("TextMeshPro label showing the current Technology total; can be discovered by its HUD object name when empty.")]
     [SerializeField] private TMP_Text technologyValue;
     public static ResourceManager Instance { get; private set; }
     

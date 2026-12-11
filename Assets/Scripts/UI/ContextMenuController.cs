@@ -6,15 +6,24 @@ using UnityEngine.UI;
 using UnityEngine.InputSystem;
 #endif
 
+/// <summary>
+/// Presents context actions in a pooled, animated uGUI menu positioned beside the pointer.
+/// Assign its Canvas, layout references, and ContextButtonUI prefab; ContextMenuEventBus supplies actions and anchors.
+/// </summary>
 [RequireComponent(typeof(RectTransform))]
 [RequireComponent(typeof(CanvasGroup))]
 public class ContextMenuController : MonoBehaviour
 {
     [Header("References")]
+    [Tooltip("Canvas used to convert pointer coordinates into the menu's local position.")]
     [SerializeField] private Canvas parentCanvas;
+    [Tooltip("RectTransform of this menu; the controller sets its pivot and scale during display.")]
     [SerializeField] private RectTransform menuRect;
+    [Tooltip("Parent transform where pooled action buttons are created.")]
     [SerializeField] private RectTransform buttonContainer;
+    [Tooltip("CanvasGroup used to fade the menu and block raycasts while open.")]
     [SerializeField] private CanvasGroup canvasGroup;
+    [Tooltip("Button prefab initialized with each ContextActionData entry.")]
     [SerializeField] private ContextButtonUI buttonPrefab;
 
     [Header("Spawning & Clamping")]
@@ -24,7 +33,9 @@ public class ContextMenuController : MonoBehaviour
     [SerializeField] private Vector2 viewportPadding = new(12f, 12f);
 
     [Header("Animation Settings")]
+    [Tooltip("Unscaled seconds used by the menu's opening animation.")]
     [SerializeField, Min(0.01f)] private float openDuration = 0.22f;
+    [Tooltip("Unscaled seconds used by the menu's closing animation.")]
     [SerializeField, Min(0.01f)] private float closeDuration = 0.12f;
 
     [Tooltip("Overshoot/elastic curve for scale pop-in (evaluates 0 to 1 over openDuration).")]
@@ -34,8 +45,11 @@ public class ContextMenuController : MonoBehaviour
         new Keyframe(1f, 1f, -0.5f, 0f)
     );
 
+    [Tooltip("CanvasGroup alpha over normalized opening time.")]
     [SerializeField] private AnimationCurve openFadeCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+    [Tooltip("Menu scale over normalized closing time.")]
     [SerializeField] private AnimationCurve closeScaleCurve = AnimationCurve.EaseInOut(0f, 1f, 1f, 0.85f);
+    [Tooltip("CanvasGroup alpha over normalized closing time.")]
     [SerializeField] private AnimationCurve closeFadeCurve = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
 
     private readonly List<ContextButtonUI> _buttonPool = new();

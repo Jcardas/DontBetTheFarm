@@ -5,10 +5,15 @@ using UnityEngine;
 // Sends an enemy saucer for each knocked-out farm creature once it has been down for `delay` seconds, up to
 // `maxSaucers` at a time. Each saucer comes out of the mothership nearest its target and takes it back there.
 // The next night the motherships drop the stolen animals back on their spawn platforms as enemies.
+/// <summary>
+/// Dispatches enemy UFOs to abduct downed farm units and returns stolen animals as hostile wave members.
+/// Add one to the gameplay scene and assign its saucer and collar prefabs; it coordinates CreatureManager, WaveManager, and TimeManager.
+/// </summary>
 public class AbductionManager : MonoBehaviour
 {
     public static AbductionManager Instance { get; private set; }
 
+    [Tooltip("UFO prefab instantiated to collect a downed farm creature.")]
     [SerializeField] UFO saucerPrefab;
     [Tooltip("A collar prefab that is placed on abducted animals when they return as enemies.")]
     [SerializeField] GameObject collarPrefab;
@@ -16,6 +21,7 @@ public class AbductionManager : MonoBehaviour
     [SerializeField] float delay = 4f;
     [Tooltip("Cooldown seconds after a UFO is shot down before another saucer can be dispatched.")]
     [SerializeField] float shotDownRespawnCooldown = 12f;
+    [Tooltip("Maximum number of enemy saucers that may be active at once.")]
     [SerializeField] int maxSaucers = 1;
 
     readonly Dictionary<Creature, float> downSince = new();

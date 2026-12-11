@@ -4,20 +4,32 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using TMPro;
 
+/// <summary>
+/// Toggles the build panel and forwards field, pen, and demolition button requests to BuildingManager.
+/// Assign its panel, labels, buildable prefabs, and optional button references on the gameplay HUD.
+/// </summary>
 public class BuildMenu : MonoBehaviour
 {
     [Header("UI Elements")]
+    [Tooltip("Root build panel shown while the player chooses a structure.")]
     public GameObject buildMenu;
+    [Tooltip("Label on the button that opens or closes the build panel.")]
     public TMP_Text buildButtonText;
+    [Tooltip("Label updated to show whether demolition is active or can be started.")]
     public TMP_Text demolishButtonText;
 
     [Header("Optional Direct References (Auto-Found if Left Empty)")]
+    [Tooltip("Optional build-field Button; otherwise the component searches for BuildFieldButton.")]
     [SerializeField] private Button buildFieldButton;
+    [Tooltip("Optional build-pen Button; otherwise the component searches for BuildPenButton.")]
     [SerializeField] private Button buildPenButton;
+    [Tooltip("Optional demolish Button; otherwise the component searches for DemolishButton.")]
     [SerializeField] private Button demolishButton;
 
     [Header("Prefabs for buttons")]
+    [Tooltip("Wheat field prefab requested by the build-field button.")]
     [SerializeField] private Buildable fieldPrefab;
+    [Tooltip("Animal pen prefab requested by the build-pen button.")]
     [SerializeField] private Buildable penPrefab;
 
     private BuildingManager _buildingManager;

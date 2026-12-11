@@ -2,8 +2,10 @@ using UnityEngine;
 
 public enum OrderKind { Move, Work, Harvest, Attack, Repair, Pen, Barn, Revive, HealAnimal, Pet, ReviveFarmer }
 
-// One player order, read once from what was clicked so every picked unit gets the same order.
-// Each unit's Selectable decides what it means for that unit: a cow can't attack, so it walks there instead.
+/// <summary>
+/// Immutable description of one player command, including the resolved target or world point.
+/// PlayerControls creates it once from the pointer hit, then each Selectable forwards it to its CreatureBrain for unit-specific handling.
+/// </summary>
 public readonly struct Order
 {
     public readonly OrderKind kind;

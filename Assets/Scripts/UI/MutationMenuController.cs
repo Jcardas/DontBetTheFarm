@@ -1,13 +1,20 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+/// <summary>
+/// Controls the mutation menu panel and populates its selected-slot card list.
+/// Assign the panel, content Transform, and mutation card prefab referenced by its UI buttons.
+/// </summary>
 public class MutationMenuController : MonoBehaviour
 {
     [Header("UI References")]
+    [Tooltip("Root panel shown or hidden when the mutation menu is toggled.")]
     public GameObject mutationMenuPanel;
+    [Tooltip("Parent Transform cleared and filled with mutation cards for the selected slot.")]
     public Transform rightMutationContent;
 
     [Header("Prefabs")]
+    [Tooltip("Card prefab instantiated for each mutation displayed in the menu.")]
     public GameObject mutationCardPrefab;
 
     void Start()

@@ -12,43 +12,63 @@ public enum SlotType
     Tail  = 1 << 3  // 8
 }
 
+/// <summary>
+/// ScriptableObject definition for a creature mutation, including its visual part, compatible slots, and stat effects.
+/// CreatureMutator reads these assets when equipping parts; mutation menus use the same data for labels, icons, and costs.
+/// </summary>
 [CreateAssetMenu(fileName = "NewMutation", menuName = "Creatures/Mutation")]
 public class MutationData : ScriptableObject
 {
     [Header("Identity & Compatibility")]
+    [Tooltip("Name shown for this mutation in research and loadout interfaces.")]
     public string mutationName;
+    [Tooltip("Technology cost required to unlock or apply this mutation.")]
     public int mutationCost = 0;
+    [Tooltip("Difficulty added to a creature's wave rating while this mutation is equipped.")]
     [Min(0)] public int difficultyRating = 1;
     [Tooltip("Bitmask of slots where this part can legally attach (e.g. Limbs + Tail for Scythe)")]
     public SlotType allowedSlots; // Uses Flags enum
 
-    public bool pairedPrefab; // True if the prefab has two meshes (One named "Name"_L and one named "Name"_R) for left/right limbs like wings, false if the prefab has a single mesh for head, back, tail, or a single limb like a tentacle.
+    [Tooltip("Enable when the visual prefab contains separate _L and _R parts so CreatureMutator can keep the side matching each socket.")]
+    public bool pairedPrefab;
     
+    [Tooltip("Prefab instantiated under each compatible creature socket when equipped.")]
     public GameObject prefab;
 
     [Tooltip(
         "The sprite used in the UI to represent this mutation. It should be a square image with a transparent background, and the mutation should be centered in the image.")]
     public Sprite prefabSprite;
     
+    [Tooltip("Uniform scale multiplier for the instantiated mutation visual, before the creature's socket scale factor.")]
     public float localScale = 1f;
 
     [Header("Capabilities Granted")]
+    [Tooltip("Additional work, flight, or combat capabilities granted while equipped.")]
     public CreatureCapabilities grantedCapabilities;
 
     [Header("Stat Modifiers")]
+    [Tooltip("Flat health added to the creature's maximum health.")]
     public int bonusMaxHealth = 0;
-    [Range(0f, 100f)] public float damageResistance = 0f; // e.g. 20 = 20% damage reduction
-    public float bonusMoveSpeed = 0f;       // eg 2 = 2x faster
+    [Tooltip("Percentage of incoming damage prevented (0 to 100).")]
+    [Range(0f, 100f)] public float damageResistance = 0f;
+    [Tooltip("Flat movement speed added to the creature's base speed.")]
+    public float bonusMoveSpeed = 0f;
+    [Tooltip("Flat damage added to each default attack.")]
     public int bonusAttackDamage = 0;
-    public float bonusAttackRange = 0f;       // Tentacles (e.g., 0.5 = 50% longer)
-    public float bonusAttackSpeed = 0f;  // Tentacles (e.g., 0.8 = 20% faster)
-    public float bonusViewRadius = 0f;       // Antenna (spot enemies from further away)
+    [Tooltip("Flat distance added to the creature's attack range.")]
+    public float bonusAttackRange = 0f;
+    [Tooltip("Flat value added to the creature's attacks per second.")]
+    public float bonusAttackSpeed = 0f;
+    [Tooltip("Flat distance added to the creature's target-search radius.")]
+    public float bonusViewRadius = 0f;
 
     [Header("Attack Replacement (Optional)")]
+    [Tooltip("Mark when this mutation supplies a replacement attack instead of only modifying base attacks.")]
     public bool overridesAttack;              // True for Laser Eye or Fire Breath
     // public AttackType replacementAttackType;  // Melee, RangedLaser, RangedAoEFire
     
     [Header("Extra Description (Optional)")]
+    [Tooltip("Additional effect text shown in mutation descriptions.")]
     [TextArea(3, 10)] public string extraDescription; // e.g., "This mutation allows the creature to breathe fire, dealing AoE damage to enemies in front of it
     
     // Add inside MutationData.cs:

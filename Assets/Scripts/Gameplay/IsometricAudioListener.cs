@@ -1,9 +1,15 @@
 using UnityEngine;
 
+/// <summary>
+/// Keeps the scene's audio listener near the center of the isometric camera's ground view.
+/// Place it on the listener object and set the ground mask to terrain layers so zooming changes listener height without ray hits on props.
+/// </summary>
 public class IsometricAudioListener : MonoBehaviour
 {
     [Header("References")]
+    [Tooltip("Camera controller used to read the view camera and its zoom limits; falls back to Camera.main when absent.")]
     [SerializeField] private CameraController cameraController;
+    [Tooltip("Layers treated as ground by the center-screen raycast; exclude characters and foreground props.")]
     [SerializeField] private LayerMask groundMask;
 
     [Header("Listener Height Range")]
@@ -13,6 +19,7 @@ public class IsometricAudioListener : MonoBehaviour
     [SerializeField] private float maxHeightAboveGround = 12f;
 
     [Header("Smoothing")]
+    [Tooltip("Time in seconds used to smooth listener movement toward the camera's ground focus point.")]
     [SerializeField] private float followSmoothTime = 0.05f;
 
     private Camera _targetCamera;

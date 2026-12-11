@@ -1,6 +1,10 @@
 using UnityEngine;
 using UnityEngine.AI;
 
+/// <summary>
+/// Chooses targets and executes player orders for a creature prefab. It coordinates movement through NavMeshAgent,
+/// work through Gatherer, and optional aerial movement through CreatureFlight.
+/// </summary>
 [RequireComponent(typeof(Creature))]
 public class CreatureBrain : MonoBehaviour
 {

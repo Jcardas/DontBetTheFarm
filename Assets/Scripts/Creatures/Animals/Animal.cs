@@ -4,8 +4,8 @@ using System.Linq;
 using UnityEngine;
 
 /// <summary>
-/// A farm animal is a friendly creature that can be controlled by the farmer.
-/// It inherits from the Creature class and can be used to create different types of farm animals.
+/// A farm animal extends Creature with pen, breeding, healing, and revival behavior while remaining selectable and able to work.
+/// Animal variants inherit this component; its context actions connect downed animals to the farmer's Gatherer workflow.
 /// </summary>
 [RequireComponent(typeof(Selectable), typeof(Gatherer))]
 public class Animal : Creature, IContextInteractable
@@ -19,7 +19,9 @@ public class Animal : Creature, IContextInteractable
              "when it is abducted by a UFO and returns as an enemy.")]
     [SerializeField] protected float neckSize = 1f;
 
+    [Tooltip("Hay cost charged when breeding this animal in a pen.")]
     [SerializeField] protected int breedingCost;
+    [Tooltip("Hay cost charged when reviving or healing this animal.")]
     [SerializeField] protected int healCost;
 
     public bool PendingFarmRecruitment { get; private set; }

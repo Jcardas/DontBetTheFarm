@@ -4,6 +4,10 @@ using UnityEngine;
 // A creature also always shows a faint outline wherever something hides it from the camera,
 // so units behind the barn are never lost. Creature adds one to itself, and parts CreatureMutator adds later are
 // picked up the same frame; PlayerControls adds one to a building the first time it is hovered.
+/// <summary>
+/// Applies hidden, hovered, or selected outlines to creatures and buildings.
+/// Creature and Buildable components add it as needed; it refreshes mutation/building renderers and reads team colors from GameConstants.
+/// </summary>
 [DisallowMultipleComponent]
 public class Highlight : MonoBehaviour
 {

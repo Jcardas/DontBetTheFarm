@@ -4,15 +4,19 @@ using UnityEngine.AI;
 using UnityEngine.UIElements;
 
 /// <summary>
-/// Controls the 3D preview of a Creature in the UI, allowing players to stage mutations and see their effects before confirming changes.
-/// This component manages a separate preview instance of the Creature, applies staged mutations, and updates the UI to reflect pending stat changes. It does not affect the live Creature until the player confirms the changes
+/// Creates an isolated creature preview for staging mutation changes before applying them to a live creature.
+/// Assign its preview stage, camera, RenderTexture, and UIDocument; CreatureMutator applies staged visuals only after confirmation.
 /// </summary>
 public class CreaturePreviewController : MonoBehaviour
 {
     [Header("Stage References")]
+    [Tooltip("Transform where the temporary creature preview is instantiated and rotated.")]
     [SerializeField] private Transform previewSpawnPoint;
+    [Tooltip("Camera rendering the temporary creature preview.")]
     [SerializeField] private Camera previewCamera;
+    [Tooltip("RenderTexture displayed by the UI Toolkit creature viewport.")]
     [SerializeField] private RenderTexture previewRenderTexture;
+    [Tooltip("UI Toolkit document containing the creature viewport and confirmation controls.")]
     [SerializeField] private UIDocument uiDocument;
 
     private GameObject _previewInstance;

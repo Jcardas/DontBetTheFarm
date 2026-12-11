@@ -2,9 +2,11 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// What the mouse is over, the same answer for every script that asks. A creature wins, even one behind a building
-// or a fence (including knocked-out units inside a pen), so a unit is never hidden from the mouse;
-// then a building by its whole outline; otherwise it is whatever the ray hits first.
+/// <summary>
+/// Resolves screen rays to the creature or building that should receive world input.
+/// Creature-layer hits, including downed units behind fences, are preferred except when a barn has priority; companion building/menu queries use combined bounds.
+/// PlayerControls and ContextInteractionManager use these rules so occluded units remain actionable.
+/// </summary>
 public static class MouseTarget
 {
     static readonly int Creatures = LayerMask.GetMask("Creature");

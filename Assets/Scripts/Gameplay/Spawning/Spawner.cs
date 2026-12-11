@@ -2,6 +2,10 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Runs a wave's mothership route, spawns enemies from active SpawnPlatforms, and applies the cloak effect.
+/// Place it on each alien mothership; WaveManager supplies wave settings and AbductionManager handles returned enemies.
+/// </summary>
 public class Spawner : MonoBehaviour
 {
     [Header("Spawn Platforms")]

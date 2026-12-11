@@ -1,21 +1,34 @@
 using UnityEngine;
 
+/// <summary>
+/// Buildable crop plot that grows wheat over time and deposits Hay when harvested.
+/// Configure its wheat visual and materials on the field prefab; Gatherer harvest orders invoke HarvestWheat.
+/// </summary>
 public class WheatField : Buildable
 {
     [Header("Wheat Growth")]
+    [Tooltip("Transform of the wheat mesh whose local Y scale represents crop growth.")]
     [SerializeField] private Transform wheatVisual;
+    [Tooltip("Seconds for a crop to grow from the starting scale to maturity.")]
     [SerializeField] private float growTime = 15f;
+    [Tooltip("Initial local Y scale applied when a new crop begins.")]
     [SerializeField] private float startingYScale = 0.15f;
+    [Tooltip("Local Y scale applied when the crop is fully grown.")]
     [SerializeField] private float fullyGrownYScale = 1f;
+    [Tooltip("Hay deposited when one mature crop is harvested.")]
     [SerializeField] private int wheatPerHarvest = 1;
 
     [Header("Wheat Materials")]
+    [Tooltip("Material applied to the wheat mesh while the crop is growing.")]
     [SerializeField] private Material growingMaterial;
+    [Tooltip("Material applied when the crop reaches maturity.")]
     [SerializeField] private Material matureMaterial;
     
     [Header("Sound Effects")]
+    [Tooltip("Sound played when a mature crop is harvested.")]
     [SerializeField] private SoundObject harvestSound;
 
+    [Tooltip("Whether the current crop has finished growing and can be harvested.")]
     public bool mature = false;
 
     private float growthTimer;

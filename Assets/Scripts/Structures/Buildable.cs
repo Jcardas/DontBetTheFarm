@@ -5,30 +5,47 @@ using UnityEngine.AI;
 
 // A Buildable now owns its broken state and repair logic.
 // No separate repair component is needed.
+/// <summary>
+/// Base component for placeable or damageable structures, including build cost, health, repair, and broken visuals.
+/// Derived building prefabs provide their configured stats and specialize events while BuildingManager tracks active instances.
+/// </summary>
 public abstract class Buildable : MonoBehaviour, IDamageable
 {
     [Header("Buildable Settings")]
+    [Tooltip("Display name used by menus; when empty, the GameObject name is shown.")]
     [SerializeField] protected string buildableName;
+    [Tooltip("Maximum health of the intact building.")]
     [SerializeField] protected int maxHealth;
+    [Tooltip("Resource amount charged when the building is placed.")]
     [SerializeField] protected int buildingCost;
+    [Tooltip("Resource type charged for placement and used when calculating a removal refund.")]
     [SerializeField] protected ResourceType resourceType;
+    [Tooltip("Whether the player may remove this building from demolish mode.")]
     [SerializeField] private bool canBeRemoved = true;
     [Range(0f, 1f)]
+    [Tooltip("Fraction of the original build cost refunded when this building is removed.")]
     [SerializeField] private float removeRefundRatio = 0.5f;
 
     [Header("Repair Settings")]
+    [Tooltip("Start this building in its broken state with zero health.")]
     [SerializeField] private bool startsBroken;
 
     [Header("Models")]
+    [Tooltip("Visual GameObject enabled while the building is intact.")]
     [SerializeField] private GameObject repairedVisual;
+    [Tooltip("Visual GameObject enabled while the building is broken.")]
     [SerializeField] private GameObject brokenVisual;
     
     [Header("AudioSource")]
+    [Tooltip("AudioSource used for this building's build and repair sounds.")]
     [SerializeField] private AudioSource audioSource;
 
     [Header("Sound Effects")]
+    [Tooltip("Sound played when the building is placed.")]
     [SerializeField] private SoundObject buildSound;
+    [Tooltip("Sound played when the building breaks or is removed.")]
     [SerializeField] private SoundObject destroySound;
+    [Tooltip("Sound played when repair work restores the building.")]
     [SerializeField] private SoundObject repairSound;
 
     private NavMeshObstacle obstacle;

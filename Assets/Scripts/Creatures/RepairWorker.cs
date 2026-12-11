@@ -2,10 +2,16 @@
 using UnityEngine;
 using UnityEngine.AI;
 
+/// <summary>
+/// Provides repair eligibility checks and a helper that sends an eligible creature toward a building collider.
+/// It reads the required Creature component and permits repairs for farmers or creatures with hammer limbs.
+/// </summary>
 [RequireComponent(typeof(Creature))]
 public class RepairWorker : MonoBehaviour
 {
+    [Tooltip("Allow this creature to repair buildings as a farmer, regardless of mutation capabilities.")]
     [SerializeField] private bool isFarmer;
+    [Tooltip("Whether the creature currently has hammer limbs that permit building repairs.")]
     [SerializeField] private bool hasHammerLimbs;
 
     private Creature creature;
@@ -52,4 +58,3 @@ public class RepairWorker : MonoBehaviour
         }
     }
 }
-

@@ -4,15 +4,27 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
+/// <summary>
+/// Owns the pen modal and coordinates its animals, breeding tab, and mutation preview tab.
+/// Assign the pen UIDocument, CreaturePreviewBooth, templates, and optional test roster; AnimalPen supplies the live roster.
+/// </summary>
 public class PenUIController : MonoBehaviour
 {
+    [Tooltip("UI Toolkit document containing the animals and breeding views.")]
     [SerializeField] private UIDocument penUIDocument;
+    [Tooltip("Preview booth used to render live creatures and portraits in both tabs.")]
     [SerializeField] private CreaturePreviewBooth previewBooth;
+    [Tooltip("UXML template used for mutation icons in the animal tab.")]
     [SerializeField] private VisualTreeAsset mutationIconTemplate;
+    [Tooltip("UXML template used for animal cards in the breeding tab.")]
     [SerializeField] private VisualTreeAsset breedingCardTemplate;
+    [Tooltip("Sound played after successfully equipping a mutation.")]
     [SerializeField] private SoundObject mutationEquipSound;
+    [Tooltip("Sound played after removing a staged mutation.")]
     [SerializeField] private SoundObject mutationRemoveSound;
+    [Tooltip("Sound played when staged mutations are applied to a live animal.")]
     [SerializeField] private SoundObject mutationApplySound;
+    [Tooltip("Optional animals shown in the pen UI when it is opened without an active AnimalPen, for play-mode testing.")]
     [SerializeField] private List<Animal> testPenAnimals = new();
 
     private readonly List<Animal> _animals = new();

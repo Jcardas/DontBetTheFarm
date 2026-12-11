@@ -6,12 +6,18 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 #endif
 
+/// <summary>
+/// Turns short pointer clicks on creatures and buildings into context actions or context menus.
+/// Add it to the gameplay interaction object and assign the camera, interactable mask, and Input System actions when enabled.
+/// </summary>
 public class ContextInteractionManager : MonoBehaviour
 {
     [Header("Raycasting Configuration")]
-    [Tooltip("Leave unassigned to resolve automatically.")]
+    [Tooltip("Camera used for pointer-to-world interaction raycasts; leave empty to resolve a local or scene camera.")]
     [SerializeField] private Camera isometricCamera;
+    [Tooltip("Layers considered by interaction raycasts; include the colliders used by creatures and buildings.")]
     [SerializeField] private LayerMask interactableLayers = ~0;
+    [Tooltip("Maximum distance for pointer interaction raycasts, in metres.")]
     [SerializeField] private float maxRayDistance = 250f;
 
     [Header("Click & Drag Filtering")]
@@ -22,7 +28,9 @@ public class ContextInteractionManager : MonoBehaviour
 
 #if ENABLE_INPUT_SYSTEM
     [Header("Input System Actions")]
+    [Tooltip("Input System action used to select or interact; its started/canceled phases define the click.")]
     [SerializeField] private InputActionReference selectActionRef;
+    [Tooltip("Input System action that supplies the pointer's screen position.")]
     [SerializeField] private InputActionReference pointActionRef;
 #endif
 

@@ -3,13 +3,19 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
+/// <summary>
+/// Shows the win/loss modal when all waves are cleared or the farmer is abducted, and handles restart/menu navigation.
+/// Add it beside a UIDocument containing the expected game-over controls; it listens to UFO and WaveManager events.
+/// </summary>
 [RequireComponent(typeof(UIDocument))]
 public class GameOverModalController : MonoBehaviour
 {
     [Header("References")]
+    [Tooltip("UI Toolkit document containing the outcome, rounds-survived label, and navigation buttons.")]
     [SerializeField] private UIDocument uiDocument;
 
     [Header("Scene Navigation")]
+    [Tooltip("Scene loaded when the player chooses the main-menu button.")]
     [SerializeField] private string mainMenuSceneName = "MainMenu";
 
     public event Action OnPlayAgainRequested;

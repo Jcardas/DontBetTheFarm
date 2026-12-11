@@ -3,6 +3,10 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
+/// <summary>
+/// Implements the pen's animal-management tab for selecting animals and previewing or staging mutations.
+/// PenUIController owns this helper and supplies the active pen roster, preview booth, and mutation icon template.
+/// </summary>
 public class PenAnimalsTab
 {
     private const int HealFallbackCost = 10;

@@ -1,6 +1,10 @@
 using UnityEngine;
 
 
+/// <summary>
+/// Configuration for a special enemy prefab and how many copies are scheduled during a wave.
+/// WaveManager expands each entry into randomized spawn times across the night.
+/// </summary>
 [System.Serializable]
 public class SpecialWaveEnemy
 {
@@ -11,6 +15,10 @@ public class SpecialWaveEnemy
     public int number = 1;
 }
 
+/// <summary>
+/// Legacy standard-enemy entry retained so older serialized wave data can still be read.
+/// Current runtime composition uses Wave.mutationPool and the standard alien prefab instead.
+/// </summary>
 [System.Serializable]
 public class BasicWaveEnemy
 {
@@ -21,6 +29,10 @@ public class BasicWaveEnemy
     public int weight = 1;
 }
 
+/// <summary>
+/// Weighted mutation choice available to standard aliens in a wave.
+/// WaveManager filters entries by difficulty and open creature sockets before choosing one.
+/// </summary>
 [System.Serializable]
 public class WaveMutation
 {
@@ -31,6 +43,10 @@ public class WaveMutation
     public int weight = 1;
 }
 
+/// <summary>
+/// Serializable Inspector data for one night of special enemies, mutation difficulty, and spawn pacing.
+/// WaveManager selects these entries in order and passes the active settings to each configured Spawner.
+/// </summary>
 [System.Serializable]
 public class Wave
 {
@@ -50,6 +66,7 @@ public class Wave
     [Min(0)] public int difficultyRating = 1;
 
     // Kept hidden so existing sandbox scene data still deserializes; runtime spawning uses mutationPool.
+    [Tooltip("Legacy serialized field retained for older wave assets; runtime spawning now uses mutationPool.")]
     [HideInInspector] public BasicWaveEnemy[] enemyPool;
 
     [Header("Spawn Pacing")]

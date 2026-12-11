@@ -3,22 +3,32 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
+/// <summary>
+/// Opens and closes a pen's sliding gates when a standing farm animal approaches the doorway.
+/// Add it to an AnimalPen prefab and assign the gate transforms, center point, and opening range to match its fence model.
+/// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(AnimalPen))]
 public class PenDoor : MonoBehaviour
 {
     [Header("Existing Gate Models")]
+    [Tooltip("Left gate transform; resolved by its expected name when not assigned.")]
     [SerializeField] private Transform leftGate;
+    [Tooltip("Right gate transform; resolved by its expected name when not assigned.")]
     [SerializeField] private Transform rightGate;
+    [Tooltip("Optional doorway center used for proximity checks; otherwise the gate midpoint is used.")]
     [SerializeField] private Transform gateCenter;
 
     [Header("Sliding Animation")]
+    [Tooltip("Distance each gate panel slides outward from its closed position, in metres.")]
     [SerializeField] private float slideDistance = 1.6f;
+    [Tooltip("Seconds required for a gate to move between fully closed and fully open.")]
     [SerializeField] private float secondsToOpen = 0.5f;
+    [Tooltip("Horizontal distance from the doorway that triggers the gates to open for a farm animal.")]
     [SerializeField] private float openWhenAnimalWithin = 3f;
 
-    [Header("Animal-Only Navigation")]
-    // [SerializeField] private string animalGateAreaName = "AnimalGate";
+    [Header("Animal Proximity Scan")]
+    [Tooltip("Seconds between searches for farm animal agents and gate proximity updates.")]
     [SerializeField] private float scanEverySeconds = 0.6f;
 
     private Vector3 leftClosedPosition;

@@ -2,6 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
+/// <summary>
+/// Implements the pen's breeding tab, including parent selection, drag-and-drop, cost checks, and offspring creation.
+/// PenUIController owns this helper and supplies the active AnimalPen, preview booth, and breeding-card template.
+/// </summary>
 public class PenBreedingTab
 {
     private const float DragThreshold = 8f;

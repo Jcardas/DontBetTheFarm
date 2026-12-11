@@ -4,6 +4,10 @@ using System.Collections;
 // The team's agreed attack order, first to last.
 public enum TargetTier { Animal, Farmer, Pen, Field, OtherBuilding, Farmhouse }
 
+/// <summary>
+/// Hostile Creature variant that prioritizes nearby farm targets and marches on buildings when none are in view.
+/// Its target search uses CreatureManager, BuildingManager, and the shared Reach collider-distance helpers.
+/// </summary>
 public class Alien : Creature
 {
     public static TargetTier TierOf(IDamageable target) => target switch

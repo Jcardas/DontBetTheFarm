@@ -31,6 +31,10 @@ public enum CreatureCapabilities
     IsRangedAttacker = 1 << 4  // Ranged attack (e.g., spit, fire breath)
 }
 
+/// <summary>
+/// Shared runtime state and behavior for controllable farm units and hostile creatures. Attach derived creature
+/// prefabs with a NavMeshAgent; CreatureBrain, CreatureMutator, and optional work/flight components supply their AI and abilities.
+/// </summary>
 [RequireComponent(typeof(NavMeshAgent), typeof(CreatureBrain), typeof(CreatureMutator))]
 public abstract class Creature : MonoBehaviour, IDamageable
 {
@@ -40,38 +44,58 @@ public abstract class Creature : MonoBehaviour, IDamageable
         CreatureCapabilities.CanRepair;
 
     [Header("Team & Alignment")]
+    [Tooltip("Faction used by targeting, selection, and team-based creature queries.")]
     [SerializeField] protected GameConstants.Team team;
 
     [Header("Creature Identity")]
+    [Tooltip("Base prefab name used when identifying or spawning this creature type.")]
     [SerializeField] protected string creatureprefabName = "Creature";
+    [Tooltip("Base wave difficulty value; equipped mutations add their own difficulty ratings.")]
     [SerializeField, Min(0)] protected int baseDifficultyRating = 1;
 
     [Header("Capabilities")]
+    [Tooltip("Abilities supplied by this creature before mutation bonuses are applied.")]
     [SerializeField] protected CreatureCapabilities baseCapabilities = CreatureCapabilities.None;
 
     [Header("Base Stats")]
+    [Tooltip("Base health before mutation bonuses.")]
     [SerializeField] protected int maxHealth = 50;
+    [Tooltip("Base NavMesh movement speed in metres per second.")]
     [SerializeField] protected float moveSpeed = 3.5f;
+    [Tooltip("Damage dealt by the creature's default attack before mutation bonuses.")]
     [SerializeField] protected int attackDamage = 10;
-    [SerializeField] protected float attackSpeed = 1f; // Seconds between attacks
+    [Tooltip("Default attacks per second before mutation bonuses.")]
+    [SerializeField] protected float attackSpeed = 1f;
+    [Tooltip("Maximum distance at which the creature can attack.")]
     [SerializeField] protected float attackRange = 1f;
+    [Tooltip("Distance from the guard post used when searching for hostile targets.")]
     [SerializeField] protected float viewRadius = 8f;
     
     [Header("Audio Source")]
     [Tooltip("AudioSource used to play creature sound effects. If not assigned, will play from the main scene AudioSource.")]
     [SerializeField] private AudioSource creatureSfxSource;
+    [Tooltip("Minimum and maximum delay in seconds between ambient sound plays.")]
     [SerializeField] private Vector2 ambientIntervalRange = new Vector2(5f, 15f); // Random interval range for ambient sounds
     private Coroutine ambientSoundCoroutine;
     
     [Header("Sound Effects")]
+    [Tooltip("Sound played when this creature dies or is knocked out.")]
     [SerializeField] private SoundObject deathSound;
+    [Tooltip("Sound used for its default attack, unless a scene-wide default is available.")]
     [SerializeField] private SoundObject attackSound;
+    [Tooltip("Sound used for footsteps, unless a scene-wide default is available.")]
     [SerializeField] private SoundObject footstepSound;
+    [Tooltip("Sound played when the creature interacts, unless a scene-wide default is available.")]
     [SerializeField] private SoundObject interactSound;
+    [Tooltip("Sound played when a saucer beams the creature down; falls back to the scene default when empty.")]
     [SerializeField] private SoundObject beamDownSfx;
+    [Tooltip("Sound played when a saucer beams the creature up; falls back to the scene default when empty.")]
     [SerializeField] private SoundObject beamUpSfx;
+    [Tooltip("Optional sound played at randomized intervals while the creature is idle.")]
     [SerializeField] private SoundObject ambientSound;
+    [Tooltip("Sound played when the creature takes damage.")]
     [SerializeField] private SoundObject hurtSound;
+    [Tooltip("Sound played when the creature is selected.")]
     [SerializeField] private SoundObject selectedSound;
 
     private int currentHealth;
@@ -150,6 +174,7 @@ public abstract class Creature : MonoBehaviour, IDamageable
     public AudioSource CreatureSfxSource => creatureSfxSource;
 
     [Header("Retreat & Despawn")]
+    [Tooltip("Effect instantiated when this creature retreats from the map.")]
     [SerializeField] protected GameObject beamEffectPrefab;
     protected Vector3 despawnPoint;
     protected bool isRetreating = false;

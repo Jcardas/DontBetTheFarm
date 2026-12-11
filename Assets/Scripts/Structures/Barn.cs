@@ -5,10 +5,15 @@ using UnityEngine.AI;
 // The farmer can hide in the barn: right-click it with him picked and he runs to the doors and goes inside.
 // Right-clicking the barn while he is in offers the barn's menu or taking him out; if the barn is knocked down he
 // comes out on his own. With nobody inside, the barn's menu is the mutation menu.
+/// <summary>
+/// Research barn building that shelters and heals the farmer and opens the captured-alien research interface.
+/// Add it to the barn prefab with a BarnHangar; context actions connect its shelter and research behavior to player interaction.
+/// </summary>
 [RequireComponent(typeof(BarnHangar))]
 public class Barn : Buildable, IContextInteractable
 {
     [Header("Shelter Healing")]
+    [Tooltip("Health restored per second to the farmer while he is inside an intact barn.")]
     [SerializeField] private float healPerSecondInside = 15f;
 
     private Farmer heading; // on his way to the doors
@@ -43,7 +48,9 @@ public class Barn : Buildable, IContextInteractable
     }
     
     [Header("Barn Sounds")]
+    [Tooltip("Sound played when the farmer enters the barn.")]
     [SerializeField] private SoundObject doorOpenSound;
+    [Tooltip("Sound played when the farmer leaves the barn.")]
     [SerializeField] private SoundObject doorCloseSound;
 
     // He goes in once he reaches the doors, unless he is ordered somewhere else first.

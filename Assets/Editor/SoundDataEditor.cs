@@ -1,6 +1,10 @@
 using UnityEditor;
 using UnityEngine;
 
+/// <summary>
+/// Adds an in-Editor preview and stop control to SoundObject assets.
+/// It creates a hidden AudioSource for preview playback without changing the asset's saved audio settings.
+/// </summary>
 [CustomEditor(typeof(SoundObject))]
 public class SoundDataEditor : Editor
 {

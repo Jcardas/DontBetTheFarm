@@ -3,6 +3,10 @@ using Unity.AI.Navigation;
 using UnityEngine;
 using UnityEngine.AI;
 
+/// <summary>
+/// Runs a creature's harvesting, building repair, and revival tasks after its brain receives a matching order.
+/// Place it on the creature or a child; CreatureBrain discovers it and manages task interruptions.
+/// </summary>
 [RequireComponent(typeof(NavMeshAgent), typeof(Creature), typeof(CreatureBrain))]
 public class Gatherer : MonoBehaviour
 {
@@ -11,11 +15,15 @@ public class Gatherer : MonoBehaviour
     public enum State { Idle, GatheringNode, HarvestingField, RepairingBuilding, RevivingAnimal, HealingAnimal, PettingAnimal, RevivingFarmer }
 
     [Header("Work Settings")]
+    [Tooltip("How close the worker must get to a target before work begins, in metres.")]
     public float reach = 1.2f;
+    [Tooltip("Seconds required for each resource or crop harvest action.")]
     public float secondsPerHarvest = 1.5f;
+    [Tooltip("Seconds required for one repair or revival action.")]
     public float secondsPerRepair = 1.5f;
 
     [Header("Repair")]
+    [Tooltip("Maximum distance from a damaged building at which repair work can be completed.")]
     [SerializeField] private float repairRange = 3f;
 
     private NavMeshAgent agent;

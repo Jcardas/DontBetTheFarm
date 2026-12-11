@@ -30,18 +30,27 @@ public enum TutorialStep
     Complete
 }
 
+/// <summary>
+/// Drives the tutorial prompt sequence and gates gameplay actions until each lesson is completed.
+/// Add it to the tutorial scene with prompt references; resource, building, combat, and UI systems notify it as milestones occur.
+/// </summary>
 public class TutorialManager : MonoBehaviour
 {
     public static TutorialManager Instance { get; private set; }
     public static bool IsTutorialActive => Instance != null;
 
     [Header("UI Prompt")]
+    [Tooltip("Panel shown while the tutorial presents a step.")]
     [SerializeField] private GameObject promptPanel;
+    [Tooltip("Text element updated with the current tutorial instruction.")]
     [SerializeField] private TMP_Text promptText;
+    [Tooltip("Full-screen transparent UI element used to block world clicks on the welcome and completion steps.")]
     [SerializeField] private GameObject clickAnywhereBlocker; // Full-screen transparent Image to block world clicks
 
     [Header("Tutorial Settings")]
+    [Tooltip("Number of alien defeats required before the combat lesson completes.")]
     [SerializeField] private int aliensToDefeat = 5;
+    [Tooltip("Scene loaded when the player dismisses the completed tutorial.")]
     [SerializeField] private string mainMenuSceneName = "MainMenu";
 
     public TutorialStep CurrentStep { get; private set; } = TutorialStep.Welcome;

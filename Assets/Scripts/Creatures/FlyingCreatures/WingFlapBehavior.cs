@@ -2,8 +2,8 @@
 using UnityEngine;
 
 /// <summary>
-/// Attach to the Wings mutation prefab. Automatically detects whether this spawned wing is Left or Right
-/// and animates flapping/folding based on the host creature's CreatureFlight state.
+/// Animates a wing mutation part for takeoff, cruising, swooping, landing, and grounded poses.
+/// Attach it to a wing mutation prefab; CreatureMutator initializes it with the owning CreatureFlight state.
 /// </summary>
 public class WingFlapBehavior : MonoBehaviour, IMutationBehavior
 {
@@ -23,10 +23,15 @@ public class WingFlapBehavior : MonoBehaviour, IMutationBehavior
     [SerializeField] private bool invertMirrorSign = false;
 
     [Header("Flap Frequencies (Cycles / Sec)")]
+    [Tooltip("Flap cycles per second while taking off.")]
     [SerializeField] private float takeoffFlapHz = 5.5f;
+    [Tooltip("Flap cycles per second while moving at cruise altitude.")]
     [SerializeField] private float cruiseFlapHz = 3.2f;
+    [Tooltip("Flap cycles per second while hovering in place.")]
     [SerializeField] private float hoverFlapHz = 4.0f;
+    [Tooltip("Flap cycles per second while approaching a landing.")]
     [SerializeField] private float landingFlapHz = 4.5f;
+    [Tooltip("Subtle flap cycles per second while grounded.")]
     [SerializeField] private float groundedIdleFlapHz = 0.5f;
 
     [Header("Flap Angles (Degrees)")]
@@ -42,9 +47,11 @@ public class WingFlapBehavior : MonoBehaviour, IMutationBehavior
     [SerializeField] private float poseBlendSpeed = 10f;
     
     [Header("Sound Effects")]
+    [Tooltip("Sound played once per active downstroke by the paired wings.")]
     [SerializeField] private SoundObject flapSound;
     
     [Header("AudioSource")]
+    [Tooltip("Optional source for the flap sound; falls back to the owning creature's SFX source.")]
     [SerializeField] private AudioSource audioSource;
 
     private Creature owner;

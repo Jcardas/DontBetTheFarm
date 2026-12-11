@@ -2,6 +2,10 @@ using UnityEngine;
 
 // A farm animal that attacks from range by launching a projectile (the llama's spit), and backs away from enemies
 // that get too close so it keeps its spacing instead of running into melee.
+/// <summary>
+/// Animal variant that launches a homing projectile and retreats when enemies enter its keep-away radius.
+/// Configure the projectile on the animal prefab; CreatureBrain calls this attack through the shared Creature API.
+/// </summary>
 public class RangedAnimal : Animal
 {
     [Header("Ranged Attack")]

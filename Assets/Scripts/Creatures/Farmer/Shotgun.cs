@@ -2,10 +2,10 @@ using System;
 using UnityEngine;
 using UnityEngine.AI;
 
-// The farmer's only weapon: a double-barrel that sprays pellets toward a point, in a level fan plus a raised row that can
-// reach fliers and hovering UFOs. He fires it on his own at enemies inside his attack range (Farmer.PerformAttack),
-// and Space (PlayerControls) fires it toward the cursor out to the full range. Two shells, then a reload, shared by both.
-// It works whether or not he is selected, but a knocked-out farmer can't fire.
+/// <summary>
+/// Fires a level and raised pellet spread so ground and airborne targets can be hit, sharing a two-shell reload between automatic and cursor-aimed shots.
+/// Attach it to the Farmer prefab; Farmer.PerformAttack and PlayerControls share its attack, tracer, sound, and reload feedback.
+/// </summary>
 [RequireComponent(typeof(Creature))]
 public class Shotgun : MonoBehaviour
 {
@@ -42,6 +42,7 @@ public class Shotgun : MonoBehaviour
     public SoundObject shot;
     [Tooltip("Where the reload ring floats while he reloads: metres to the right of him on screen, and up.")]
     public Vector2 reloadRingOffset = new Vector2(0.9f, 1.3f);
+    [Tooltip("Color used for the farmer's reload progress ring.")]
     public Color reloadTint = new Color(1f, 0.75f, 0.2f);
 
     Creature self;

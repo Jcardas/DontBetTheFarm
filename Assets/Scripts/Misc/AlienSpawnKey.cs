@@ -3,11 +3,16 @@ using UnityEngine.InputSystem;
 
 // Sandbox testing aid: spawn any alien or animal on the ground under the cursor, any time in Play.
 // K spawns the picked type, [ and ] change the pick, clicking a name in the menu picks it, ` hides the menu.
+/// <summary>
+/// Provides an in-game sandbox panel for spawning configured creature prefabs under the pointer.
+/// Add it to a test scene and assign the creature prefabs; it is intended for play-mode testing, not normal player controls.
+/// </summary>
 public class AlienSpawnKey : MonoBehaviour
 {
     [Tooltip("Every type the spawner can drop. The menu lists them in this order.")]
     public GameObject[] creatures;
 
+    [Tooltip("Show the on-screen prefab picker; the backquote key toggles it during play.")]
     [SerializeField] bool showMenu = true;
 
     int picked;

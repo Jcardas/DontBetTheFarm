@@ -1,35 +1,49 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+/// <summary>
+/// Pans and zooms the isometric camera from keyboard, edge-scroll, drag, and wheel input.
+/// Attach it to the camera rig and assign the view camera Transform; UIBlocker prevents world controls from stealing UI input.
+/// </summary>
 public class CameraController : MonoBehaviour
 {
     [Header("Pan Settings")] [SerializeField]
+    [Tooltip("Base camera-rig pan speed in world units per second.")]
     private float panSpeed = 25f;
 
-    // Multiplier for the drag panning speed. Adjust this value to make dragging faster or slower.
+    [Tooltip("Multiplier applied to the distance moved by middle-mouse dragging.")]
     [SerializeField] private float dragPanMultiplier = 1f;
 
+    [Tooltip("Base pan speed used while the pointer is at a screen edge.")]
     [SerializeField] private float edgePanSpeed = 20f;
+    [Tooltip("Width in screen pixels of the edge-scroll activation bands.")]
     [SerializeField] private float edgeBorderThickness = 15f;
+    [Tooltip("Fallback edge-scroll setting when the Options menu has not supplied a preference.")]
     [SerializeField] private bool useEdgeScrolling = false;
 
-    // Damping factor for smoothing the camera's panning movement.
-    // Higher values result in faster response to input.
+    [Tooltip("Exponential smoothing response for camera panning; higher values follow the target more quickly.")]
     [SerializeField] private float panDamping = 10f;
 
     [Header("Orthographic Zoom Settings")] [SerializeField]
+    [Tooltip("Orthographic size change for each mouse-wheel scroll tick.")]
     private float zoomStep = 2f;
 
+    [Tooltip("Smallest allowed orthographic size (closest zoom).")]
     [SerializeField] private float minOrthoSize = 4f;
+    [Tooltip("Largest allowed orthographic size (furthest zoom).")]
     [SerializeField] private float maxOrthoSize = 25f;
+    [Tooltip("Exponential smoothing response for zoom; higher values reach the target size more quickly.")]
     [SerializeField] private float zoomDamping = 10f;
 
+    [Tooltip("Minimum world X coordinate for the camera rig.")]
     [SerializeField] private float minX = -10f;
+    [Tooltip("Maximum world X coordinate for the camera rig.")]
     [SerializeField] private float maxX = 10f;
+    [Tooltip("Minimum world Z coordinate for the camera rig (named Y for historical Inspector compatibility).")]
     [SerializeField] private float minY = -10f;
+    [Tooltip("Maximum world Z coordinate for the camera rig (named Y for historical Inspector compatibility).")]
     [SerializeField] private float maxY = 10f;
     
-    // Add to CameraController.cs
     public float MinOrthoSize => minOrthoSize;
     public float MaxOrthoSize => maxOrthoSize;
     public float CurrentOrthoSize => _cam != null ? _cam.orthographicSize : minOrthoSize;
@@ -38,6 +52,7 @@ public class CameraController : MonoBehaviour
 
 
     [Header("Camera Reference")] [SerializeField]
+    [Tooltip("Transform carrying the view Camera. If empty, Camera.main is used when available.")]
     private Transform cameraTransform;
 
     /// <summary>

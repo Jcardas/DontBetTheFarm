@@ -3,6 +3,10 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 using uGUIButton = UnityEngine.UI.Button;
 
+/// <summary>
+/// Adds default click sounds to UI Toolkit controls and uGUI buttons as scenes load.
+/// Keep one persistent instance in the UI setup and use the optional USS class to suppress sounds on custom-audio controls.
+/// </summary>
 public class UISoundController : MonoBehaviour
 {
     public static UISoundController Instance { get; private set; }

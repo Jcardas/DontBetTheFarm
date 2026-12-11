@@ -4,13 +4,19 @@ using UnityEngine.UI;
 
 // Health bar over a building, shown while it is damaged but not yet broken (playtest: players couldn't tell a
 // pen or field was under attack). Buildable adds it in Awake, so no prefab edits. Same look as CombatFeedback's bars.
+/// <summary>
+/// Creates a world-space health bar above a damaged, non-broken building.
+/// Buildable adds this component at runtime, and its fill tracks the owning building's current health.
+/// </summary>
 [RequireComponent(typeof(Buildable))]
 public class BuildingHealthBar : MonoBehaviour
 {
     static readonly Color Fill = new(0.35f, 0.85f, 0.3f);
     static Material onTop;
 
+    [Tooltip("Vertical distance in metres between the top of the building renderers and the bar.")]
     public float barGap = 0.5f;
+    [Tooltip("World-space width and height of the health bar in metres.")]
     public Vector2 barSize = new(2.4f, 0.22f);
 
     Buildable building;

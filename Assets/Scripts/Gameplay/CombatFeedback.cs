@@ -6,9 +6,14 @@ using UnityEngine.UI;
 // Shows a creature's fights: its model flashes when it takes a hit, and a health bar over its head shows while it is
 // hurt (hidden at full health and once it is down). Farm units get a green bar, aliens a red one.
 // It only reads Creature's health, so any damage source (melee, the shotgun, a boss) shows up without calling it.
+/// <summary>
+/// Displays a brief damage flash and a team-colored health bar above a creature when it is hurt.
+/// It reads health from the local Creature and watches CreatureMutator so attached mutation renderers are included.
+/// </summary>
 [RequireComponent(typeof(Creature))]
 public class CombatFeedback : MonoBehaviour
 {
+    [Tooltip("CreatureMutator whose spawned mutation renderers should also receive hit flashes and health-bar positioning.")]
     [SerializeField] private CreatureMutator mutator; // Subscribe to the mutator so we see all mutation parts too
     
     static readonly Color FarmBar = new(0.35f, 0.85f, 0.3f), AlienBar = new(0.9f, 0.2f, 0.15f);
@@ -17,9 +22,11 @@ public class CombatFeedback : MonoBehaviour
 
     [Tooltip("Colour the model turns for an instant when it takes a hit.")]
     public Color flashColor = new(1f, 0.25f, 0.2f);
+    [Tooltip("Duration in seconds of the damage flash.")]
     public float flashSeconds = 0.12f;
     [Tooltip("Metres above the top of the model.")]
     public float barGap = 0.25f;
+    [Tooltip("World-space width and height of the health bar in metres.")]
     public Vector2 barSize = new(0.9f, 0.1f);
 
     Creature creature;

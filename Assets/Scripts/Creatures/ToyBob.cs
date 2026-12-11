@@ -1,14 +1,16 @@
 using UnityEngine;
 
-// Makes a unit hop along like a toy being walked across a table, rocking side to side each hop,
-// and tip onto its side when knocked out. Works for anything that moves, NavMeshAgent or not.
-// Put it on the child that holds the model, not on the object that moves: it owns this transform's
-// local position and rotation.
+/// <summary>
+/// Adds distance-driven hops, side-to-side rocking, and a tipped pose to a creature's visual model.
+/// Put it on the model-holding child, not the moving root, because it owns that Transform's local position and rotation while tracking the parent.
+/// </summary>
 public class ToyBob : MonoBehaviour
 {
+    [Tooltip("Maximum vertical lift of each walking hop, in metres.")]
     public float hopHeight = 0.25f;
     [Tooltip("Hops per metre travelled, so faster units hop faster and a stopped unit stops hopping.")]
     public float hopsPerMetre = 1.2f;
+    [Tooltip("Maximum local Z-axis rocking angle during each hop, in degrees.")]
     public float rockDegrees = 10f;
     [Tooltip("How far to raise the model when it lies on its side, about half its width.")]
     public float lyingHeight = 0.3f;
@@ -17,7 +19,9 @@ public class ToyBob : MonoBehaviour
     const float MinFootstepInterval = 0.08f;
     
     [Header("Sound Effects")]
+    [Tooltip("Optional sound played on bumps and attack motions; falls back to the default attack sound when empty.")]
     [SerializeField] private SoundObject hopSound;
+    [Tooltip("Optional sound played when a walking hop lands; falls back to the creature or scene footstep sound.")]
     [SerializeField] private SoundObject footstepSound;
 
     Vector3 restPosition;

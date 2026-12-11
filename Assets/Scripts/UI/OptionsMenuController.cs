@@ -4,6 +4,10 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
+/// <summary>
+/// Loads, applies, and saves audio, display, camera, and edge-scroll preferences from the Options UI.
+/// Add it beside its UIDocument; it coordinates with SoundManager, CameraController, and Time.timeScale while open.
+/// </summary>
 [RequireComponent(typeof(UIDocument))]
 public class OptionsMenuController : MonoBehaviour
 {
@@ -20,11 +24,13 @@ public class OptionsMenuController : MonoBehaviour
     private const string PrefEdgeScroll = "Opt_EdgeScroll";
 
     [Header("Scene Navigation")]
+    [Tooltip("Scene name treated as the main menu, where gameplay pause and Escape toggling are suppressed.")]
     [SerializeField] private string mainMenuSceneName = "MainMenu";
     [Tooltip("Pause gameplay time while open in a gameplay scene.")]
     [SerializeField] private bool pauseGameWhenOpen = true;
     [Tooltip("Allow pressing Escape in gameplay to toggle the Options overlay.")]
     [SerializeField] private bool allowEscapeToggle = true;
+    [Tooltip("Sound played when restoring the default preference values.")]
     [SerializeField] private SoundObject resetSound;
 
     public static float MasterVolume { get; private set; } = 1f;

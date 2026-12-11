@@ -3,13 +3,20 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
+/// <summary>
+/// Presents the tutorial slide deck and can launch the interactive tutorial scene.
+/// Add it beside a UIDocument containing the expected tutorial controls and assign the slide textures and scene name.
+/// </summary>
 public class TutorialModalController : MonoBehaviour
 {
     [Header("References")]
+    [Tooltip("UI Toolkit document containing the slide image, page counter, and navigation controls.")]
     [SerializeField] private UIDocument uiDocument;
+    [Tooltip("Scene loaded when the player chooses to play the interactive tutorial.")]
     [SerializeField] private string tutorialSceneName = "Tutorial";
 
     [Header("Tutorial Slides (PNGs)")]
+    [Tooltip("Slide textures shown in list order when the tutorial modal is opened.")]
     [SerializeField] private List<Texture2D> tutorialSlides = new List<Texture2D>();
 
     private VisualElement _overlay;

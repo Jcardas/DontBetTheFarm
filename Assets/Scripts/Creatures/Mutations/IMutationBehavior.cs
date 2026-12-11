@@ -1,3 +1,7 @@
+/// <summary>
+/// Lifecycle contract for behavior components embedded in mutation prefabs.
+/// CreatureMutator initializes, equips, and removes these behaviors, while Creature notifies them of attacks.
+/// </summary>
 public interface IMutationBehavior
 {
     /// <summary>

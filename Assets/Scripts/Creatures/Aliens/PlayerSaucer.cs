@@ -6,6 +6,10 @@ using UnityEngine.AI;
 // cruising altitude, flies quickly between knocked-out aliens at hover height, slows down while its tractor beam
 // pulls multiple aliens aboard simultaneously, stores aliens with unresearched mutations in the barn (and converts
 // duplicates directly into Technology), climbs back to cruising altitude, and enters the barn.
+/// <summary>
+/// Player-owned UFO that collects downed aliens, stores new mutations in the barn, and returns to its hangar.
+/// Configure it with the BarnHangar in the barn prefab; it coordinates abduction pickups with CreatureManager and research UI.
+/// </summary>
 public class PlayerSaucer : UFO
 {
     enum Phase
@@ -21,6 +25,7 @@ public class PlayerSaucer : UFO
         EnteringBay
     }
 
+    [Tooltip("Hangar that supplies the saucer's bay, threshold, cruise positions, and door controls.")]
     [SerializeField] BarnHangar hangar;
     [Tooltip("With no clock in the scene: seconds with no enemy left standing before it goes out to collect.")]
     [SerializeField] float calmDelay = 3f;

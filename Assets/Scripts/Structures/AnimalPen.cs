@@ -4,6 +4,10 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
 
+/// <summary>
+/// Placeable pen that tracks assigned animals, recalls them at daybreak, and provides breeding and animal-management actions.
+/// Configure its capacity, starting animal prefabs, and PenUIController on the pen prefab; Gatherer orders and PenUIController use its roster.
+/// </summary>
 public class AnimalPen : Buildable, IContextInteractable
 {
     private const int MinimumMutationBreedingCost = 10;
@@ -17,22 +21,30 @@ public class AnimalPen : Buildable, IContextInteractable
     private MutationData[] plannedParentBMutations;
     private readonly Dictionary<SlotType, MutationData> plannedOffspringMutations = new();
 
+    [Tooltip("Mark this pen to spawn its startingAnimals list when play begins.")]
     [SerializeField]
     private bool isStartingPen; // Determines if this pen is a starting pen for the player
 
+    [Tooltip("Animal prefabs spawned into this pen at startup when isStartingPen is enabled.")]
     [SerializeField]
     private List<Animal> startingAnimals = new(); // Animals to spawn if starting pen
 
+    [Tooltip("Maximum number of animals this pen can track or breed.")]
     [SerializeField]
     private int MaxAnimals; // Limit for the maximum number of animals in the pen
 
+    [Tooltip("Runtime roster of animals assigned to this pen; normally maintained by AddAnimal and RemoveAnimal.")]
     [SerializeField]
     private List<Animal> animalsInPen = new(); // Active animals in the pen
 
     [Header("Context Menu Styling")]
+    [Tooltip("Optional icon shown for the pen's breed action.")]
     [SerializeField] private Sprite breedIcon;
+    [Tooltip("Optional icon shown for the pen's heal action.")]
     [SerializeField] private Sprite healIcon;
+    [Tooltip("Tint applied to available pen action buttons.")]
     [SerializeField] private Color enabledButtonTint = new(0.18f, 0.28f, 0.20f, 1f);
+    [Tooltip("Tint applied to unavailable pen action buttons.")]
     [SerializeField] private Color disabledButtonTint = new(0.25f, 0.25f, 0.25f, 0.7f);
 
     public int Capacity => MaxAnimals;
@@ -46,6 +58,7 @@ public class AnimalPen : Buildable, IContextInteractable
         }
     }
 
+    [Tooltip("Pen UI controller opened by this pen's context actions.")]
     [SerializeField] private PenUIController penMenuController;
 
     protected override GameConstants.BuildingStats ConfiguredStats =>

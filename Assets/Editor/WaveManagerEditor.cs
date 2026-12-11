@@ -1,6 +1,10 @@
 using UnityEditor;
 using UnityEngine;
 
+/// <summary>
+/// Provides a wave-balancing Inspector for WaveManager, including nested spawn and mutation-pool data.
+/// It edits the same serialized wave assets consumed by WaveManager during night spawning.
+/// </summary>
 [CustomEditor(typeof(WaveManager))]
 public class WaveManagerEditor : Editor
 {

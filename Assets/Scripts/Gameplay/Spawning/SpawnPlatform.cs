@@ -1,8 +1,13 @@
 using UnityEngine;
 using UnityEngine.AI;
 
+/// <summary>
+/// Supplies a random NavMesh spawn point within this platform's collider bounds.
+/// Add it to each configured alien spawn platform and toggle isActive to include or skip it in a Spawner route.
+/// </summary>
 public class SpawnPlatform : MonoBehaviour
 {
+    [Tooltip("When false, mothership spawners skip this platform.")]
     public bool isActive = true;
     private Collider platformCollider;
 
