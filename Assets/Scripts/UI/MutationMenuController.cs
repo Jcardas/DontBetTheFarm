@@ -44,7 +44,7 @@ public class MutationMenuController : MonoBehaviour
         }
     }
 
-    // The Back Button in your new UI will call this method
+    // The Back Button in UI elements will call this method
     public void CloseMenu()
     {
         if (mutationMenuPanel.activeSelf)
@@ -72,18 +72,6 @@ public class MutationMenuController : MonoBehaviour
             {
                 GameObject newCard = Instantiate(mutationCardPrefab, rightMutationContent, false);
                 newCard.name = "MutationCard_" + slotIndex + "_" + i;
-
-                // DIAGNOSTICS: Only log the first card so we don't spam the console
-                if (i == 0)
-                {
-                    RectTransform rt = newCard.GetComponent<RectTransform>();
-                    Debug.Log($"--- HUNTING CARD 0 ---");
-                    Debug.Log($"Local Position (Inside Container): {rt.localPosition}");
-                    Debug.Log($"World Position (On Screen): {rt.position}");
-                    Debug.Log($"Scale: {rt.localScale}");
-                    Debug.Log($"Size: {rt.rect.width} x {rt.rect.height}");
-                    Debug.Log($"Layer: {LayerMask.LayerToName(newCard.layer)}");
-                }
             }
         }
     }

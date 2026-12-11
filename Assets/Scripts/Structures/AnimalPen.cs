@@ -493,7 +493,6 @@ public class AnimalPen : Buildable, IContextInteractable
         List<Animal> injuredAnimals = GetInjuredAnimals();
         if (injuredAnimals.Count == 0)
         {
-            Debug.Log($"[{name}] All animals are healthy.");
             return;
         }
 
@@ -501,7 +500,6 @@ public class AnimalPen : Buildable, IContextInteractable
 
         if (!TryConsumeHay(totalHayCost))
         {
-            Debug.LogWarning($"[{name}] Insufficient Hay. Requires: {totalHayCost}.");
             return;
         }
 
@@ -509,8 +507,6 @@ public class AnimalPen : Buildable, IContextInteractable
         {
             HealAnimal(animal);
         }
-
-        Debug.Log($"[{name}] Healed {injuredAnimals.Count} animals for {totalHayCost} Hay.");
     }
 
     private List<Animal> GetInjuredAnimals()

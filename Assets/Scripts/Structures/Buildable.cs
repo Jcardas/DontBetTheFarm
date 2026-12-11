@@ -117,9 +117,6 @@ public abstract class Buildable : MonoBehaviour, IDamageable
             BuildingManager.Instance.UnregisterBuilding(this);
             BuildingManager.Instance.RequestNavMeshRefresh();
         }
-
-        Debug.Log($"{BuildableName} has been removed (refunded {refund} {refundType}).");
-        
         SoundManager.Instance.PlaySFX(destroySound);
         Destroy(gameObject);
     }
@@ -193,7 +190,7 @@ public abstract class Buildable : MonoBehaviour, IDamageable
 
     protected virtual void HandleDestroyed()
     {
-        Debug.Log(BuildableName + " destroyed!");    }
+    }
 
     private IEnumerator RefreshNavMeshAfterBreak()
     {

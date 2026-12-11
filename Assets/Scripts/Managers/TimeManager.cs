@@ -163,7 +163,6 @@ public class TimeManager : MonoBehaviour
     void setDayTime()
     {
         currentDay++;
-        Debug.Log("Day " + currentDay + " has started.");
 
         ResetAmbientForTimeChange();
         SoundManager.Instance.PlaySFX(dayStartSound);
@@ -179,8 +178,6 @@ public class TimeManager : MonoBehaviour
 
     void setNightTime()
     {
-        Debug.Log("Night has started.");
-
         ResetAmbientForTimeChange();
         SoundManager.Instance.PlaySFX(nightStartSound);
         SoundManager.Instance.PlayMusic(nightMusic);

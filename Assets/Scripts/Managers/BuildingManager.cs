@@ -193,7 +193,7 @@ public class BuildingManager : MonoBehaviour
         // Check if the player has enough resources to build the structure
         if (ResourceManager.Count(costAndResource.Item1) < costAndResource.Item2)
         {
-            Debug.Log($"Not enough {costAndResource.Item1}!");
+            // Play Error sfx
             SoundManager.Instance?.PlayUIInvalid();
             return;
         }
@@ -499,7 +499,6 @@ public class BuildingManager : MonoBehaviour
             Quaternion.identity
         );
 
-        Debug.Log($"[Instance: {GetInstanceID()}] {newBuilding.name} built!");
 
         Buildable buildable = newBuilding.GetComponent<Buildable>();
         buildable.Build();
@@ -557,7 +556,5 @@ public class BuildingManager : MonoBehaviour
         {
             yield return navMeshSurface.UpdateNavMesh(navMeshSurface.navMeshData);
         }
-
-        Debug.Log("NavMesh updated!");
     }
 }

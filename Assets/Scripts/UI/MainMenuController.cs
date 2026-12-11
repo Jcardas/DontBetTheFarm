@@ -98,10 +98,9 @@ public class MainMenuController : MonoBehaviour
         OnOptionsRequested?.Invoke();
     }
 
-    
+    // Called when the Tutorial button is clicked
     private void HandleTutorialClicked()
     {
-        Debug.Log("Tutorial button clicked.");
         tutorialModalController.OpenModal();
         OnTutorialRequested?.Invoke();
     }
