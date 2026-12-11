@@ -32,26 +32,13 @@ public class Farmer : Creature, IContextInteractable
         shotgun = GetComponent<Shotgun>();
     }
 
-// The farmer never melees: his automatic attack is a shotgun blast at any alien inside his attack range.
+    // The farmer never melees: his automatic attack is a shotgun blast at any alien inside his attack range.
     // Space (PlayerControls) fires the same gun by hand, out to the gun's full range.
     public override void PerformAttack(IDamageable target)
     {
         if (shotgun == null || target == null) return;
         Vector3 aimPoint = target.Body != null ? target.Body.bounds.center : target.Position;
         shotgun.Fire(aimPoint);
-    }
-
-    protected override void HandleZeroHealth()
-    {
-        // When the farmer's health reaches zero, trigger the game over sequence.
-        base.HandleZeroHealth();
-        GameOver();
-    }
-
-    protected virtual void GameOver()
-    {
-        // Implement game over logic here
-        Debug.Log("Game Over! The farmer has been defeated.");
     }
 
     public IReadOnlyList<ContextActionData> GetContextActions()

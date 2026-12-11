@@ -19,7 +19,7 @@ public class MutationMenuManager : MonoBehaviour
             return;
         }
 
-        // Define the exact 4 slots your game requires
+        // Animal Mutation Slots
         MutationSlotType[] slotsToSpawn = {
             MutationSlotType.Head,
             MutationSlotType.Back,
@@ -34,24 +34,6 @@ public class MutationMenuManager : MonoBehaviour
             container.Add(newSlotUI);
 
             MutationSlotController slotController = new MutationSlotController(newSlotUI, filledMutationTemplate);
-
-            // --- REAL GAME DATA INTEGRATION ---
-            // TODO: Replace this pseudo-code with your team's actual data manager fetch.
-            // Example:
-            // MutationData currentMutation = PlayerDataManager.Instance.GetEquippedMutation(slotType);
-            // slotController.UpdateSlotState(currentMutation.State, currentMutation.IconSprite);
-
-            // Make the slot clickable
-            newSlotUI.RegisterCallback<ClickEvent>(evt =>
-            {
-                OnSlotClicked(slotType);
-            });
         }
-    }
-
-    private void OnSlotClicked(MutationSlotType type)
-    {
-        Debug.Log($"Opening mutation selection list for: {type}");
-        // TODO: Add logic here to open a secondary menu showing all unlocked mutations for this body part.
     }
 }
